@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 195">
+  <defs>
+    <pattern id="ruled" width="14" height="11" patternUnits="userSpaceOnUse">
+      <path d="M0 10H14" stroke="#c4ccc1" stroke-width=".8"/>
+    </pattern>
+    <pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0V3" stroke="#1e4c3b" stroke-width="1" opacity=".5"/>
+    </pattern>
+  </defs>
+  <g stroke="#315b4a" stroke-width="1.55" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 一枝桉叶 -->
+    <g transform="translate(65 22) rotate(-35 30 60)">
+      <path fill="none" d="M42 121Q27 53 10 15M26 58l8-28M32 77L9 62M23 48L5 38"/>
+      <path fill="#92ad93" d="M15 27Q-3 24 2 0Q20 6 15 27M27 60Q26 37 46 26Q53 51 27 60M32 78Q1 80 -6 54Q21 54 32 78"/>
+      <path fill="#456f56" d="M21 45Q-7 52-13 28Q7 22 21 45M19 37Q12 22 26 7Q40 21 19 37M35 82Q31 56 59 52Q62 75 35 82"/>
+      <path fill="none" stroke="#e0e8d6" stroke-width="1" d="M-6 32l22 11m4-10 6-20M40 74l14-17"/>
+      <path fill="none" stroke-width=".9" d="M12 21L4 5m25 48 12-19M24 73 2 59"/>
+    </g>
+    <!-- 陶杯与咖啡 -->
+    <ellipse cx="269" cy="111" rx="54" ry="18" fill="#c2d2c4" stroke="none"/>
+    <ellipse cx="263" cy="105" rx="50" ry="19" fill="#faf6e9"/>
+    <ellipse cx="263" cy="105" rx="42" ry="14" fill="#e2e6da" stroke-width="1"/>
+    <path fill="#faf8ee" d="M292 67C326 54 315 99 286 96L286 89C306 90 315 65 292 75Z"/>
+    <path fill="#f9f5ea" d="M231 58Q230 110 264 110Q295 111 295 58Z"/>
+    <path fill="url(#hatch)" stroke="none" d="M232 60Q233 104 259 108Q242 93 243 61Z"/>
+    <ellipse cx="263" cy="58" rx="32" ry="13" fill="#fffbef"/>
+    <ellipse cx="263" cy="59" rx="28" ry="10" fill="#e7e5d7" stroke-width="1"/>
+    <path fill="#895139" d="M237 63Q257 48 290 61C288 69 252 73 237 63Z"/>
+    <path stroke="#ffdfa3" d="M254 58Q265 56 277 59" fill="none"/>
+    <path stroke="#7d9986" stroke-width="1.15" fill="none" d="M253 40c-12-10 9-15 0-24M266 39c-13-15 10-19 1-32M276 40c-6-7 5-11 2-18"/>
+    <!-- 摊开的本子 -->
+    <g transform="matrix(.94 -.21 .32 .81 18 86)">
+      <path fill="#b7cabb" stroke="none" d="M13 10H211V135H13Z"/>
+      <rect x="4" y="6" width="207" height="125" rx="6" fill="#265440"/>
+      <path fill="#ede9d8" d="M10 7V125Q70 114 108 129Q147 117 205 125V7Z"/>
+      <path fill="#fffaf0" d="M10 0Q69 -8 108 5Q142-6 204 0V119Q152 113 108 125Q61 111 10 119Z"/>
+      <path fill="#f0eadb" stroke="none" d="M97 3L108 6L115 4L108 124L98 122Z"/>
+      <path fill="url(#ruled)" stroke="none" d="M20 8h78v100H20ZM118 8h77v100h-77Z"/>
+      <path fill="none" d="M108 5V125"/>
+      <path fill="#d77a4c" stroke="#904e30" d="M96 119V146L90 141L85 145V117Z"/>
+      <path fill="#8faf96" d="M24 48l16-19 10 10 14-18 26 27Z"/>
+      <path fill="#faf6ef" stroke-width="1" d="M63 22l-7 10 6-2 6 4 1-5z"/>
+      <circle cx="30" cy="24" r="5" fill="#df946a" stroke="none"/>
+      <path stroke-width="1.1" fill="none" d="M23 60l10-1 3 2 14-1 4 1 12-2 10 1 7-1M23 71h18l4-1 2 2h12l7-2 10 1h10M23 82l23 1 4-2 9 2 12-1M23 94l18-2 3 2 13-1M122 16h14l6 1 11-2 8 2M121 28h16l3-2 5 2h17l5-1h20M121 38l13 1 4-2 16 1 4-1h14M121 50h21l9-2 5 2h10M121 60l11 1 4-2 1 2 14-1M121 71h21"/>
+      <!-- 墨绿色钢笔 -->
+      <g transform="translate(192 21) rotate(30)">
+        <rect x="0" y="0" width="9" height="86" rx="3" fill="#204f40"/>
+        <path fill="#e7b26c" d="M0 84h9l-1 6-4 11-4-12z"/>
+        <path stroke="#efc877" d="M1 8h7m-3 0v23M0 38h9M0 80h9"/>
+        <path d="M4 94v6"/>
+      </g>
+    </g>
+    <path stroke="#779582" stroke-width="1" d="M247 148h55m-45 6h18M21 163H5m41 8H27m258-32h43"/>
+  </g>
+</svg>

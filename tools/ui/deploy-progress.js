@@ -1,0 +1,130 @@
+import { $, dialog, request } from './common.js';
+
+export const progressMarkup = `
+  <section id="deploy-live" aria-label="部署进度" hidden>
+    <small id="deploy-target" hidden></small>
+    <div class="deploy-row" role="status"><strong id="deploy-stage"></strong><b id="deploy-percent"></b></div>
+    <progress id="deploy-meter" max="100" aria-label="部署进度"></progress>
+    <div class="deploy-row"><small id="deploy-attempt"></small><small id="deploy-time"></small></div>
+    <p id="deploy-connection" hidden></p>
+    <div class="deploy-output">
+      <div class="deploy-row">部署日志<button class="quiet" id="deploy-latest" hidden>最新日志 ↓</button></div>
+      <pre id="deploy-log" tabindex="0" aria-label="部署日志"></pre>
+    </div>
+    <p id="deploy-analysis" hidden></p>
+    <p id="deploy-error" role="alert" hidden></p>
+    <small id="deploy-background">关闭窗口后任务仍会继续。重新打开「服务器」可查看进度。</small>
+  </section>`;
+
+function duration(startedAt, end) {
+  if (!startedAt || !end) return '';
+  const seconds = Math.max(0, Math.floor((end - startedAt) / 1000));
+  return '用时 ' + Math.floor(seconds / 60) + ' 分 ' + (seconds % 60) + ' 秒';
+}
+
+export function deploymentProgress(getOrigin, onReport) {
+  const root = $('#deploy-live');
+  const options = $('#server-options');
+  const log = $('#deploy-log');
+  const latest = $('#deploy-latest');
+  const connection = $('#deploy-connection');
+  let generation = 0;
+  const following = () => log.scrollHeight - log.clientHeight - log.scrollTop < 24;
+  log.onscroll = () => { latest.hidden = following(); };
+  latest.onclick = () => { log.scrollTop = log.scrollHeight; };
+
+  function reset() {
+    generation++;
+    root.hidden = true;
+    options.disabled = false;
+    connection.hidden = true;
+    log.textContent = '';
+    latest.hidden = true;
+  }
+
+  function draw(job) {
+    const { status, progress, analysis, error, attempt, startedAt, finishedAt } = job;
+    const percent = Math.min(100, Math.max(0, Math.round(progress || 0)));
+    root.hidden = false;
+    root.dataset.state = status;
+    $('#deploy-target').textContent = '部署目标 · ' + getOrigin();
+    $('#deploy-target').hidden = status !== 'running';
+    $('#deploy-stage').textContent = job.stage;
+    $('#deploy-percent').textContent = percent + '%';
+    $('#deploy-meter').value = percent;
+    $('#deploy-attempt').textContent = attempt > 1 ? '第 ' + attempt + ' 次尝试' : '首次尝试';
+    $('#deploy-time').textContent = duration(startedAt, status === 'running' ? Date.now() : finishedAt);
+    $('#deploy-analysis').hidden = !analysis;
+    $('#deploy-analysis').textContent = analysis ? '故障分析\n' + analysis : '';
+    $('#deploy-error').hidden = !error;
+    $('#deploy-error').textContent = error || '';
+    $('#deploy-background').hidden = status !== 'running';
+
+    const text = job.lines?.join('\n') || '等待服务器输出…';
+    if (text !== log.textContent) {
+      // 阅读之前的输出时保留滚动位置，回到底部后继续跟随。
+      const scroll = following() ? Infinity : log.scrollTop;
+      log.textContent = text;
+      log.scrollTop = Math.min(log.scrollHeight, scroll);
+      latest.hidden = following();
+    }
+  }
+
+  // 断线后只查询原任务，绝不重发部署。关闭对话框也只停止本地轮询。
+  async function watch(initial, restore = false) {
+    const token = ++generation;
+    const active = () => token === generation && root.isConnected && dialog.open;
+    let id, failures = 0;
+    options.disabled = true;
+    while (active()) {
+      let job = initial;
+      initial = null;
+      if (!job) {
+        try {
+          job = await request('deploymentStatus', id ? { id } : {});
+        } catch {
+          if (!active()) return;
+          failures++;
+          connection.textContent = '暂时无法读取部署状态，正在重新连接…';
+          connection.hidden = root.hidden = false;
+          if (!id) {
+            $('#deploy-stage').textContent = '查询部署进度';
+            if (failures >= 3) {
+              reset();
+              $('.ai .notice').textContent = '无法恢复部署进度，请检查本机服务后重新打开「服务器」。';
+              return;
+            }
+          }
+          await new Promise(resolve => setTimeout(resolve, Math.min(5000, failures * 1000)));
+          continue;
+        }
+      }
+      if (!active()) return;
+      connection.hidden = true;
+      failures = 0;
+      if (!job) {
+        reset();
+        if (id || !restore) {
+          const notice = $('.ai .notice');
+          notice.textContent = '未找到部署记录。请先检测服务器，确认状态后再部署。';
+          notice.classList.add('error');
+        }
+        return;
+      }
+      const first = !id;
+      id = job.id;
+      if (first && typeof job.autoRepair === 'boolean') $('#auto-repair').checked = job.autoRepair;
+      draw(job);
+      if (job.status !== 'running') {
+        options.disabled = false;
+        if (job.report) onReport(job.report);
+        if (!restore || !first || job.status === 'verify') root.scrollIntoView({ block: 'start' });
+        return;
+      }
+      if (first) root.scrollIntoView({ block: 'start' });
+      await new Promise(resolve => setTimeout(resolve, 700));
+    }
+  }
+
+  return { reset, watch };
+}

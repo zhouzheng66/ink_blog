@@ -1,0 +1,55 @@
+.pw-panel { margin-top: 3px; min-width: 0 }
+.pw-greeting { gap: 8px; min-height: 60px; margin-bottom: 14px }
+.pw-greeting img { width: 54px; transform: rotate(-6deg) }
+.pw-greeting p { font-size: .8rem; padding: 9px 11px; border: 1.5px solid var(--frame); border-radius: 14px 14px 14px 3px; color: var(--ink); background: #fff3b9; transform: rotate(-1.5deg) }
+.pw-label { font-size: .89rem }
+.pw-label :is(small,span) { color: var(--muted); font-size: .775rem }
+.pw-swatches { display: grid; grid-template-columns: repeat(4, 1fr); margin: 11px 0 19px; gap: 7px 9px }
+.pw-swatches label { position: relative; cursor: pointer; min-width: 0 }
+.pw-swatches input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+.pw-swatches span {
+  display: grid; place-items: center; min-height: 32px;
+  border-radius: 7px 6px 8px 6px; box-shadow: inset 0 0 0 1px #1b224414;
+}
+.pw-swatches svg { visibility: hidden; color: #18203c }
+.pw-swatches :is(label:nth-child(7),label:nth-child(8),label:nth-child(11)) svg { color: white }
+.pw-swatches :checked + span { outline: 2px solid var(--text); outline-offset: 1px; transform: rotate(-3deg) }
+.pw-swatches :checked + span svg { visibility: visible }
+.pw-swatches :focus-visible + span { outline: 3px dashed var(--text); outline-offset: 2px }
+.pw-name input {
+  width: 100%; margin: 7px 0 14px; padding: 9px 11px; font: inherit; font-size: .9rem; border-radius: 8px;
+  color: var(--text); border: 1px solid var(--line); background: var(--surface);
+}
+#pixel-pad :is(.pw-submit, [data-return]) {
+  min-height: 43px; width: 100%; border: 1.75px solid var(--frame); border-radius: 11px 8px 10px 9px;
+  background: var(--yellow); color: var(--ink); font-weight: 650; box-shadow: 2px 2px var(--frame);
+}
+#pixel-pad :is(.pw-submit,[data-return]):hover:enabled { transform: translateY(-1px); box-shadow: 2px 3px var(--frame) }
+#pixel-pad .pw-submit:disabled { background: var(--soft); color: var(--muted); box-shadow: none; border-color: var(--line) }
+.pw-help, .pw-log p { margin-top: 12px; color: var(--muted); font-size: .8rem; line-height: 1.55 }
+.pw-replay { margin-top: 9px; gap: 9px; font: .79rem var(--mono); white-space: nowrap }
+.pw-replay input { min-width: 0; flex: 1; accent-color: var(--accent); cursor: pointer }
+#pixel-pad [data-play]:disabled { opacity: .5 }
+:is([data-zoom], [data-play])[aria-pressed=false] svg:nth-child(2),
+:is([data-zoom], [data-play])[aria-pressed=true] svg:first-child { display: none }
+.pw-log h3 { font: 700 1.24rem var(--hand); margin: 0 }
+.pw-log [data-entries] { margin: 15px 0 20px; display: grid; gap: 5px }
+#pixel-pad .pw-log [data-entries] button {
+  display: flex; min-width: 0; width: 100%; padding: 7px; color: var(--muted);
+  font-size: .8rem; justify-content: flex-start; font-weight: 450; text-align: left;
+}
+#pixel-pad .pw-log [data-entries] button:is([aria-current=true],:hover) { background: var(--soft); color: var(--text) }
+.pw-log button i { width: 12px; height: 12px; border-radius: 3px; flex: none; border: 1px solid #16202b20 }
+.pw-log button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pw-log button small { margin-left: auto; flex: none; font: .73rem var(--mono) }
+@media (max-width:760px) {
+  .pw-panel { margin-top: 8px }
+  .pw-greeting { min-height: 0; margin: 5px 0 8px }
+  .pw-greeting img { width: 35px }
+  .pw-greeting p { transform: none; padding: 4px 10px; border-width: 1px }
+  .pw-swatches { grid-template-columns: repeat(8,1fr); gap: 6px; margin: 8px 0 11px }
+  .pw-swatches span { min-height: 30px }
+  .pw-name input { font-size: 1rem; padding: 6px 9px; margin: 5px 0 10px }
+  .pw-help { margin-top: 8px }
+  .pw-replay { margin-bottom: 10px }
+}

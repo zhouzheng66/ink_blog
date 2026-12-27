@@ -1,0 +1,13 @@
+---
+import PortraitArt from '../PortraitArt.astro';
+import DeskConfetti from './DeskConfetti.astro';
+import '../../styles/portrait.css';
+---
+<div class="desk-piece mascot" role="group" data-piece="zhou" aria-label="戴蓝色耳机、黑框眼镜的 Q 版 Zhou">
+  <PortraitArt />
+  <button type="button" class="pat" aria-label="摸摸 Zhou 的头"></button>
+  <button type="button" class="bear-pin" aria-label="戳戳蓝领带上的草莓熊徽章"></button>
+  <button type="button" class="laptop" aria-label="打开访客共创像素墙" data-pixel-open></button>
+</div>
+<span class="desk-speech" aria-hidden="true" hidden></span>
+<DeskConfetti />

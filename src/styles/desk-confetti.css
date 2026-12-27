@@ -1,0 +1,27 @@
+.desk-confetti {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  z-index: 115;
+  inset: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.mascot:is([data-mood="berry"], [data-mood="finished"], [data-mood="coffee"], [data-mood="wink"]) ~ .desk-confetti { display: block }
+.desk-confetti use { display: none }
+.mascot[data-mood="berry"] ~ .desk-confetti .fruit,
+.mascot[data-mood="finished"] ~ .desk-confetti .shine,
+.mascot[data-mood="coffee"] ~ .desk-confetti .bolt,
+.mascot[data-mood="wink"] ~ .desk-confetti .love { display: inline }
+.piece-burst {
+  transform: translate(var(--tx), var(--ty)) rotate(var(--rot));
+  animation: burst 1.45s var(--delay) both;
+}
+.mascot:is([data-mood="coffee"], [data-mood="wink"]) ~ .desk-confetti .piece-burst:nth-of-type(n+5) { display: none }
+.mascot[data-mood="wink"] ~ .desk-confetti .piece-burst { animation-duration: .95s }
+@keyframes burst {
+  0% { opacity: 0; transform: translate(var(--from-x),var(--from-y)) rotate(0) scale(.3) }
+  20% { opacity: 1 }
+  60% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.1); opacity: 1 }
+  100% { transform: translate(var(--tx), calc(var(--ty) + 45px)) rotate(calc(var(--rot) * 2)) scale(.75); opacity: 0 }
+}

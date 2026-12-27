@@ -1,0 +1,68 @@
+#server-options {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+#server-options:has(+ #deploy-live[data-state=running]:not([hidden])) { display: none; }
+#deploy-target { overflow-wrap: anywhere; }
+#deploy-panel .repair-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+#auto-repair { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.repair-option + small { margin: -8px 0 0 24px; }
+#deploy-live {
+  --status: var(--accent);
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+#deploy-live[data-state=success] { --status: var(--mint); }
+#deploy-live[data-state=failed] { --status: var(--danger); }
+#deploy-live[data-state=verify] { --status: var(--amber); }
+.deploy-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#deploy-stage { overflow-wrap: anywhere; }
+#deploy-percent { color: var(--status); font-variant-numeric: tabular-nums; }
+#deploy-time { font-variant-numeric: tabular-nums; }
+#deploy-meter {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--elevated);
+}
+#deploy-meter::-webkit-progress-bar { background: var(--elevated); }
+#deploy-meter::-webkit-progress-value { background: var(--status); transition: width .35s; }
+#deploy-meter::-moz-progress-bar { background: var(--status); }
+.deploy-output {
+  min-width: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  color: #e3e9f8;
+  background: #192134;
+  font-size: .8rem;
+}
+.deploy-output .deploy-row { height: 34px; padding: 0 13px; background: #263048; font-weight: 600; }
+#deploy-latest { padding: 0; height: 30px; color: #bccfff; font-size: .8rem; }
+#deploy-log {
+  margin: 0;
+  height: clamp(115px, 25svh, 240px);
+  padding: 10px 13px;
+  font: .8rem/1.65 var(--mono);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color-scheme: dark;
+}
+#deploy-log:focus-visible { outline-offset: -3px; }
+#deploy-connection { color: var(--amber); }
+#deploy-analysis, #deploy-error { white-space: pre-wrap; line-height: 1.6; }
+#deploy-analysis { background: var(--accent-bg); color: var(--text); border-radius: 8px; padding: 10px 12px; }
+#deploy-analysis:first-line { font-weight: 600; }
+#deploy-error { color: var(--danger); }

@@ -1,0 +1,31 @@
+---
+import '../../styles/desk-confetti.css';
+const sparks = [
+  [32,12,-33], [76,16,24], [8,37,17], [96,48,40], [79,89,22], [26,84,-24],
+  [20,2,-20], [91,30,19], [51,0,-9], [10,66,-10], [84,64,42], [42,96,17]
+];
+---
+<svg class="desk-confetti" aria-hidden="true" viewBox="0 0 600 400" stroke="#24243c" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="berry-doodle" stroke-width="2.7">
+      <path fill="#f85b64" d="M-16-6Q-12-17 3-13C19-13 21 1 7 15Q1 22-9 12Q-19 3-16-6Z"/>
+      <path stroke="#fff1a3" d="M-9 0l1 2M2-3l-1 2M0 9l1 2M9 1l-1 2"/>
+      <path fill="#75bf68" d="M-2-15Q-1-25 5-22L4-15Q14-21 16-14L7-10Q6-5 0-8L-8-9L-15-17Q-11-20-2-15Z"/>
+    </g>
+    <path id="power-doodle" stroke-width="2.8" fill="#ffdb33" d="M4-22L-14 2L-4 3L-9 21L15-3L3-4L11-20Z"/>
+    <path id="spark-doodle" stroke-width="2.5" fill="#ffdf52" d="M0-18Q3-2 16 0Q3 2 0 18Q-3 2-16 0Q-3-2 0-18Z"/>
+    <path id="heart-doodle" stroke-width="2.6" fill="#ff8081" d="M0-7C-9-24-32-7 1 14C30-9 11-21 0-7Z"/>
+  </defs>
+  {sparks.map(([x, y, rot], i) => (
+    <g class="piece-burst" style={`--tx:${x * 6}px;--ty:${y * 4}px;--rot:${rot}deg;--delay:${i % 6 * 57}ms`}>
+      {i < 6 ?
+        <g>
+          <use class="fruit" href="#berry-doodle"/>
+          <use class="bolt" href="#power-doodle"/>
+          <use class="love" href="#heart-doodle"/>
+          <use class="shine" href="#spark-doodle"/>
+        </g>
+        : <path d="M-5-6L-3 7L4 7L4-7Z" stroke-width="1.8" fill={['#588ce9','#a9d7b1','#fa9780'][i%3]}/>}
+    </g>
+  ))}
+</svg>

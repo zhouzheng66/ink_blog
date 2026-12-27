@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>创作台 · Zhou</title>
+  <link rel="icon" href="/mark.svg">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/dialogs.css">
+  <link rel="stylesheet" href="/editor.css">
+  <link rel="stylesheet" href="/responsive.css">
+  <link rel="stylesheet" href="/ai.css">
+</head>
+<body>
+  <header class="top">
+    <div class="width">
+      <a class="brand" href="http://127.0.0.1:4321/">
+        <img src="/mark.svg" width="34" height="34" alt="">
+        Zhou
+      </a>
+      <span class="crumb">创作台</span>
+      <button class="quiet" id="server-settings">服务器</button>
+      <button class="quiet" id="ai-settings">AI 设置</button>
+      <a class="quiet" href="http://127.0.0.1:4321/" id="home">返回博客<i data-icon="arrow"></i></a>
+      <button type="button" id="theme" class="quiet" aria-label="切换到深色模式">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path class="sun" d="M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>
+          <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+  <main class="width">
+    <section id="shelf">
+      <div class="heading">
+        <h1>我的文章
+          <svg aria-hidden="true" viewBox="0 0 138 13" width="138" height="13">
+            <path d="M3 6Q39 -1 131 3L129 7Q68 5 12 12L4 10Z" fill="var(--yellow)"/>
+            <path d="M5 8C31 3 103 1 133 5" fill="none" stroke="var(--yellow)" stroke-linecap="round" stroke-width="4"/>
+          </svg>
+        </h1>
+        <button id="ai-site">建站与部署</button>
+        <a id="wall" class="button" href="http://127.0.0.1:4335/manage/"><i data-icon="picture"></i>像素墙</a>
+        <button id="new" class="primary"><i data-icon="plus"></i>新建文章</button>
+      </div>
+      <section class="target" aria-label="发布控制">
+        <svg class="paper-plane" aria-hidden="true" viewBox="0 0 356 92" width="356" height="92"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M6 65C52 25 114 25 122 52C132 88 79 81 99 51C116 25 161 35 186 59S226 61 243 52"
+            stroke="var(--accent)" stroke-width="1.9" stroke-dasharray="6 7"/>
+          <path d="M60 11q1 10 9 11-9 0-10 10-1-9-9-11 9-1 10-10ZM327 47q1 8 7 9-6 1-8 9-1-8-7-10 7-1 8-8Z"
+            fill="var(--yellow)" stroke-width="1.7"/>
+          <path d="M147 14l3 8m3-5-9 3M215 28l7-3m-3-3-1 9M261 76l-3 6m-1-5 6 4" stroke-width="1.7"/>
+          <g stroke="#21283c" stroke-width="2.3">
+            <path d="M239 32q39-8 75-17-15 26-27 53l-17-17-12 9 1-18z" fill="var(--yellow)"/>
+            <path d="M259 42q25-13 55-27l-48 32-8 13z" fill="#fffefa"/>
+            <path d="M258 60l8-13 4 4z" fill="#2658d8"/>
+            <path d="M266 47l5 5M244 36l12 5M284 63l2 3" stroke-width="1.4"/>
+          </g>
+          <path d="M234 47l11-3M247 51l6-3M232 28l-7-5M238 24l-5-9" stroke="var(--accent)"/>
+        </svg>
+        <div class="destination">
+          <div class="round"><i data-icon="desktop"></i></div>
+          <div>
+            <div class="target-name"><strong id="dest">本地演示站</strong>
+              <button id="switch" hidden>切换目标</button>
+            </div>
+            <a id="reader" target="_blank" rel="noopener" hidden></a>
+            <span id="empty">尚未发布</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="history"><i data-icon="history"></i>恢复</button>
+          <button id="check"><i data-icon="validate"></i>检查</button>
+          <button id="publish" class="ink"><i data-icon="send"></i>发布</button>
+        </div>
+      </section>
+      <div class="browse">
+        <div class="filters">
+          <button data-filter="all" aria-pressed="true">全部 <small></small></button>
+          <button data-filter="public">公开 <small></small></button>
+          <button data-filter="draft">草稿 <small></small></button>
+        </div>
+        <label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="搜索标题或标签" aria-label="搜索标题或标签" aria-keyshortcuts="/ Control+k Meta+k"><kbd aria-hidden="true">/</kbd></label>
+      </div>
+      <section id="list" aria-label="文章列表"></section>
+      <p class="hint">内容保存在本机的 Markdown 文件中。公开文章会在下次整站发布时更新。</p>
+    </section>
+
+    <form id="editor" hidden>
+      <div class="heading editor-head">
+        <button type="button" id="back" class="quiet"><i data-icon="back"></i>所有文章</button>
+        <span class="editor-note"></span>
+        <button type="button" class="assist" id="ai-write">AI 写作</button>
+        <button type="button" id="ai-cover">AI 封面</button>
+        <button type="button" id="focus" aria-pressed="false" aria-label="专注写作" title="专注写作"><i data-icon="focus"></i><span>专注</span></button>
+        <button type="button" id="preview"><i data-icon="eye"></i>预览</button>
+        <button id="save" class="primary">保存草稿</button>
+      </div>
+      <div class="workspace">
+        <div class="sheet">
+          <textarea required rows="1" id="title" placeholder="文章标题" aria-label="文章标题" maxlength="180"></textarea>
+          <div class="format" role="group" aria-label="Markdown 工具">
+            <button type="button" data-style="heading" title="二级标题">H2</button>
+            <button type="button" data-style="bold" title="加粗"><b>B</b></button>
+            <button type="button" data-style="italic" title="斜体"><em>I</em></button>
+            <button type="button" data-style="quote" title="引用"><i data-icon="quote"></i></button>
+            <button type="button" data-style="link" title="链接"><i data-icon="link"></i></button>
+            <button type="button" data-style="code" title="代码块"><i data-icon="code"></i></button>
+            <button type="button" id="attach" title="插入图片"><i data-icon="picture"></i></button>
+            <input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp">
+            <small id="wordcount"></small>
+          </div>
+          <textarea id="body" aria-label="Markdown 正文" placeholder="开始写作，支持 Markdown…" spellcheck="false"></textarea>
+        </div>
+        <aside class="properties">
+          <h2>文章设置</h2>
+          <label>发布状态<select id="state"><option value="draft">草稿 · 仅自己可见</option><option value="published">公开 · 随整站发布</option></select></label>
+          <label>网址短名<input placeholder="自动生成" id="slug" maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="仅限小写英文字母、数字和单连字符"></label>
+          <div id="url"></div>
+          <label>标签<input id="tags" placeholder="多个标签用逗号分隔"></label>
+          <label>摘要<textarea id="summary" rows="4" placeholder="留空时自动提取首段"></textarea></label>
+          <label>发布时间<input id="date" type="datetime-local" step="1"></label>
+          <p id="status-description"></p>
+        </aside>
+      </div>
+    </form>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="feedback" role="status" hidden></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

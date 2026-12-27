@@ -1,0 +1,26 @@
+---
+import Minus from 'lucide-astro/Minus';
+import ArrowUp from 'lucide-astro/ArrowUp';
+import RotateCcw from 'lucide-astro/RotateCcw';
+import PortraitArt from './PortraitArt.astro';
+import '../styles/sidekick.css';
+import '../styles/sidekick-controls.css';
+
+const home = Astro.url.pathname === '/';
+---
+<div class="sidekick" role="group" aria-label="随行的 Zhou" hidden>
+  <button type="button" class="sidekick-button" aria-label="和 Zhou 打个招呼"
+    aria-description="移入或轻点显示按钮，拖动或按方向键调整位置，按 Home 恢复自动停靠">
+    {!home && <PortraitArt />}
+  </button>
+  <span class="sidekick-words" role="status"></span>
+  <div class="sidekick-tools">
+    <button type="button" class="sidekick-reset" aria-label="恢复自动停靠" title="恢复自动停靠"><RotateCcw size={14}/></button>
+    <a class="sidekick-up" href="#top" aria-label="回到顶部" title="回到顶部"><ArrowUp size={16}/></a>
+    <button type="button" class="sidekick-toggle" aria-label="收起人物" title="收起人物" aria-expanded="true">
+      <Minus size={15} />
+      <span class="mini-pin" aria-hidden="true"></span>
+    </button>
+  </div>
+</div>
+<script>import '../scripts/sidekick';</script>

@@ -1,0 +1,50 @@
+@import './deploy-progress.css';
+@import './ssh-hosts.css';
+#server-settings { margin-left: auto; }
+#ai-settings { margin-left: 10px; color: var(--accent); }
+#home { margin-left: 18px; }
+#ai-site { margin-left: auto; }
+#wall { margin-left: 10px; }
+.assist { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
+dialog:has(.ai) { width: min(620px, calc(100vw - 32px)); }
+.ai { display: grid; gap: 14px; }
+.ai label { display: grid; gap: 5px; min-width: 0; font-size: .9rem; font-weight: 550; }
+.ai input, .ai textarea, .ai select {
+  width: 100%; min-width: 0; background: var(--field); color: var(--text); font-weight: normal;
+  border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; line-height: 1.55;
+}
+.ai textarea { resize: vertical; }
+.ai .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ai footer { margin-top: 0; }
+.ai .notice { color: var(--accent); white-space: pre-line; }
+.ai .error { color: var(--danger); }
+.ai .notice:empty { display: none; }
+.ai img { display: block; width: 100%; border-radius: 9px; }
+.ai details { border-top: 1px solid var(--line); padding-top: 12px; }
+.ai summary { cursor: pointer; font-weight: 600; }
+.ai details[open] summary { margin-bottom: 12px; }
+.ai .panel { display: grid; gap: 12px; }
+.ai button { padding-inline: 12px; }
+.ai .steps { white-space: pre-wrap; background: var(--accent-bg); padding: 12px; border-radius: 8px; color: var(--text); }
+@media (max-width: 620px) {
+  .heading { flex-wrap: wrap; gap: 8px; }
+  #ai-site { order: 4; width: 100%; }
+  #wall { margin-left: auto; margin-right: 0; }
+  .crumb { display: none; }
+  #home { margin-left: 5px; }
+  #editor .heading { justify-content: flex-end; }
+  .ai .pair { grid-template-columns: 1fr; }
+}
+#deploy-panel { border-top: 1px solid var(--line); padding-top: 14px; }
+#dest { overflow-wrap: anywhere; }
+#deploy-result:has(#trust-server[hidden] + #use-server[hidden]) { display: none; }
+#save-remote { margin-right: auto; }
+@media (max-width: 520px) {
+  #deploy-panel footer:first-of-type { display: grid; grid-template-columns: 1fr 1fr; }
+  #save-remote { margin: 0; justify-content: center; }
+}
+@media (max-width: 460px) {
+  .top .width { width: calc(100% - 22px); font-size: .84rem; }
+  .top .brand img, #home svg { display: none; }
+  #theme { margin-left: 6px; }
+}

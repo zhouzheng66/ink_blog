@@ -1,0 +1,28 @@
+<defs>
+  <g id="zhou-spiral">
+    <circle r="56" fill="#fffdf0"/>
+    <path d="M-49 27C-69-12-41-54-2-54C30-55 52-32 49-3C46 24 28 42 2 40C-19 39-34 20-31 0C-29-16-15-26 1-24C16-23 22-10 18 1C15 12 3 16-5 10Q-10 6-6-1"
+      stroke="#141635" stroke-width="16"/>
+  </g>
+  <g id="zhou-woozy-mouth" stroke="#562832" stroke-width="13">
+    <path d="M-7 0L-3 22Q1 56 28 46Q48 43 43-2Z" fill="#ff8991"/>
+    <path d="M-67 3Q-52-22-31-9Q-11 4 6-7T40-8Q56 4 67-12"/>
+  </g>
+  <g id="zhou-orbit-star">
+    <path d="M-12-81Q-3-98 9-80L33-39 79-30Q99-26 84-8L50 25 55 69Q56 90 39 81L-3 59-46 78Q-65 85-61 66L-53 22-85-12Q-99-30-79-34L-34-40Z"
+      stroke="#171932" stroke-width="14"/>
+    <path d="M-47-13l27-5 11-23" stroke="#fff9d7" stroke-width="12"/>
+  </g>
+</defs>
+<!-- 星环随头轻晃。椭圆上三颗星相隔三分之一圈，前方的星星略大。 -->
+<g class="expression dizzy-halo" transform="translate(596 62) rotate(-5)">
+  <g class="dizzy-crown">
+    <ellipse rx="395" ry="83" stroke="#fff8d9" stroke-width="21"/>
+    <ellipse rx="395" ry="83" stroke="#c37a1b" stroke-width="9" stroke-dasharray="208 32 36 35"/>
+    {['#ffd531', '#ffad39', '#ffea57'].map((color, i) => (
+      <g class="dizzy-orbit" style={`--phase: ${-.5 * i}s`} transform={['translate(395 0)', 'translate(-198 72)', 'translate(-198 -72)'][i]}>
+        <use class="dizzy-star" href="#zhou-orbit-star" fill={color}/>
+      </g>
+    ))}
+  </g>
+</g>

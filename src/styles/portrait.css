@@ -1,0 +1,50 @@
+/* 命中区固定在贴纸上，目光和手势独立活动，避免追着鼠标抖动。 */
+.desk .mascot {
+  --x: 25%;
+  --y: 18%;
+  --tilt: -2deg;
+  width: 50%;
+  aspect-ratio: 1;
+  z-index: 3;
+}
+
+.mascot > button { position: absolute; inset: 0; border-radius: 42%; -webkit-tap-highlight-color: transparent }
+.mascot > button:focus-visible { outline: 2px dashed var(--accent); outline-offset: 0 }
+.mascot .pat { inset: 1% 7% 32% 6% }
+.mascot .bear-pin { inset: 69% 48% 9% 26% }
+.mascot .laptop { inset: 67% 5% 1% 52%; border-radius: 15% }
+.mascot:not([data-moving]) :is(.bear-pin, .laptop) { cursor: pointer }
+
+.desk-speech {
+  position: absolute;
+  z-index: 120;
+  pointer-events: none;
+  translate: -50% -100%;
+  padding: 5px 13px;
+  border: 2px solid #202739;
+  border-radius: 16px 12px 17px 11px / 13px 15px 13px 15px;
+  background: #fffef9;
+  color: #172138;
+  font: 600 clamp(.76rem, 3cqw, 1.025rem)/1.45 var(--hand);
+  box-shadow: 2px 2px #202739;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+  transform-origin: 50% 100%;
+  animation: hello-in .3s cubic-bezier(.3,1.7,.6,1);
+}
+.desk-speech::after {
+  content: '';
+  background: inherit;
+  border: 2px solid #202739;
+  border-top: 0;
+  border-left: 0;
+  width: 10px;
+  height: 10px;
+  position: absolute;
+  left: 41%;
+  top: 100%;
+  transform: translateY(-40%) rotate(45deg) skew(10deg,10deg);
+}
+.desk-speech.under { translate: -50% 0; transform-origin: 50% 0 }
+.desk-speech.under::after { top: 0; transform: translateY(-66%) rotate(225deg) }
+@keyframes hello-in { from { opacity: 0; transform: scale(.6) rotate(6deg) } }

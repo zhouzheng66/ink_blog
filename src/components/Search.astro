@@ -1,0 +1,68 @@
+---
+import SearchIcon from 'lucide-astro/Search';
+import FileText from 'lucide-astro/FileText';
+import CornerDownLeft from 'lucide-astro/CornerDownLeft';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import { formatDate, posts } from '../lib/content';
+import '../styles/search.css';
+
+// 预览模式也只收录已公开的字段，保留文章原有顺序。
+const index = (await posts())
+  .filter((post) => post.visible)
+  .map(({ title, slug, summary, tags, publishedAt }) => ({
+    title, slug, summary, tags, date: formatDate(publishedAt),
+  }));
+const links = [
+  ['全部文章', '/archive/'],
+  ['作品', '/#projects'],
+  ['关于', '/about/'],
+];
+---
+
+<dialog id="site-search" class="search-panel" aria-label="搜索文章" data-articles={JSON.stringify(index)}>
+  <div class="search-box">
+    <div class="search-line">
+      <SearchIcon size={20} aria-hidden="true" />
+      <input
+        autofocus type="search" role="combobox" autocomplete="off" spellcheck="false"
+        aria-label="搜索文章标题、标签或摘要" aria-autocomplete="list"
+        aria-controls="search-options" aria-expanded="true" enterkeyhint="go"
+        placeholder="搜索文章、标签或摘要…"
+      />
+      <button type="button" aria-label="关闭搜索"><kbd>Esc</kbd><span>取消</span></button>
+    </div>
+    <div id="search-options" role="listbox" aria-label="搜索结果">
+      <div role="group" aria-labelledby="search-label">
+        <p id="search-label" role="status"></p>
+        <div data-matches></div>
+      </div>
+      <div role="group" aria-label="快捷访问" data-shortcuts>
+        <p aria-hidden="true">快捷访问</p>
+        {links.map(([label, href], i) => (
+          <a href={href} role="option" id={'search-shortcut-' + i} tabindex="-1">
+            <ArrowUpRight size={16} aria-hidden="true" />
+            <span>{label}</span>
+            <CornerDownLeft size={15} aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="search-help" aria-hidden="true">
+      <kbd>↑</kbd><kbd>↓</kbd>选择
+      <kbd>↵</kbd>打开
+      <kbd>Esc</kbd>关闭
+    </div>
+    <template>
+      <a role="option" tabindex="-1">
+        <FileText size={16} aria-hidden="true" />
+        <span></span>
+        <small></small>
+        <CornerDownLeft size={15} aria-hidden="true" />
+      </a>
+    </template>
+  </div>
+</dialog>
+
+<script>
+  import '../scripts/search';
+</script>

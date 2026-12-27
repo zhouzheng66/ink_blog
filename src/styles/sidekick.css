@@ -1,0 +1,109 @@
+.mascot[data-away] { visibility: hidden }
+.sidekick {
+  --clearance: 0px;
+  --size: clamp(90px, 8.3vw, 126px);
+  --gap: max(18px, env(safe-area-inset-bottom));
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(var(--gap) + var(--clearance));
+  z-index: 12;
+  display: grid;
+  width: var(--size);
+  aspect-ratio: 1;
+  isolation: isolate;
+  translate: var(--aside, 0) 0;
+  transition: bottom .2s ease, translate .18s ease-out;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sidekick[data-footer], body:has(#focus-chip:not([hidden])) .sidekick { --clearance: 65px }
+html[data-reading-focus] .sidekick, body:has(dialog[open], .reading-trigger[aria-expanded=true]) .sidekick { display: none }
+.sidekick :is(a, button) {
+  pointer-events: auto;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.sidekick-button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: rotate(-4deg);
+  transition: transform .25s cubic-bezier(.2, .9, .4, 1.5);
+  filter: drop-shadow(0 2px 1px #42372a38) drop-shadow(0 4px 4px #42372a20);
+}
+.sidekick-button:is(:focus-visible, :hover) { transform: translateY(-4px) rotate(3deg) }
+.sidekick-up, .sidekick-toggle, .sidekick-reset {
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1.5px solid var(--text);
+  color: var(--text);
+  box-shadow: 1px 1px var(--text);
+  width: 26px;
+  height: 26px;
+}
+.sidekick-up { background: var(--yellow); border-color: var(--ink); color: var(--ink) }
+.sidekick:not([data-placed]) .sidekick-reset, .sidekick[data-folded] .sidekick-reset { display: none }
+.sidekick-up:hover, .sidekick-toggle:hover, .sidekick-reset:hover { color: #173ea2; background: #ffea91 }
+.sidekick-words {
+  position: absolute;
+  right: 20%;
+  bottom: calc(100% + 14px);
+  color: var(--ink);
+  padding: 4px 10px;
+  border: 1.5px solid;
+  background: #fffdf4;
+  border-radius: 14px 13px 4px 11px;
+  box-shadow: 1px 2px;
+  white-space: nowrap;
+  font: 600 .825rem/1.55 var(--sans);
+  transform: rotate(-4deg);
+}
+.sidekick-words:empty, .mini-pin, .sidekick[data-folded] :is(.sidekick-button,.sidekick-up,.sidekick-toggle svg) {
+  display: none;
+}
+.sidekick[data-folded] { --size: 38px }
+.sidekick[data-folded] .sidekick-toggle { width: 38px; height: 38px; background: #fff3bf }
+.sidekick[data-folded] .mini-pin {
+  display: block;
+  pointer-events: none;
+  width: 30px;
+  height: 30px;
+  clip-path: ellipse(48% 39% at 50% 50%);
+  background: url('/paper/zhou.webp') 38.1% 83.4% / 670% auto no-repeat;
+}
+@media (max-width: 759px) {
+  .sidekick { --size: 72px; right: max(11px, env(safe-area-inset-right)) }
+  .sidekick-up, .sidekick-toggle, .sidekick-reset { width: 30px; height: 30px }
+}
+
+/* 自动停靠会避让文章按钮，手动摆放则以用户选定的位置为准。 */
+.sidekick[data-placed] {
+  --top-limit: max(20px, env(safe-area-inset-top));
+  --bottom-limit: var(--gap);
+  inset: auto;
+  left: clamp(max(18px, env(safe-area-inset-left)), var(--cx) - var(--size) / 2,
+    100% - var(--size) - max(12px, env(safe-area-inset-right)));
+  top: clamp(var(--top-limit), var(--cy) - var(--size) / 2, 100% - var(--size) - var(--bottom-limit));
+  translate: none;
+  transition: none;
+}
+body:has(.mast:not(.away)) .sidekick[data-placed] { --top-limit: calc(var(--mast-height, 0px) + 20px) }
+body:has(#focus-chip:not([hidden])) .sidekick[data-placed][data-near-clock] { --bottom-limit: calc(var(--gap) + 65px) }
+.sidekick[data-left] .sidekick-words { left: 20%; right: auto; border-radius: 13px 14px 11px 4px }
+.sidekick[data-high] .sidekick-words { bottom: auto; top: calc(100% + 14px); border-radius: 11px 4px 13px 14px }
+.sidekick[data-high][data-left] .sidekick-words { border-radius: 4px 11px 14px 13px }
+.sidekick .sidekick-button, .sidekick[data-folded] .sidekick-toggle {
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.sidekick[data-moving] :is(.sidekick-button, .sidekick-toggle) {
+  cursor: grabbing;
+}
+.sidekick[data-moving] .sidekick-button {
+  transform: none;
+  filter: drop-shadow(1px 8px 5px #42372a44);
+}

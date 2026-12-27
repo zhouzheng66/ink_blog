@@ -1,0 +1,74 @@
+---
+import X from 'lucide-astro/X';
+import Download from 'lucide-astro/Download';
+import History from 'lucide-astro/History';
+import Check from 'lucide-astro/Check';
+import Pencil from 'lucide-astro/Pencil';
+import Plus from 'lucide-astro/Plus';
+import Minus from 'lucide-astro/Minus';
+import Play from 'lucide-astro/Play';
+import Pause from 'lucide-astro/Pause';
+import { colors, width, height } from '../lib/wall.mjs';
+import '../styles/pixel-pad.css';
+---
+<dialog id="pixel-pad" aria-labelledby="pixel-title">
+  <header class="pw-header">
+    <h2 id="pixel-title" tabindex="-1"><span class="pw-icon" aria-hidden="true"></span>访客共创像素墙</h2>
+    <span class="pw-live" data-live>连接中</span>
+    <button type="button" data-close aria-label="关闭像素墙"><X size={21}/></button>
+  </header>
+  <div class="pw-layout">
+    <section class="pw-work" aria-label="共创画布">
+      <div class="pw-bar">
+        <span class="pw-counter"><b data-count>0</b> 笔 <span>·</span> {width} × {height}</span>
+        <div class="pw-tools">
+          <button type="button" data-zoom aria-label="放大画布" title="放大画布" aria-pressed="false"><Plus size={17}/><Minus size={17}/></button>
+          <button type="button" data-save aria-label="下载 PNG" title="下载 PNG"><Download size={17}/></button>
+          <button type="button" data-history aria-pressed="false"><History size={16}/> <span>回放</span></button>
+        </div>
+      </div>
+      <div class="pw-frame">
+        <div class="pw-scroll">
+          <div class="pw-grid" role="grid" aria-label="共创画布，方向键移动，空格选中" style={`--w:${width}; --h:${height}`}></div>
+        </div>
+      </div>
+      <div class="pw-detail">
+        <output data-point></output><span data-author></span>
+      </div>
+      <div class="pw-replay" hidden>
+        <button type="button" data-play aria-label="播放历史" aria-pressed="false"><Play size={16}/><Pause size={16}/></button>
+        <input aria-label="回放进度" type="range" min="0" max="0" value="0" step="1"/>
+        <span data-step></span>
+      </div>
+    </section>
+    <section class="pw-panel" aria-label="我的画笔">
+      <div class="pw-greeting">
+        <img src="/paper/zhou.webp" alt="" width="54" height="54" />
+        <p data-greeting>在这里，留下你的一格吧！</p>
+      </div>
+      <div class="pw-compose">
+        <div class="pw-label"><strong>画笔颜色</strong><span data-color></span></div>
+        <div class="pw-swatches" role="radiogroup" aria-label="画笔颜色">
+          {colors.map(([name, color], i) => (
+            <label title={name}>
+              <input type="radio" name="pixel-brush" value={i} checked={i === 3} aria-label={name}/>
+              <span style={{ backgroundColor: color }}><Check size={16} stroke-width={3}/></span>
+            </label>
+          ))}
+        </div>
+        <label class="pw-name"><span class="pw-label"><strong>你的昵称</strong><small>选填 · 公开显示</small></span>
+          <input type="text" autocomplete="off" maxlength="12" placeholder="匿名访客" data-name/>
+        </label>
+        <button class="pw-submit" type="button" data-place disabled><Pencil size={17}/><span>留下这一格</span></button>
+        <p class="pw-help" role="status" data-help>先选一格，再确认落笔。每 30 秒可画一格。</p>
+      </div>
+      <div class="pw-log" hidden>
+        <h3>落笔记录</h3>
+        <p data-history-info></p>
+        <div data-entries></div>
+        <button type="button" data-return>回到实时画布</button>
+      </div>
+    </section>
+  </div>
+</dialog>
+<script>import '../scripts/pixel-pad';</script>

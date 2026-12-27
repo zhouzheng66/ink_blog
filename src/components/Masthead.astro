@@ -1,0 +1,61 @@
+---
+import Bookmark from 'lucide-astro/Bookmark';
+import Sun from 'lucide-astro/Sun';
+import Moon from 'lucide-astro/Moon';
+import Monitor from 'lucide-astro/Monitor';
+import Menu from 'lucide-astro/Menu';
+import SearchIcon from 'lucide-astro/Search';
+import SquarePen from 'lucide-astro/SquarePen';
+import Check from 'lucide-astro/Check';
+import { site } from '../config/site';
+import '../styles/masthead.css';
+
+const nav = [['/', '首页'], ['/archive/', '文章'], ['/#projects', '作品'], ['/about/', '关于']];
+const options = [['dark', '深色', Moon], ['light', '浅色', Sun], ['system', '跟随系统', Monitor]] as const;
+const path = Astro.url.pathname;
+const current = path.startsWith('/posts/') ? '/archive/' : path;
+---
+<header class="mast">
+  <div class="shell mast-content">
+    <a class="brand" href="/" aria-label={site.author + ' 首页'}>
+      <img src="/mark.svg" width="40" height="40" alt="" />
+      <span>{site.author}</span>
+    </a>
+    <nav class="desktop" aria-label="主导航">
+      {nav.map(([href, label]) => (
+        <a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a>
+      ))}
+    </nav>
+    <div class="tools">
+      <button type="button" hidden data-search-open aria-label="搜索文章" title="搜索文章">
+        <SearchIcon size={18}/><kbd>⌘ K</kbd>
+      </button>
+      <button type="button" hidden data-saved-open aria-label="我的收藏" title="我的收藏" aria-haspopup="dialog">
+        <Bookmark size={20}/><i hidden></i>
+      </button>
+      <details class="picker" hidden>
+        <summary aria-label="切换外观" title="切换外观">
+          <Sun size={20} class="sun"/><Moon size={19} class="moon"/>
+        </summary>
+        <div class="popover">
+          {options.map(([id, label, Icon]) => (
+            <button type="button" data-mode={id}><Icon size={16}/>{label}<Check class="tick" size={15}/></button>
+          ))}
+        </div>
+      </details>
+      {import.meta.env.DEV && (
+        <a class="studio-link" href="http://127.0.0.1:4322/"><SquarePen size={16}/>创作台</a>
+      )}
+      <details class="mobile-nav">
+        <summary aria-label="导航菜单"><Menu size={22}/></summary>
+        <nav class="popover" aria-label="导航菜单">
+          {nav.map(([href, label]) => (
+            <a href={href} aria-current={current === href ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script>import '../scripts/navigation';</script>

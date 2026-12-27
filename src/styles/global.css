@@ -1,0 +1,96 @@
+@font-face {
+  font-family: 'Desk Hand';
+  src: url('../assets/fonts/desk.woff2') format('woff2');
+  font-display: swap;
+  font-weight: 400 800;
+}
+:root {
+  color-scheme: light;
+  --bg: #fbf9f1;
+  --surface: #fffefb;
+  --text: #202739;
+  --ink: #202739;
+  --muted: #646773;
+  --accent: #2156c9;
+  --accent-deep: #173ea2;
+  --line: #dedbd0;
+  --soft: #fff1ac;
+  --mint: #21725a;
+  --yellow: #ffda55;
+  --dot: #a18d681f;
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --display: "Space Grotesk Variable", var(--sans);
+  --hand: "Caveat Variable", "Desk Hand", var(--sans);
+  --mono: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --shell: 1120px;
+  --paper-shadow: 1px 3px 2px #4e38250b, 0 7px 18px #4c31120b;
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #1d2028;
+  --surface: #282c36;
+  --text: #fffcf4;
+  --muted: #bec2cb;
+  --accent: #99beff;
+  --accent-deep: #c0daff;
+  --line: #484b52;
+  --soft: #524529;
+  --mint: #8ad4b9;
+  --dot: #e4dfb016;
+  --paper-shadow: 1px 3px 2px #0002, 0 8px 20px #0001;
+}
+*, *::before, *::after { box-sizing: border-box }
+html { scroll-padding-top: 88px; -webkit-text-size-adjust: 100% }
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) .85px, transparent 1px);
+  background-size: 19px 19px;
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+main { flex: 1; min-width: 0 }
+h1, h2, h3, h4, p, ul, ol { margin: 0 }
+a { text-decoration: none; color: inherit }
+button, summary { cursor: pointer; color: inherit; font: inherit; list-style: none }
+button { padding: 0; border: none; background: none }
+summary::-webkit-details-marker { display: none }
+img { max-width: 100%; height: auto }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+[hidden] { display: none !important }
+a, button { transition: color .16s ease, background-color .16s ease, border-color .16s ease }
+a:hover, button:hover, summary:hover { color: var(--accent) }
+::selection { color: var(--text); background: color-mix(in srgb, var(--accent) 27%, var(--bg)) }
+.shell { width: min(calc(100% - 104px), var(--shell)); margin-inline: auto }
+.skip { position: fixed; top: -100px; left: 20px; background: var(--bg); padding: 12px; z-index: 55 }
+.skip:focus { top: 8px }
+.site-footer { margin-top: 84px }
+.foot-row, .foot-row a { display: flex; align-items: center }
+.foot-row {
+  border-top: 1px solid var(--line);
+  gap: 26px;
+  padding: 26px 0 38px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.foot-row a { gap: 6px; min-height: 44px }
+.foot-row span { margin-right: auto; font-family: var(--display) }
+@media (max-width: 959px) {
+  .shell { width: calc(100% - 56px) }
+}
+@media (max-width: 639px) {
+  .shell { width: calc(100% - 40px) }
+  .site-footer { margin-top: 48px }
+  .foot-row { gap: 14px; flex-wrap: wrap; font-size: .81rem; padding: 15px 0 22px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important }
+}

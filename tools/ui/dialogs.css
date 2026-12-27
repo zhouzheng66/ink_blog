@@ -1,0 +1,133 @@
+dialog {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 100px #05061240;
+  border-radius: 14px;
+  width: min(calc(100vw - 36px), 510px);
+  max-width: 100%;
+  padding: 25px 29px;
+  max-height: 86svh;
+}
+dialog::backdrop {
+  background: #06061499;
+  backdrop-filter: blur(3px);
+}
+dialog header,
+dialog footer,
+dialog li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+dialog header {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+dialog header .quiet {
+  width: 34px;
+  background: var(--elevated);
+  height: 34px;
+}
+dialog h2 {
+  font-size: 1.3rem;
+}
+dialog footer {
+  margin-top: 24px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+dialog footer a.quiet,
+.danger.quiet {
+  margin-right: auto;
+  font-size: 0.89rem;
+}
+dialog p,
+.sub {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 0.91rem;
+}
+.sub {
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.changes,
+.versions {
+  max-height: 43vh;
+  overflow: auto;
+  margin-block: 18px;
+}
+dialog li {
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+dialog li > span {
+  flex: none;
+  font-size: 0.86rem;
+  margin-right: 6px;
+}
+dialog li small {
+  font-family: var(--mono);
+  display: block;
+  margin-top: 1px;
+  font-size: 0.8rem;
+}
+.versions li {
+  justify-content: space-between;
+}
+.danger,
+.problem {
+  color: var(--danger);
+}
+.problem {
+  white-space: pre-wrap;
+  max-height: 54vh;
+  overflow-y: auto;
+}
+.progress {
+  height: 4px;
+  border-radius: 8px;
+  background: var(--accent-bg);
+  overflow: hidden;
+  margin: 18px 0;
+}
+.progress:before {
+  content: '';
+  display: block;
+  height: 100%;
+  width: 33%;
+  background: var(--accent);
+  animation: move 1.6s infinite ease-in-out;
+}
+@keyframes move {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(305%);
+  }
+}
+#feedback {
+  border-radius: 10px;
+  padding: 11px 18px;
+  position: fixed;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--elevated);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 28px #05061233;
+  font-size: 0.9rem;
+  z-index: 8;
+  width: max-content;
+  max-width: 90vw;
+}
+
+.versions .badge { margin-right: 0; }
+dialog li > div { min-width: 0; }
+.danger.quiet:hover { color: var(--danger); text-decoration: underline; }

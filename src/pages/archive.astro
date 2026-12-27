@@ -1,0 +1,79 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Bookmark from 'lucide-astro/Bookmark';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import ChevronDown from 'lucide-astro/ChevronDown';
+import { posts, formatDate } from '../lib/content';
+import '../styles/reader.css';
+import '../styles/reader-archive.css';
+
+const articles = (await posts()).filter((post) => post.visible);
+const years = new Map<string, typeof articles>();
+const counts = new Map<string, number>();
+for (const article of articles) {
+  const year = formatDate(article.publishedAt).slice(0, 4);
+  if (!years.has(year)) years.set(year, []);
+  years.get(year)!.push(article);
+  for (const tag of article.tags) counts.set(tag, (counts.get(tag) || 0) + 1);
+}
+const tags = [...counts.keys()].sort((a, b) =>
+  counts.get(b)! - counts.get(a)! || a.localeCompare(b, 'zh-Hans-CN'));
+---
+
+<Layout title="归档" description="按年份或标签浏览全部公开文章。">
+  <main id="main" class="reader-page reader-archive">
+    <header>
+      <h1 class="reader-title">文章归档</h1>
+      <span>共 {articles.length} 篇文章</span>
+    </header>
+    {tags.length > 0 && (
+      <div class="archive-tags" role="group" aria-label="按标签筛选">
+        <button type="button" data-tag="" disabled aria-pressed="true">全部</button>
+        {tags.map((tag, index) => (
+          <button type="button" data-tag={tag} data-extra={index >= 8 || undefined} aria-pressed="false" disabled>
+            {tag}<small>{counts.get(tag)}</small>
+          </button>
+        ))}
+        {tags.length > 8 && (
+          <button type="button" data-tag-toggle aria-expanded="false" hidden>
+            <span>更多标签</span><ChevronDown size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+    )}
+    {articles.length === 0 ? (
+      <div class="archive-empty">
+        <p>还没有公开文章。</p>
+        <a class="reader-link" href="/about/">认识作者<ArrowRight size={16} aria-hidden="true" /></a>
+      </div>
+    ) : (
+      <>
+        <p class="archive-status" role="status"></p>
+        <a href="/archive/" class="reader-link" data-tag-reset hidden>查看全部</a>
+        <div class="archive-list">
+          {[...years].map(([year, items]) => (
+            <section class="archive-year">
+              <h2>{year}<span>{items.length} 篇</span></h2>
+              <ul>
+                {items.map((item) => (
+                  <li data-tags={JSON.stringify(item.tags)}>
+                    <a href={'/posts/' + item.slug + '/'}>
+                      <time datetime={item.publishedAt.toISOString()}>{formatDate(item.publishedAt).slice(5)}</time>
+                      <span>{item.title}</span>
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </a>
+                    <button type="button" hidden data-save-post={item.slug} aria-pressed="false"><Bookmark size={18}/></button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </>
+    )}
+  </main>
+</Layout>
+
+<script>
+  import '../scripts/reader-archive';
+</script>

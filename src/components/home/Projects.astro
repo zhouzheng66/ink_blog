@@ -1,0 +1,42 @@
+---
+import { getEntry } from 'astro:content';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Boxes from 'lucide-astro/Boxes';
+import PixelPad from '../PixelPad.astro';
+import PixelCat from '../PixelCat.astro';
+import '../../styles/projects.css';
+
+interface Props { journal: string }
+const { journal } = Astro.props;
+const about = await getEntry('pages', 'about');
+const works = about?.data.projects ?? [];
+---
+<section id="projects" class="home-section" aria-labelledby="projects-title">
+  <header><h2 id="projects-title"><Boxes size={24}/>我的作品</h2></header>
+  <div class="works">
+    {works.map(({ name, description, href }, i) => (
+      <a class="project" href={href || (i ? '/about/' : journal)}>
+        <span class="work-info">
+          <strong>{name}</strong>
+          {description}
+          <span>{href ? '查看作品' : i || journal === '/about/' ? '了解更多' : '阅读开发手记'}<ArrowUpRight size={16}/></span>
+        </span>
+        <span class="preview-window ink-window" aria-hidden="true">
+          <i></i><b># {name}</b>
+          <span></span><span></span><span></span><span></span>
+        </span>
+      </a>
+    ))}
+    <button class="project pad-project" type="button" data-pixel-open hidden aria-haspopup="dialog">
+      <span class="work-info">
+        <strong>访客共创像素墙</strong>
+        每人每 30 秒留下一格，和路过的人一起画。也可以回放它的变化。
+        <span>一起画一格<ArrowUpRight size={16}/></span>
+      </span>
+      <span class="preview-window pad-window" aria-hidden="true">
+        <i></i><PixelCat />
+      </span>
+    </button>
+  </div>
+</section>
+<PixelPad />

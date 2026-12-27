@@ -1,0 +1,41 @@
+.paper-star {
+  position: absolute;
+  left: 41.8333%;
+  top: 12.25%;
+  width: max(40px, 9cqw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.paper-star svg { width: 9cqw; transition: transform .25s, opacity .15s }
+.paper-star:focus-visible { z-index: 100 }
+.paper-star:focus-visible svg { transform: rotate(15deg) scale(1.16) }
+@media (hover: hover) {
+  .paper-star:hover svg { transform: rotate(15deg) scale(1.16) }
+}
+.paper-star[data-flying] svg { opacity: 0; transform: scale(.3) }
+.paper-flight {
+  position: absolute;
+  inset: 0;
+  z-index: 130;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  visibility: hidden;
+}
+.paper-star[data-flying] + .paper-flight { visibility: visible }
+@media (prefers-reduced-motion: no-preference) {
+  .paper-star[data-flying] + .paper-flight .plane-sparks use {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: plane-twinkle .55s ease-in-out var(--delay, 0s) infinite alternate;
+  }
+  .plane-sparks use:nth-child(2) { --delay: -.18s }
+  .plane-sparks use:nth-child(3) { --delay: -.36s }
+  @keyframes plane-twinkle { to { transform: scale(.48); opacity: .45 } }
+}

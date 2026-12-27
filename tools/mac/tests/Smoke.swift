@@ -1,0 +1,113 @@
+import AppKit
+import WebKit
+
+extension Studio {
+    func runSmokeTest() {
+        Task { @MainActor in
+            let slug = "mac-test-" + UUID().uuidString.lowercased()
+            let dir = project.appendingPathComponent("src/content/posts/" + slug)
+            @MainActor func cleanup() async {
+                // 先让 Astro 注销文章，再删除附件，避免热更新读取已删除的图片。
+                preview?.close()
+                try? FileManager.default.removeItem(at: dir.appendingPathComponent("index.md"))
+                try? await Task.sleep(for: .seconds(2))
+                try? FileManager.default.removeItem(at: dir)
+            }
+            do {
+                let result = try await editor.callAsyncJavaScript("""
+                const $ = id => document.getElementById(id);
+                const wait = async condition => {
+                  for(let i=0; i<100; i++) {
+                    if(condition()) return;
+                    await new Promise(resolve=>setTimeout(resolve,100));
+                  }
+                  throw Error($('dialog').innerText || 'timeout');
+                };
+                await wait(()=> $('list').children.length > 0);
+                const realFetch = window.fetch;
+                window.fetch = async (url, options) => {
+                  if (url !== '/api/aiGenerate') return realFetch(url, options);
+                  const { action } = JSON.parse(options.body);
+                  const bytes = document.createElement('canvas').toDataURL().split(',')[1];
+                  return Response.json({ bytes, text: action === 'summary' ? '测试摘要' : '测试中文',
+                    name: '站名建议', bio: '简介建议', now: '近况建议', steps: '检查部署' });
+                };
+                $('ai-settings').click();
+                await wait(()=> $('text-model'));
+                $('dialog').close();
+                $('ai-site').click();
+                await wait(()=> $('plan-site'));
+                $('plan-site').click();
+                await wait(()=> $('site-name').value === '站名建议');
+                $('dialog').close();
+                inkCommand('new');
+                $('slug').value = slug;
+                $('title').value = '客户端临时草稿';
+                $('body').value = '测试中文 Markdown';
+                $('body').dispatchEvent(new Event('input',{bubbles:true}));
+                if (inkState() !== 'dirty') throw Error('dirty');
+                await inkCommand('save');
+                if (inkState() !== 'clean') throw Error($('dialog').innerText);
+                inkCommand('back');
+                const row = () => document.querySelector('[data-edit="'+slug+'"]');
+                await wait(row);
+                row().click();
+                await wait(()=>!$('editor').hidden);
+                if ($('body').value.trim() !== '测试中文 Markdown') throw Error('read');
+                $('body').setSelectionRange(0,4);
+                $('ai-write').click();
+                if ($('mode').value !== 'polish') throw Error('selection');
+                $('compose').click();
+                await wait(()=> !$('writing-result').hidden);
+                $('adopt').click();
+                if ($('body').value.trim() !== '测试中文 Markdown') throw Error('replacement');
+                $('ai-write').click();
+                $('mode').value = 'summary';
+                $('compose').click();
+                await wait(()=> !$('writing-result').hidden);
+                $('adopt').click();
+                if ($('summary').value !== '测试摘要') throw Error('summary');
+                // 只在编辑区验证替换，避免在 Astro 的常驻资源清单注册临时封面。
+                await inkCommand('save');
+                const originalBody = $('body').value;
+                $('body').value = '![文章封面](./images/photo-12345678-a.webp)' + String.fromCharCode(10,10) + originalBody;
+                {
+                  const before = $('body').value;
+                  $('ai-cover').click();
+                  $('paint').click();
+                  await wait(()=> !$('art-result').hidden);
+                  $('use-cover').click();
+                  await wait(()=> $('body').value !== before);
+                }
+                if ($('body').value.split('![文章封面]').length !== 2) throw Error('cover');
+                $('body').value = originalBody;
+                $('body').dispatchEvent(new Event('input',{bubbles:true}));
+                window.fetch = realFetch;
+                inkCommand('preview');
+                return 'saved';
+                """, arguments: ["slug":slug], in: nil, contentWorld: .page)
+                print(result ?? "nil")
+                for _ in 0..<120 {
+                    try await Task.sleep(for: .milliseconds(150))
+                    if let view = preview?.contentView as? WKWebView,
+                       view.url?.path.contains(slug) == true, !view.isLoading,
+                       let body = try await view.evaluateJavaScript("document.body.innerText") as? String,
+                       body.contains("测试中文 Markdown") {
+                        await cleanup()
+                        try await Task.sleep(for: .seconds(1))
+                        let (_, response) = try await URLSession.shared.data(from: URL(string: "http://127.0.0.1:4321/")!)
+                        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+                            print("首页验证失败")
+                            exit(1)
+                        }
+                        print("PASS: save, reopen, preview")
+                        exit(0)
+                    }
+                }
+                print("Preview failed", preview?.title ?? "-", try await editor.evaluateJavaScript("document.querySelector('dialog').innerText") ?? "-")
+            } catch { print(error, (error as NSError).userInfo) }
+            await cleanup()
+            exit(1)
+        }
+    }
+}

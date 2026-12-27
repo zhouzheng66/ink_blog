@@ -1,0 +1,38 @@
+<!-- 拎起时眼白固定在镜框中，瞳孔仍沿用视线控制。 -->
+<defs>
+  <g id="zhou-startled-eye">
+    <ellipse rx="54" ry="53" stroke="#1b1833" stroke-width="11" fill="#fffef7"/>
+  </g>
+  <g id="zhou-startled-pupil">
+    <circle r="24" fill="#161932"/>
+    <circle cx="-7" cy="-10" r="7.5" fill="#fff"/>
+  </g>
+  <g id="zhou-gasp">
+    <path d="M-49 2C-47-75 48-74 50 4C52 69-54 69-49 2Z" fill="#5e2639"/>
+    <path d="M-36 34Q-10 2 36 31C19 54-18 55-36 34Z" fill="#ff8594"/>
+    <path d="M-49 2C-47-75 48-74 50 4C52 69-54 69-49 2Z" stroke="#381d30" stroke-width="12"/>
+  </g>
+  <!-- 落地时的小星星钉在地面上，不跟人物一起反弹。 -->
+  <g id="zhou-impact">
+    <path d="M169 1133q-32-51-83-69m47 121-82-11m1037-27q24-47 76-74m-43 117 88-18"
+      stroke="#f07836" stroke-width="21"/>
+    <use x="86" y="927" href="#zhou-shine"/>
+    <use x="1190" y="938" href="#zhou-shine"/>
+  </g>
+</defs>
+<g class="expression lift-alert" stroke="#191830" stroke-width="15">
+  <g transform="translate(150 224) rotate(-22)">
+    <g class="lift-bang">
+      <path d="M-28 15L-53-126C-62-177 54-181 51-132L23 12Q2 25-28 15Z" fill="#ffca32"/>
+      <circle cx="2" cy="87" r="32" fill="#ff9441"/>
+      <path d="M-20-126l5 44" stroke="#fff9bc" stroke-width="12"/>
+      <path d="M-92-54l-37-31M91-54l38-53" stroke="#f47134" stroke-width="19"/>
+    </g>
+  </g>
+  <g transform="translate(1051 390) rotate(-12)">
+    <g class="lift-drop">
+      <path d="M-5-110C5-96 60-33 56 9C49 83-60 73-60 10C-60-25-22-66-5-110Z" fill="#7ad9ff"/>
+      <path d="M-27-12q-11 21 5 34" stroke="#fbffff" stroke-width="15"/>
+    </g>
+  </g>
+</g>

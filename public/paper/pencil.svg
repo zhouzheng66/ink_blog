@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="440" viewBox="0 0 880 440">
+  <defs>
+    <filter id="crayon" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="2" seed="29" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G" result="ink"/>
+      <feColorMatrix in="grain" values="1 1 1 0 -.91  1 1 1 0 -.91  1 1 1 0 -.91  0 0 0 0 .115"/>
+      <feBlend in2="ink" mode="normal"/>
+    </filter>
+    <pattern id="chalk" width="57" height="31" patternUnits="userSpaceOnUse" patternTransform="rotate(-34)">
+      <path stroke="#fff" opacity=".22" d="M1 3h21m11 6 17-1M9 17h4m5 1 37-2M4 23h15m12 6 14-1"/>
+      <path stroke="#253374" opacity=".115" d="m8 9 20-1m-7 5h18m2 10h13M3 26h11"/>
+    </pattern>
+    <path id="lines" d="M0 0q117-12 188 25" fill="none" stroke="#98bee7" stroke-width="2.6"/>
+    <path id="burst" d="M0-29Q3-5 25 0 4 2 0 29-5 5-25 0-3-4 0-29Z"/>
+  </defs>
+  <rect width="880" height="440" fill="#ffbca1"/>
+  <g filter="url(#crayon)">
+    <path fill="#ffbca1" d="M-3-3h886v446H-3z"/>
+    <g stroke="#25336c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 蓝色书衣和翻开的内页 -->
+      <g transform="rotate(-4 417 230)">
+        <path fill="#c76862" opacity=".72" stroke="none" d="M118 361l43-239 510-9 69 270-286 38q-121-6-336-60Z"/>
+        <path fill="#2462cf" d="M121 344l44-255q175-28 258 24 126-48 252-18l46 271q-184-1-279 32-17 13-38-2-92-35-279-34Z"/>
+        <path fill="#c8d3df" d="M136 345l46-260 241 28 236-31 43 263q-158-7-279 42-128-53-287-42Z"/>
+        <path fill="#ffedcf" d="M144 333l37-260 240 37 236-43 35 264q-151 2-268 46-119-53-280-44Z"/>
+        <path fill="#fff4de" d="M156 318l36-256q145-25 231 42 80-62 223-42l35 254q-135-7-258 55-116-65-267-53Z"/>
+        <path fill="#f4c985" opacity=".55" stroke="none" d="M420 105q32-24 57-29-34 46-26 280l-28 12-10-10Z"/>
+        <path stroke-width="3.5" fill="none" d="M423 104q-5 115 0 267"/>
+        <g opacity=".85">
+          <use href="#lines" x="207" y="102"/><use href="#lines" x="202" y="133"/>
+          <use href="#lines" x="199" y="164"/><use href="#lines" x="194" y="195"/>
+          <use href="#lines" x="190" y="226"/><use href="#lines" x="186" y="257"/>
+          <use href="#lines" x="182" y="288"/>
+          <g transform="translate(848 0) scale(-1 1)">
+            <use href="#lines" x="217" y="102"/><use href="#lines" x="213" y="133"/>
+            <use href="#lines" x="209" y="164"/><use href="#lines" x="203" y="195"/>
+            <use href="#lines" x="199" y="226"/><use href="#lines" x="194" y="257"/>
+            <use href="#lines" x="190" y="288"/>
+          </g>
+        </g>
+        <!-- 随手画下的心和两笔涂鸦 -->
+        <path fill="#ff5e58" d="M301 243q-97-65-51-95 23-14 45 15c40-58 102 4 6 80Z"/>
+        <path fill="none" stroke="#ffac96" stroke-width="7" d="M254 172q-2-16 13-15"/>
+        <path fill="none" d="M218 158l-14-5m28-13-11-16m124 3 11-14m9 32 13-4"/>
+        <path fill="none" stroke="#3263be" stroke-width="7" d="M226 276c22 4 37-30 44-4s38-14 45 9 20 3 34 5"/>
+        <path fill="#ff6b51" d="M242 319l47 6-13 73-18-21-26 13Z"/>
+        <path fill="none" stroke="#295dba" stroke-width="8" d="M242 55l8-15q14-17 27-6t-2 28l-32 43q-21 21-18-3l25-34"/>
+      </g>
+      <!-- 斜放的六角铅笔 -->
+      <g transform="translate(444 347) rotate(-44)">
+        <path fill="#6e5366" opacity=".32" stroke="none" d="M-8 13l65-27 305 1q20 3 15 43l-15 11H59Z"/>
+        <path fill="#ffd28d" d="M0 0l69-28v56Z"/>
+        <path fill="#cf9561" stroke="none" d="M5 0l64 10v15Z"/>
+        <path fill="#273765" d="M0 0l23-10q6 10 0 19Z"/>
+        <path fill="#ffcf08" d="M67-28Q48-17 63-9 44 0 63 10q-16 9 4 18l267 1v-58Z"/>
+        <path fill="#ffad09" stroke="none" d="M64 12l258-2v17L69 26Q54 21 64 12Z"/>
+        <path fill="#ffe957" stroke="none" d="M62-12q-5-7 6-13l257-4v16Z"/>
+        <path fill="none" stroke-width="3" d="M63-9l254-2M63 10l255 1"/>
+        <path fill="none" stroke="#fff5a9" stroke-width="4" d="M72-19l208-2"/>
+        <path fill="#ff91ac" d="M332-30l37 1q26 0 26 24l-1 12q-1 21-23 21l-39 1Z"/>
+        <path stroke="#ffced0" stroke-width="5" d="M352-20q31-5 32 10" fill="none"/>
+        <path fill="#c3d9e9" d="M306-31q23-3 41 1l-1 59-39 1Z"/>
+        <path fill="none" stroke-width="3.5" d="M315-29v56m22-56 1 56"/>
+        <path stroke="#fff" stroke-width="5" d="M323-24v20"/>
+      </g>
+      <g fill="#ffdf36" stroke-width="3.6">
+        <use href="#burst" x="89" y="116"/>
+        <use href="#burst" transform="translate(774 267) scale(1.28)"/>
+        <use href="#burst" transform="translate(810 214) scale(.55)"/>
+      </g>
+      <path fill="none" d="M68 263l29 13m-41 16 33 3m626-264 12-13m27 36 22-12m-12 44 30 7"/>
+    </g>
+    <path fill="url(#chalk)" d="M0 0h880v440H0z"/>
+  </g>
+</svg>

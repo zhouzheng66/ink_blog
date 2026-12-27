@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>像素墙管理 · Zhou</title>
+  <link rel="icon" href="/mark.svg"/>
+  <link rel="stylesheet" href="/base.css"/>
+  <link rel="stylesheet" href="/manage.css"/>
+  <script src="/theme.js"></script>
+  <script type="module" src="/manage.js"></script>
+</head>
+<body>
+  <header><nav>
+    <a href="http://127.0.0.1:4322/"><img src="/mark.svg" width="34" height="34" alt=""/>返回创作台</a>
+    <a class="button" href="http://127.0.0.1:4321/#pixel-wall">查看像素墙 ↗</a>
+    <button id="theme" aria-label="切换明暗">◐</button>
+  </nav></header>
+  <main>
+    <div class="title"><h1>像素墙管理</h1><button id="pause" disabled>读取中</button></div>
+    <p class="intro" id="status" role="status">正在连接本机像素墙…</p>
+    <section>
+      <div>
+        <div class="sheet"><canvas width="40" height="28" aria-label="当前选择的画布版本"></canvas></div>
+        <div class="line"><strong id="frame"></strong><button id="latest" class="quiet">查看最新</button></div>
+        <input type="range" min="0" max="0" step="1" value="0" id="version" aria-label="选择历史版本"/>
+        <div class="line"><small>初始插画</small><small>最新画面</small></div>
+      </div>
+      <aside>
+        <h2>历史版本</h2>
+        <ol id="history"></ol>
+        <button id="restore" class="primary" disabled>恢复选中版本</button>
+        <p>恢复会新增一条版本记录，之前的落笔仍可回放。正在写的文章和博客发布版本不受影响。</p>
+      </aside>
+    </section>
+    <p class="note" role="status"></p>
+  </main>
+  <dialog aria-labelledby="question">
+    <h2 id="question">恢复到选中的画面？</h2>
+    <p id="summary"></p>
+    <div><button id="cancel">取消</button><button id="confirm" class="primary">确认恢复</button></div>
+  </dialog>
+</body>
+</html>

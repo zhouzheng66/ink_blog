@@ -1,0 +1,153 @@
+html:has(#focus-timer[open]) { overflow: hidden }
+#focus-timer, #focus-chip {
+  --ft-ink: color-mix(in srgb, var(--text) 82%, var(--surface));
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--ft-ink);
+  box-shadow: 3px 4px 0 var(--ft-ink);
+}
+#focus-timer {
+  margin: auto;
+  width: min(378px, 100% - 30px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 12px clamp(14px, 5vw, 24px) 20px;
+  border-radius: 19px 15px 18px 13px;
+  overscroll-behavior: contain;
+}
+#focus-timer::backdrop { background: rgb(28 26 34 / .42) }
+#focus-timer svg, #focus-chip svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ft-header, .ft-actions, .ft-options, .ft-options label, #focus-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ft-header { justify-content: space-between }
+.ft-header h2 { position: relative; isolation: isolate; font-size: 1.17rem; letter-spacing: .035em }
+.ft-header h2::before {
+  content: '';
+  position: absolute;
+  inset: 61% -4px 7% -2px;
+  border-radius: 9% 4% 20% 13%;
+  transform: rotate(-2deg);
+  background: #ffdc50;
+  z-index: -1;
+}
+[data-theme=dark] .ft-header h2::before { opacity: .35 }
+.ft-header button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -9px }
+.ft-clock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(175px, 36dvh, 222px);
+  max-width: 100%;
+  aspect-ratio: 1;
+  margin: 2px auto 16px;
+  container-type: inline-size;
+}
+#focus-timer .ft-clock svg { position: absolute; width: 100%; inset: 0 }
+.ft-rim { stroke-width: 2.3 }
+.ft-tick { stroke-width: 2.6 }
+.ft-track, .ft-arc { stroke-width: 9; stroke: var(--line) }
+.ft-arc { stroke: var(--accent); stroke-dasharray: 100; stroke-linecap: butt }
+#focus-timer[data-state=paused] .ft-arc { stroke: var(--muted) }
+#focus-timer[data-state=done] .ft-track { stroke: #ffda4d }
+.ft-time {
+  font: 650 1.95rem/1 var(--mono);
+  font-size: 17cqi;
+  letter-spacing: -.055em;
+  font-variant-numeric: tabular-nums;
+  margin-top: -8%;
+}
+.ft-state { position: absolute; top: 59%; font-weight: 600; font-size: .86rem; color: var(--accent) }
+.ft-options {
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  font-size: .875rem;
+  gap: 5px;
+}
+.ft-options > *, .ft-actions button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px 8px 11px 8px;
+  color: var(--text);
+  background: var(--bg);
+}
+.ft-options label { justify-content: center; gap: 0; cursor: text }
+.ft-options input {
+  width: 3.1em;
+  font: inherit;
+  font-size: 1rem;
+  text-align: center;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  appearance: textfield;
+}
+.ft-options input::placeholder { color: var(--muted); font-size: .84rem }
+.ft-options input::-webkit-inner-spin-button, .ft-options input::-webkit-outer-spin-button { appearance: none }
+.ft-options label:focus-within { outline: 2px solid var(--accent); outline-offset: 1px }
+.ft-options input:focus-visible { outline: none }
+.ft-options label:has(input:user-invalid) { border-color: #d85045 }
+.ft-options button[aria-pressed=true], .ft-options label:has(input:not(:placeholder-shown):valid) {
+  background: var(--soft);
+  border-color: var(--ft-ink);
+  font-weight: 650;
+}
+.ft-options:disabled > * { cursor: default }
+.ft-options:disabled > button[aria-pressed=false], .ft-options:disabled label:has(:placeholder-shown) { opacity: .55 }
+.ft-actions { margin-top: 14px; font-size: .98rem }
+.ft-actions button { border-color: var(--ft-ink); font-weight: 600 }
+.ft-actions [type=submit] {
+  flex: 2;
+  color: var(--surface);
+  background: var(--accent);
+  box-shadow: 2px 2px 0 var(--ft-ink);
+}
+.ft-form button:enabled:hover, #focus-chip:hover { border-color: var(--accent); box-shadow: 1px 2px 0 var(--ft-ink) }
+.ft-form button:enabled:active, #focus-chip:active { transform: translate(1px, 1px); box-shadow: none }
+.ft-hint { margin-top: 14px; font-size: .8rem; color: var(--muted); text-align: center }
+
+#focus-chip {
+  position: fixed;
+  z-index: 14;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: 24px 19px 24px 22px;
+  box-shadow: 2px 2px 0 var(--ft-ink);
+  font: 650 .9rem var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+#focus-chip svg { stroke: var(--accent); width: 21px }
+#focus-chip[data-state=done] { background: #ffe375; color: #24212c }
+#focus-chip[data-state=done] svg { stroke: currentColor }
+#focus-chip[data-state=paused] svg { stroke: var(--muted) }
+#focus-chip[data-state=paused] span::before { content: 'Ⅱ '; color: var(--muted) }
+html:has(dialog[open], .reader-toast:not(:empty)) #focus-chip { display: none }
+#focus-notice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+@media (max-width: 640px) {
+  #focus-chip { right: max(12px, env(safe-area-inset-right)); gap: 5px; padding-inline: 9px }
+  body:has(#focus-chip:not([hidden])) .site-footer { padding-bottom: calc(68px + env(safe-area-inset-bottom)) }
+}
+@media (max-width: 360px) {
+  .ft-options { font-size: .8rem }
+  .ft-options input { width: 2.7em }
+}
+@media (max-height: 470px) and (min-width: 510px) {
+  #focus-timer { width: min(594px, 100% - 26px); padding: 8px 15px 10px }
+  .ft-form { display: grid; grid-template-columns: 36% 1fr; column-gap: 16px; align-items: center }
+  .ft-clock { grid-row: 1 / 4; margin: auto }
+}

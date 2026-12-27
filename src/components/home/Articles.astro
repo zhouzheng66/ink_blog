@@ -1,0 +1,63 @@
+---
+import ArrowRight from 'lucide-astro/ArrowRight';
+import Bookmark from 'lucide-astro/Bookmark';
+import List from 'lucide-astro/List';
+import LayoutGrid from 'lucide-astro/LayoutGrid';
+import Clock from 'lucide-astro/Clock';
+import { formatDate, type posts } from '../../lib/content';
+import { homeCovers } from '../../lib/covers';
+
+interface Props { published: Awaited<ReturnType<typeof posts>> }
+const { published } = Astro.props;
+const recent = published.slice(0, 12);
+const covers = await homeCovers(recent);
+const counts = new Map<string,number>();
+for (const post of recent) {
+  for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const topics = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([tag]) => tag);
+---
+<section id="articles" class="home-section" aria-labelledby="articles-title">
+  <header>
+    <h2 id="articles-title">最新文章</h2>
+    {topics.length > 0 && (
+      <div class="topics" role="group" aria-label="筛选最近文章" hidden>
+        {['', ...topics].map(tag => (
+          <button type="button" data-topic={tag} aria-pressed={!tag}>{tag || '全部'}</button>
+        ))}
+      </div>
+    )}
+    {recent.length > 0 && (
+      <div class="view-tools" role="group" aria-label="切换文章视图" hidden>
+        <button type="button" data-view="grid" title="卡片视图" aria-label="卡片视图" aria-pressed="true"><LayoutGrid size={18}/></button>
+        <button type="button" data-view="list" title="列表视图" aria-label="列表视图" aria-pressed="false"><List size={20}/></button>
+      </div>
+    )}
+    <a href="/archive/">全部文章<ArrowRight size={17}/></a>
+  </header>
+  <div class="story-grid" data-layout="grid">
+    {recent.map((post, i) => (
+      <article class="story" data-tags={JSON.stringify(post.tags)} hidden={i>=3}>
+        <div class="cover">
+          <img src={covers[i]} width="880" height="440" alt="" loading={i ? 'lazy' : 'eager'} />
+        </div>
+        <div class="story-info">
+          <div class="meta">
+            {post.tags[0] && <a href={'/archive/?tag=' + encodeURIComponent(post.tags[0])}>{post.tags[0]}</a>}
+            <time datetime={post.publishedAt.toISOString()}>{formatDate(post.publishedAt)}</time>
+            <span><Clock size={14}/>{post.minutes} 分钟</span>
+          </div>
+          <h3><a href={'/posts/' + post.slug + '/'}>{post.title}</a></h3>
+          {post.summary && <p>{post.summary}</p>}
+        </div>
+        <button type="button" data-save-post={post.slug} aria-pressed="false" hidden><Bookmark size={18}/></button>
+      </article>
+    ))}
+  </div>
+  <div class="story-foot" hidden>
+    <button type="button" data-expand>展开更多</button>
+  </div>
+  <div class="readout" role="status"></div>
+  {!recent.length && <p>第一篇文章还在写，欢迎先<a href="/about/">认识我</a>。</p>}
+</section>
+<script>import '../../scripts/home-articles';</script>

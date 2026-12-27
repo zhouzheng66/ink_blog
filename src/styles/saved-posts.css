@@ -1,0 +1,49 @@
+[data-save-post] {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+[data-save-post]:hover { background: var(--soft) }
+[data-save-post][aria-pressed=true] svg { color: var(--text); fill: var(--yellow) }
+#saved-posts {
+  width: min(480px, 94vw);
+  max-height: 76dvh;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  padding: 20px 24px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--paper-shadow);
+}
+html:has(#saved-posts[open]) { overflow: hidden }
+#saved-posts::backdrop { background: #15152666; backdrop-filter: blur(5px) }
+#saved-posts :is(form,h2,li), .saved-empty a { display: flex; align-items: center; gap: 10px }
+#saved-posts :is(form,li) { justify-content: space-between }
+#saved-posts h2 { font: 700 1.5rem var(--hand) }
+#saved-posts h2 svg { fill: var(--yellow) }
+#saved-posts form button { width: 36px; height: 36px; display: grid; place-items: center }
+#saved-posts ul { padding: 0; list-style: none; margin-top: 14px }
+#saved-posts li { border-top: 1px dashed var(--line) }
+#saved-posts li a { padding: 12px 0; flex: 1; overflow-wrap: anywhere }
+#saved-posts small { font-family: var(--mono); display: block; margin-top: 4px }
+#saved-posts small, .saved-info { color: var(--muted); font-size: .83rem }
+.saved-empty { text-align: center; padding: 18px 0 12px; font-size: .94rem }
+.saved-empty p { margin: 12px 0 }
+.saved-empty a { color: var(--accent); justify-content: center }
+#saved-message:not(:empty) {
+  position: fixed;
+  bottom: 45px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 88;
+  padding: 9px 18px;
+  color: var(--bg);
+  background: var(--text);
+  font-size: .9rem;
+  border-radius: 13px;
+  pointer-events: none;
+}

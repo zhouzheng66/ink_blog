@@ -1,0 +1,27 @@
+---
+import X from 'lucide-astro/X';
+import Bookmark from 'lucide-astro/Bookmark';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import '../styles/saved-posts.css';
+---
+<dialog id="saved-posts" aria-labelledby="saved-title">
+  <form method="dialog">
+    <h2 id="saved-title"><Bookmark size={22}/>我的收藏</h2>
+    <button type="submit" aria-label="关闭收藏"><X size={21}/></button>
+  </form>
+  <p class="saved-info">收藏保存在当前浏览器中。</p>
+  <ul></ul>
+  <div class="saved-empty" hidden>
+    <img src="/paper/zhou.webp" alt="" loading="lazy" width="90" height="90" />
+    <p>遇到喜欢的文章，点一下书签就能留在这里。</p>
+    <a href="/archive/">去找一篇<ArrowRight size={16}/></a>
+  </div>
+  <template>
+    <li>
+      <a><span></span><small></small></a>
+      <button type="button" data-save-post="" aria-pressed="true"><Bookmark size={18}/></button>
+    </li>
+  </template>
+</dialog>
+<div id="saved-message" role="status"></div>
+<script>import '../scripts/saved-posts';</script>

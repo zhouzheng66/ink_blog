@@ -1,0 +1,74 @@
+.intro {
+  display: grid;
+  grid-template-columns: 45fr 55fr;
+  align-items: center;
+  padding-block: 19px 8px;
+}
+.greeting { padding: 18px 0 22px; min-width: 0 }
+.greeting h1 {
+  font: 700 clamp(2.55rem, 4.7vw, 4rem)/1.28 var(--hand);
+  letter-spacing: -.055em;
+  transform: rotate(-2deg);
+  width: fit-content;
+  color: var(--text);
+  -webkit-text-stroke: .02em;
+  overflow-wrap: anywhere;
+}
+.greeting h1 span {
+  position: relative;
+  display: inline-block;
+  font-size: 1.37em;
+  line-height: 1;
+  color: var(--accent);
+  margin: 0 .13em 0 -.03em;
+  letter-spacing: -.06em;
+}
+.greeting h1 svg { position: absolute; height: .27em; width: 108%; left: -2%; bottom: -.05em; z-index: -1 }
+.greeting p {
+  margin: 23px 0 32px;
+  font-size: clamp(1rem, 1.38vw, 1.16rem);
+  line-height: 1.85;
+  color: color-mix(in srgb, var(--text) 80%, var(--muted));
+  text-wrap: balance;
+}
+.hero-links, .hero-links :is(button,a) { display: flex; align-items: center; gap: 29px }
+.hero-links :is(button,a) { font-size: .97rem; gap: 9px; min-height: 46px; font-weight: 600 }
+.hero-links button {
+  background: var(--yellow);
+  color: var(--ink);
+  padding-inline: 19px;
+  border: 2px solid var(--ink);
+  border-radius: 12px 9px 13px 10px / 9px 13px 10px 12px;
+  box-shadow: 2px 3px var(--ink);
+  transition: box-shadow .17s, transform .17s;
+  transform: rotate(-1.4deg);
+}
+.hero-links button:hover { transform: translateY(-2px) rotate(1deg); box-shadow: 3px 5px var(--ink) }
+.hero-links button:active { transform: translate(2px, 3px); box-shadow: none }
+.hero-links button svg { transform: rotate(-12deg); transition: transform .45s }
+.hero-links button:hover svg { transform: rotate(165deg) }
+.hero-links a { position: relative; gap: 6px }
+.hero-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  border-bottom: 2px solid currentColor;
+  border-radius: 55%;
+  transform: rotate(-2deg);
+}
+@media (max-width: 1000px) {
+  .greeting p { max-width: 23em; margin: 16px 0 24px; font-size: .98rem }
+  .hero-links { gap: 22px }
+}
+@media (max-width: 759px) {
+  .intro { display: flex; flex-direction: column; padding: 40px 0 10px }
+  .greeting { padding: 0; text-align: center; width: 100% }
+  .greeting h1 { font-size: clamp(2.1rem, 10.2vw, 3.45rem); margin-inline: auto }
+  .greeting p { max-width: 25em; margin: 15px auto 21px; font-size: .95rem }
+  .hero-links { justify-content: center }
+  .hero-links button { padding-inline: 14px }
+  .hero-links :is(button, a) { min-height: 42px; font-size: .9rem }
+}

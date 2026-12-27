@@ -1,0 +1,40 @@
+/* 操作列朝屏幕内侧展开，给头顶的表情和气泡留出空间。 */
+.sidekick:not([data-folded]) .sidekick-tools {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 4px 7px;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(5px);
+  transition: opacity .14s, transform .16s, visibility 0s .15s;
+}
+.sidekick[data-left]:not([data-folded]) .sidekick-tools {
+  right: auto;
+  left: 100%;
+  transform: translateX(-5px);
+}
+/* 淡出开始就放行点击，折叠徽章仍能直接操作。 */
+.sidekick:not([data-folded]) .sidekick-tools :is(a, button) { pointer-events: none }
+.sidekick:not([data-folded], [data-moving]):is([data-tools], :has(:focus-visible)) .sidekick-tools {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
+  pointer-events: auto;
+}
+.sidekick:not([data-folded], [data-moving]):is([data-tools], :has(:focus-visible)) .sidekick-tools :is(a, button) {
+  pointer-events: auto;
+}
+/* 鼠标可以从圆形头像的边缘斜着移向任意按钮。 */
+.sidekick[data-tools=hover]:not([data-folded], [data-moving])::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  pointer-events: auto;
+}

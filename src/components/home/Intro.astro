@@ -1,0 +1,37 @@
+---
+import Dice5 from 'lucide-astro/Dice5';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Desk from './Desk.astro';
+import { site } from '../../config/site';
+import '../../styles/intro.css';
+---
+<section class="intro shell" aria-labelledby="hello">
+  <div class="greeting">
+    <h1 id="hello">嗨，我是 <span>{site.author}<svg viewBox="0 0 188 26" fill="none" aria-hidden="true" preserveAspectRatio="none">
+      <path d="M4 16C31 7 147 1 179 8L29 21Q100 14 183 16" stroke="#ffda51" stroke-width="9" stroke-linejoin="round"/>
+    </svg></span>!</h1>
+    <p>{site.bio}</p>
+    <div class="hero-links">
+      <button type="button" data-shuffle hidden><Dice5 size={20}/>随机读一篇</button>
+      <a href="#projects">我的作品 <ArrowUpRight size={18}/></a>
+    </div>
+  </div>
+  <Desk />
+</section>
+<script>
+  const random = document.querySelector<HTMLButtonElement>('[data-shuffle]')!;
+  const entries: {slug:string}[] = JSON.parse(document.getElementById('site-search')!.dataset.articles!);
+  if (entries.length) {
+    random.hidden = false;
+    random.onclick = () => {
+      let pool = entries;
+      try {
+        const previous = sessionStorage.getItem('desk-last-pick');
+        if (entries.length > 1) pool = entries.filter(post => post.slug !== previous);
+      } catch {}
+      const post = pool[Math.floor(Math.random() * pool.length)];
+      try { sessionStorage.setItem('desk-last-pick', post.slug); } catch {}
+      location.assign('/posts/' + post.slug + '/');
+    };
+  }
+</script>

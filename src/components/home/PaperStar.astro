@@ -1,0 +1,35 @@
+---
+import '../../styles/paper-star.css';
+
+const route = 'M251 49C147 18 40 59 45 167S163 276 166 201C169 144 67 171 105 251C160 368 437 378 530 234C584 150 496 98 456 157C431 193 507 223 536 164C582 72 426 35 251 49';
+---
+<button class="paper-star" type="button" aria-label="放飞纸飞机">
+  <svg viewBox="224 22 54 54" aria-hidden="true">
+    <path fill="#ffdc50" stroke="#252737" stroke-width="3.4" stroke-linejoin="round"
+      d="M251 30l6 13 15 2-11 10 3 16-13-8-14 7 3-15-10-12 15 1z"/>
+  </svg>
+</button>
+<svg class="paper-flight" aria-hidden="true" viewBox="0 0 600 400" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="flight-route" d={route}/>
+    <mask id="flight-trail">
+      <use href="#flight-route" stroke="white" stroke-width="10"/>
+    </mask>
+    <path id="flight-spark" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z" stroke="#202739" stroke-width="2"/>
+  </defs>
+  <g mask="url(#flight-trail)" stroke-dasharray="7 10">
+    <use href="#flight-route" stroke="#fffdf2" stroke-width="6"/>
+    <use href="#flight-route" stroke="#2156c9" stroke-width="3"/>
+  </g>
+  <g class="plane-sparks">
+    <use href="#flight-spark" fill="#ffdc50" x="-46" y="-15"/>
+    <use href="#flight-spark" fill="#ff9362" x="-63" y="17"/>
+    <use href="#flight-spark" fill="#ffdc50" x="-86" y="-17"/>
+  </g>
+  <g class="folded-plane" stroke="#202739" stroke-width="3.4">
+    <path fill="#fffdf2" d="M34-2L-29-23L-17 0L-29 22Z"/>
+    <path fill="#85b6ff" d="M34-2L-17 0L-29 22Z"/>
+    <path fill="#3465cc" d="M34-2L-17 0L-20 9Z"/>
+  </g>
+</svg>
+<script>import '../../scripts/paper-star';</script>

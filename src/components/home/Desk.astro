@@ -1,0 +1,42 @@
+---
+import RotateCcw from 'lucide-astro/RotateCcw';
+import Check from 'lucide-astro/Check';
+import PaperStar from './PaperStar.astro';
+import Portrait from './Portrait.astro';
+import '../../styles/desk.css';
+---
+<div class="desk" role="group" aria-label="互动工作桌">
+  <svg class="doodles" aria-hidden="true" viewBox="0 0 600 400" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#ee7443" d="M310 53l-1-20M328 57l10-19M343 70l16-12"/>
+    <path stroke="var(--accent)" d="M405 79q-18-23-1-21 7 1 7 12 8-20 15-9 5 9-21 18z"/>
+    <path d="M577 266v23m-11-12 23 1M553 309l-1 15m-7-7h15" />
+    <path fill="#ffda53" stroke="#252737" d="M442 331c0 14 7 21 16 22-13-1-18 5-20 17-2-12-6-18-15-19 12-2 16-7 19-20Z"/>
+    <path stroke="#ee7443" d="M171 310q-19 9-16 16t28-3q-23 13-18 20t33-6"/>
+  </svg>
+  <PaperStar />
+  <button type="button" class="desk-piece snapshot" data-piece="photo" data-label="换张照片" aria-label="更换明信片">
+    <img src="/paper/ocean.webp" alt="夏日海边的白帆" draggable="false" width="550" height="550" />
+    <span>Summer</span>
+  </button>
+  <div class="desk-piece memo" data-piece="note" role="group" aria-label="今日清单" tabindex="0">
+    <b>To do</b>
+    {['打开博客','读一篇文章','出去走走'].map((task,i) => (
+      <button type="button" role="checkbox" aria-checked={i === 0} disabled>
+        <i><Check stroke-width={3.2}/></i><span>{task}</span>
+      </button>
+    ))}
+  </div>
+  <Portrait />
+  <button type="button" class="desk-piece cup" data-piece="coffee" data-focus-open data-label="专注计时" aria-label="开启专注计时">
+    <img src="/paper/coffee.webp" draggable="false" alt="" width="340" height="340"/>
+  </button>
+  <div class="desk-hint" hidden>
+    <span>可点可拖</span>
+    <svg viewBox="0 0 80 52" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 37C33 61 69 37 54 24S27 46 52 42 73 13 67 5M61 16 67 4 78 12"/>
+    </svg>
+  </div>
+  <button class="rearrange" type="button" hidden><RotateCcw size={14}/>整理桌面</button>
+  <p class="desk-status" role="status"></p>
+</div>
+<script>import '../../scripts/desk';</script>

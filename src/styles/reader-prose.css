@@ -1,0 +1,234 @@
+.reader-prose {
+  min-width: 0;
+  font-size: 1.125rem;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.reader-prose > :first-child { margin-top: 0; }
+.reader-prose > :last-child { margin-bottom: 0; }
+.reader-prose :is(p, ul, ol, blockquote, figure, .code-sample, .scroll-table) {
+  margin: 1.2em 0;
+}
+.reader-prose :is(ul, ol) { padding-inline-start: 1.45em; }
+.reader-prose li + li { margin-top: .45em; }
+.reader-prose li > :is(p, ul, ol) { margin-block: .5em; }
+.reader-prose li::marker { color: var(--accent); }
+.reader-prose hr {
+  margin-block: 2.4em;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.reader-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-thickness: 1px;
+}
+.reader-prose a:hover { text-decoration-thickness: 2px; }
+.reader-prose :is(h2, h3, h4, h5, h6) {
+  position: relative;
+  margin: 1.8em 0 .7em;
+  font-size: 1.12em;
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.reader-prose h2 { margin-top: 2em; font-size: 1.75rem; line-height: 1.45; }
+.reader-prose h3 { font-size: 1.3125rem; }
+.reader-prose :is(h2, h3, h4, h5, h6) + p { margin-top: 0; }
+.reader-section-link {
+  font: inherit;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  left: -48px;
+  top: calc(.73em - 22px);
+  color: var(--accent);
+  cursor: pointer;
+  border: 0;
+  background: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .reader-prose :not(:hover) > .reader-section-link:not(:focus) { opacity: 0; }
+}
+@media (max-width: 847px) {
+  .reader-prose :is(h2, h3, h4, h5, h6):has(.reader-section-link) { padding-right: 44px; }
+  .reader-section-link { left: auto; right: 0; }
+}
+
+/* 摘录、图注与脚注 */
+.reader-prose blockquote {
+  background: var(--surface);
+  border-left: 3px solid var(--accent);
+  padding: 1em 1.3em;
+}
+.reader-prose blockquote > :first-child { margin-top: 0; }
+.reader-prose blockquote > :last-child { margin-bottom: 0; }
+.reader-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 5px;
+}
+.reader-prose a[data-zoom] { display: block; width: fit-content; max-width: 100%; margin-inline: auto; cursor: zoom-in; }
+.reader-prose figcaption {
+  text-align: center;
+  margin-top: .65em;
+  font-size: .875rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.reader-prose sup { line-height: 0; }
+.reader-prose .footnotes {
+  margin-top: 3em;
+  padding-top: .6em;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .9em;
+}
+.reader-prose .footnotes .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* 代码与表格可单独横向滚动。 */
+.reader-prose code {
+  font-family: var(--mono);
+  font-size: .88em;
+  font-variant-ligatures: none;
+}
+.reader-prose :not(pre) > code {
+  padding: .1em .32em;
+  background: var(--surface);
+  border-radius: 4px;
+  white-space: break-spaces;
+}
+.reader-prose .code-sample {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 1.125rem .6rem;
+  min-height: 44px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: .8125rem;
+  border-bottom: 1px solid var(--line);
+}
+.code-toolbar button {
+  background: none;
+  border: 0;
+  min-height: 44px;
+  padding-inline: .6rem;
+  font: .875rem/1.6 system-ui, sans-serif;
+  color: var(--accent);
+  cursor: pointer;
+}
+.code-toolbar button:hover { text-decoration: underline; text-underline-offset: .2em; }
+.reader-prose pre {
+  margin: 0;
+  padding: 1.125rem;
+  overflow: auto;
+  background: transparent !important;
+  white-space: pre;
+  font: .9375rem/1.7 var(--mono);
+}
+.reader-prose pre code { font: inherit; }
+html:not([data-theme="light"]) .reader-prose :is(.astro-code, .astro-code span) {
+  color: var(--shiki-dark, var(--text)) !important;
+}
+.reader-prose .scroll-table { overflow-x: auto; }
+.reader-prose table {
+  width: 100%;
+  font-size: .92em;
+  text-align: left;
+  line-height: 1.7;
+  border-collapse: collapse;
+}
+.reader-prose :is(th, td) {
+  padding: .7em 1em;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: normal;
+  min-width: 6em;
+  vertical-align: top;
+}
+.reader-prose th { background: var(--surface); font-weight: 600; }
+
+@media (max-width: 639px) {
+  .reader-prose { font-size: 1.0625rem; }
+  .reader-prose h2 { font-size: 1.5rem; line-height: 1.5; }
+  .reader-prose h3 { font-size: 1.1875rem; }
+  .reader-prose pre { font-size: .875rem; padding-inline: 1rem; }
+}
+
+/* 复制结果与原生对话框 */
+.reader-toast:not(:empty) {
+  position: fixed;
+  z-index: 120;
+  inset: auto 50% calc(2rem + env(safe-area-inset-bottom));
+  transform: translateX(50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  border-radius: 6px;
+  padding: .6rem 1rem;
+  color: var(--bg);
+  background: var(--text);
+  font-size: .875rem;
+}
+.reader-prose ~ dialog {
+  margin: auto;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.5rem;
+  width: min(26rem, 90vw);
+}
+.reader-prose ~ dialog::backdrop { background: rgb(0 0 0 / .76); }
+.reader-prose ~ dialog button {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 .75rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--bg);
+  font: inherit;
+}
+.reader-copy-dialog input {
+  display: block;
+  width: 100%;
+  margin-block: 1rem;
+  padding: .6rem;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+}
+.reader-prose ~ .reader-image-dialog {
+  padding: 0;
+  width: fit-content;
+  max-width: 96vw;
+  max-height: 96dvh;
+  background: transparent;
+  border: 0;
+}
+.reader-image-dialog form { padding: 6px; }
+.reader-image-dialog figure { margin: 0; }
+.reader-image-dialog img { display: block; max-width: 96vw; max-height: calc(96dvh - 60px); margin-inline: auto; }
+html:has(.reader-image-dialog[open]) { overflow: hidden; }

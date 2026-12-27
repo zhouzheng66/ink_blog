@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency=".4" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <path id="star" d="M0-16Q1-1 12-1Q3 0 0 16Q-2 2-12 0Q-2-2 0-16Z" fill="#ffde67" stroke="#ffde67" stroke-width="3"/>
+    <path id="ticks" d="M0-88l1 10M43-74l-4 6M74-42l-6 4" stroke="#21315b" stroke-width="6"/>
+  </defs>
+  <path fill="#33589f" d="M0 0h800v400H0z"/>
+  <path fill="#1e3d86" d="M0 0h800v132Q678 85 532 123T215 89Q96 57 0 108z"/>
+  <path fill="#ffe68b" d="M655 38q-38 85 56 82c-58 65-145-42-56-82Z"/>
+  <g stroke="#183160" stroke-width="5" fill="#273b72">
+    <path d="M-2 300V166h74v120l19-104 61 10v38l25-12 4-77 78-2v139h35v44L0 372"/>
+    <path d="M519 328V199l48-2 4 28 65-5-3 46 44-3-2-80 67-6 7 72 53 3v122z"/>
+  </g>
+  <path stroke="#ffe09a" stroke-width="12" d="M16 183v7m21-6v7m17 12v6m57 8v8m19 14v9m67-86v8m24-8v8m-23 17v8m23 24v8m329-4v11m47 13v6m21-9v9m78-48v6m19-8v5m13 27v9m-37 0v9m89 18v8"/>
+  <use href="#star" x="140" y="73"/><use href="#star" x="70" y="109"/>
+  <use href="#star" x="555" y="99"/><use href="#star" x="246" y="44"/>
+  <use href="#star" x="756" y="154"/><use href="#star" x="409" y="35"/>
+  <path d="M-10 326Q127 293 312 319T817 305V400H-10Z" fill="#7d94cb"/>
+  <ellipse cx="406" cy="351" rx="190" ry="18" fill="#294b93"/>
+  <g transform="translate(401 213) rotate(-9)" stroke="#162952" stroke-width="7">
+    <path d="M-80 71l-28 51 22 5 27-39M82 73l21 73-21 5-25-60" fill="#ffd966"/>
+    <path d="M-89-85l-24-32M81-91l30-29M-33-110Q-5-196 38-110"/>
+    <path d="M-144-54C-180-121-98-173-55-131Z M56-130C117-174 181-102 139-53Z" fill="#ff754d"/>
+    <path d="M-137-95q7-18 24-23M97-126q18 0 31 18" stroke="#ffcca0" stroke-width="9"/>
+    <path d="M1-121C166-121 167 125-1 124S-168-119 1-121Z" fill="#f9704e"/>
+    <path d="M0-100C134-99 134 103 0 104S-137-99 0-100Z" fill="#fff4d7"/>
+    <use href="#ticks"/><use href="#ticks" transform="rotate(90)"/><use href="#ticks" transform="rotate(180)"/><use href="#ticks" transform="rotate(270)"/>
+    <path d="M-6-60L0 0 10-76" stroke-width="10"/>
+    <path d="M0 0l53 29" stroke="#ef6339" stroke-width="5"/>
+    <circle r="9" fill="#ffcb41"/>
+  </g>
+  <path d="M0 0h800v400H0z" filter="url(#paper)" opacity=".26" style="mix-blend-mode:soft-light"/>
+</svg>

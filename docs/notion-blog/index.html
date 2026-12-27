@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>跟着 ZZ 学区块链 · 笔记索引</title>
+  <link rel="stylesheet" href="catalog.css">
+  <script defer src="filters.js"></script>
+</head>
+<body id="top">
+<header class="mast">
+  <div class="brand"><b>ZZ</b> BlockChain Blog <span>/</span> 笔记索引</div>
+  <a href="https://www.notion.so/a06bc22a36514cd88581424c76507bd9" target="_blank" rel="noreferrer">Notion 原库 ↗</a>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <h1>跟着 ZZ 学区块链</h1>
+      <p>119 条笔记 <span>·</span> 95 条已发布 <span>·</span> 22 条草稿 <span>·</span> 2 条隐藏</p>
+    </div>
+    <aside class="start" aria-label="推荐阅读">
+      <strong>链上抢车位，玩家愿意等吗？</strong>
+      <div><a href="https://www.notion.so/37938fabdfa745ebb6c3367ad4df8074" target="_blank" rel="noreferrer">ERC-721</a> <span aria-hidden="true">→</span> <a href="https://www.notion.so/0404f86428db44a499d39cfadf1b1209" target="_blank" rel="noreferrer">ERC-6551</a> <span aria-hidden="true">→</span> <a href="https://www.notion.so/26000bdf3d174ce0989fef4ad7c8b36c" target="_blank" rel="noreferrer">ETH 杭州</a> <span aria-hidden="true">→</span> <a href="https://www.notion.so/275225eca0b7801382eed764ddaa68c7" target="_blank" rel="noreferrer">Web3 与 AI</a></div>
+    </aside>
+  </div>
+  <div class="layout" id="catalog">
+    <nav aria-label="按专题筛选">
+      <div class="label">专题目录</div>
+      <button type="button" data-id="" aria-pressed="true">全部笔记<span>119</span></button>
+      <button type="button" data-id="topic-1" aria-pressed="false">Web3 观察与研究<span>7</span></button>
+      <button type="button" data-id="topic-2" aria-pressed="false">合约开发与测试<span>19</span></button>
+      <button type="button" data-id="topic-3" aria-pressed="false">EVM 与合约代理<span>9</span></button>
+      <button type="button" data-id="topic-4" aria-pressed="false">Ethernaut 闯关<span>22</span></button>
+      <button type="button" data-id="topic-5" aria-pressed="false">合约安全与案例<span>12</span></button>
+      <button type="button" data-id="topic-6" aria-pressed="false">DeFi 与交易<span>7</span></button>
+      <button type="button" data-id="topic-7" aria-pressed="false">联盟链六讲<span>6</span></button>
+      <button type="button" data-id="topic-8" aria-pressed="false">Go 与后端<span>10</span></button>
+      <button type="button" data-id="topic-9" aria-pressed="false">网络安全实训<span>10</span></button>
+      <button type="button" data-id="topic-10" aria-pressed="false">开发工具与自动化<span>14</span></button>
+      <button type="button" data-id="topic-11" aria-pressed="false">站点示例<span>3</span></button>
+      <p>按阅读顺序编排，点标题回到 Notion。日期与发布状态沿用原库记录。</p>
+    </nav>
+    <article>
+      <div class="filters">
+        <label class="query">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.75"/><path d="M16 16l5 5"/></svg>
+          <input id="search" type="search" aria-label="搜索标题、摘要或标签" placeholder="搜索标题、摘要或标签" autocomplete="off">
+        </label>
+        <select id="topic" aria-label="按专题筛选"><option value="">全部专题</option>
+        <option value="topic-1">Web3 观察与研究（7）</option>
+        <option value="topic-2">合约开发与测试（19）</option>
+        <option value="topic-3">EVM 与合约代理（9）</option>
+        <option value="topic-4">Ethernaut 闯关（22）</option>
+        <option value="topic-5">合约安全与案例（12）</option>
+        <option value="topic-6">DeFi 与交易（7）</option>
+        <option value="topic-7">联盟链六讲（6）</option>
+        <option value="topic-8">Go 与后端（10）</option>
+        <option value="topic-9">网络安全实训（10）</option>
+        <option value="topic-10">开发工具与自动化（14）</option>
+        <option value="topic-11">站点示例（3）</option>
+        </select>
+        <select id="status" aria-label="按 Notion 状态筛选">
+          <option value="">全部状态</option><option value="Published">已发布</option><option value="Draft">草稿</option><option value="Invisible">隐藏</option>
+        </select>
+        <select id="flag" aria-label="按整理备注筛选">
+          <option value="">全部备注</option><option>优先续写</option><option>待写</option><option>待补</option><option>仅链接</option>
+          <option>图解</option><option>核对日期</option><option>核对编号</option><option>同文</option><option>建议主版</option><option>示例</option>
+        </select>
+        <div class="summary">
+          <output id="count" aria-live="polite">共 119 条</output>
+          <button type="button" id="reset" hidden>清除筛选 ×</button>
+        </div>
+      </div>
+      <div id="empty" hidden>没有匹配的笔记，试试其他关键词或清除筛选。</div>
+      <section id="topic-1" class="group" aria-labelledby="title-1">
+        <h2 id="title-1"><small>01</small><b>Web3 观察与研究</b><span>7 条</span></h2>
+        <ul>
+        <li data-status="Published" data-tag="" data-search="eth 杭州 一些分享 思考, 文字">
+          <a href="https://www.notion.so/26000bdf3d174ce0989fef4ad7c8b36c" target="_blank" rel="noreferrer" title="eth 杭州">
+            <div class="note"><h3>ETH 杭州 · 两天做出链上抢车位</h3><p>从临时组队、连续开发到 L2 赛道第二名，赛后回看交易等待和玩家动机。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-10-18">2023.10.18</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="核对日期" data-search="web3如何与ai进行融合 一些分享 思考">
+          <a href="https://www.notion.so/275225eca0b7801382eed764ddaa68c7" target="_blank" rel="noreferrer" title="web3如何与ai进行融合">
+            <div class="note"><h3>Web3 如何与 AI 融合<em>核对日期</em></h3><p>从个人经历与三个项目案例谈产品价值、激励与信任。文中有 2025 年事件，建议复核日期与出处。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="建议主版" data-search="zk proof 一些分享 思考">
+          <a href="https://www.notion.so/3d727de1420b4f5a9cbfc60c5f32504b" target="_blank" rel="noreferrer" title="zk proof">
+            <div class="note"><h3>zk proof · 零知识证明入门<em>建议主版</em></h3><p>用故事导入，整理概念、发展和延伸阅读。《ETH 杭州》文末指向这个版本。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-10-24">2023.10.24</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="同文" data-search="zk proof 一些分享 思考">
+          <a href="https://www.notion.so/2dbec5031b7749c2add50da2078843e2" target="_blank" rel="noreferrer" title="zk proof">
+            <div class="note"><h3>zk proof · 同文副本<em>同文</em></h3><p>与《ETH 杭州》所引版本的正文和表格字段一致。合并前需确认是否还有其他页面指向它。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-10-24">2023.10.24</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Ordinal 协议 一些分享 思考">
+          <a href="https://www.notion.so/a892a8c976e640b0b0d3e51ab5ed77de" target="_blank" rel="noreferrer" title="Ordinal 协议">
+            <div class="note"><h3>Ordinal 协议</h3><p>从比特币生态写到铭文、BRC-20 的发行与铸造，附文档和工具清单。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-12-31">2023.12.31</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="仅链接" data-search="椭圆曲线加密 一些分享 ">
+          <a href="https://www.notion.so/6e76001d4c574cbf8b0d5f8b97b8cf03" target="_blank" rel="noreferrer" title="椭圆曲线加密">
+            <div class="note"><h3>椭圆曲线加密<em>仅链接</em></h3><p>目前收录一条 ECC 原理视频，适合归入参考资料。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2023-07-08">2023.07.08</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待写" data-search="BNS 一些分享 ">
+          <a href="https://www.notion.so/0e65fcd8534a4b5584f3b02d697590a3" target="_blank" rel="noreferrer" title="BNS">
+            <div class="note"><h3>BNS<em>待写</em></h3><p>摘要写的是区块链网络服务，导出正文只有占位。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2023-09-28">2023.09.28</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section id="topic-2" class="group" aria-labelledby="title-2">
+        <h2 id="title-2"><small>02</small><b>合约开发与测试</b><span>19 条</span></h2>
+        <ul>
+        <li data-status="Published" data-tag="" data-search="hardhat 使用教程 以太坊 工具, 开发">
+          <a href="https://www.notion.so/13e0a282198e4bbf927db58e10aeb8ae" target="_blank" rel="noreferrer" title="hardhat 使用教程">
+            <div class="note"><h3>Hardhat 使用教程</h3><p>从初始化项目、编写测试到多账户部署。文中附译文与教程来源。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-08-20">2023.08.20</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="测试框架-Mocha 以太坊 ">
+          <a href="https://www.notion.so/895c90ff9f2244d6999a4fcdc825a61d" target="_blank" rel="noreferrer" title="测试框架-Mocha">
+            <div class="note"><h3>测试框架 Mocha</h3><p>用 describe、it、钩子与异步示例解释测试如何组织。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-08-23">2023.08.23</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="断言库-chai 以太坊 ">
+          <a href="https://www.notion.so/cc95cf186c1c47489e55313514c02f3f" target="_blank" rel="noreferrer" title="断言库-chai">
+            <div class="note"><h3>断言库 Chai</h3><p>按断言方法查例子，适合在写合约测试时配合 Mocha 使用。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-09-03">2023.09.03</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Ether.js V6 utils包没了 Q&amp;A ">
+          <a href="https://www.notion.so/fa19ad6690564361b2baa1cc492083a3" target="_blank" rel="noreferrer" title="Ether.js V6 utils包没了">
+            <div class="note"><h3>ethers.js v6 的 utils 去哪了？</h3><p>从升级后找不到方法，追到第二个报错 invalid BytesLike value 和输入格式。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-09-21">2023.09.21</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="合约超限的解决 Q&amp;A ">
+          <a href="https://www.notion.so/340c5e1665eb43b1a77198cb5d9803fc" target="_blank" rel="noreferrer" title="合约超限的解决">
+            <div class="note"><h3>合约超限的解决</h3><p>从 Hardhat 的报错对比拆分、库和代理。文中优化器参数调整方向值得复测。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2024-01-23">2024.01.23</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="foundry 以太坊 ">
+          <a href="https://www.notion.so/c9be24d0082f454fb2178697aefe6909" target="_blank" rel="noreferrer" title="foundry">
+            <div class="note"><h3>Foundry</h3><p>整理常用命令、依赖重映射和 Hardhat 兼容模式。下一篇可读 Uniswap V2。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-09-14">2023.09.14</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="ERC20 以太坊 工具, 开发">
+          <a href="https://www.notion.so/234949e72aeb4974a97b016beb3028b8" target="_blank" rel="noreferrer" title="ERC20">
+            <div class="note"><h3>ERC-20 · 代币标准</h3><p>按标准原文列出余额、转账、授权和事件，附实现代码。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-10">2023.07.10</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="ERC721 以太坊 工具, 开发">
+          <a href="https://www.notion.so/37938fabdfa745ebb6c3367ad4df8074" target="_blank" rel="noreferrer" title="ERC721">
+            <div class="note"><h3>ERC-721 · NFT</h3><p>从 Token ID、所有权与授权方法认识 NFT，为代币绑定账户做铺垫。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-11">2023.07.11</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="待补" data-search="EIP1155 以太坊 ">
+          <a href="https://www.notion.so/17963793b8bf416badc82618bc34d5b7" target="_blank" rel="noreferrer" title="EIP1155">
+            <div class="note"><h3>ERC-1155 · 多代币<em>待补</em></h3><p>用游戏装备说明一个合约管理多种资产的需求，末尾的接口部分尚空。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2024-01-04">2024.01.04</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="ERC6551 以太坊 工具, 开发">
+          <a href="https://www.notion.so/0404f86428db44a499d39cfadf1b1209" target="_blank" rel="noreferrer" title="ERC6551">
+            <div class="note"><h3>ERC-6551 · NFT 有自己的账户了</h3><p>从 ERC-721 过渡到代币绑定账户，再问谁来控制账户、可以持有什么、为什么难普及。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-10-17">2023.10.17</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="签名RSV 以太坊 ">
+          <a href="https://www.notion.so/d40f1baac4334144bfbd0cd2476393aa" target="_blank" rel="noreferrer" title="签名RSV">
+            <div class="note"><h3>签名 RSV</h3><p>围绕一段消息，把签名结果的三个部分与验证过程对应起来。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-10-07">2023.10.07</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="多签钱包 以太坊 solidity, 安全">
+          <a href="https://www.notion.so/6d0cb869df234e168ffce3262cf6af54" target="_blank" rel="noreferrer" title="多签钱包">
+            <div class="note"><h3>多签钱包</h3><p>用三人中两人授权的例子，串联交易、签名收集与执行。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2024-02-11">2024.02.11</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待补" data-search="线性释放 一些分享 工具, 开发">
+          <a href="https://www.notion.so/35a01026f1ff4b4fb51cc5fb57af70f0" target="_blank" rel="noreferrer" title="线性释放">
+            <div class="note"><h3>线性释放<em>待补</em></h3><p>以员工股权为引子读 VestingWallet，已写到代币释放事件。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待补" data-search="EIP7527 以太坊 ">
+          <a href="https://www.notion.so/3a3bb2a18e6a45c5b78d63c9f1f14a9a" target="_blank" rel="noreferrer" title="EIP7527">
+            <div class="note"><h3>EIP-7527<em>待补</em></h3><p>从代币包装、解包讲到函数预言机和 AMM，几个接口还没展开。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2024-01-04">2024.01.04</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="spdx 以太坊 开发">
+          <a href="https://www.notion.so/8536db9fb0b843789cdb974393e947e9" target="_blank" rel="noreferrer" title="spdx">
+            <div class="note"><h3>SPDX</h3><p>介绍源码许可标识与常见开源许可证，可作合约文件头的查阅页。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-08-22">2023.08.22</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="图解" data-search="Base Requset Modle 以太坊 ">
+          <a href="https://www.notion.so/b4f5d83acf104c9d949533c1fd14ae86" target="_blank" rel="noreferrer" title="Base Requset Modle">
+            <div class="note"><h3>Chainlink · 基本请求模型<em>图解</em></h3><p>用流程图串起客户端、LINK、预言机合约和链下节点的请求与回调，附文档和仓库。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-01">2023.07.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="待写" data-search="DataFeed 以太坊 ">
+          <a href="https://www.notion.so/a19575444efb4bfa93296d114d1c450e" target="_blank" rel="noreferrer" title="DataFeed">
+            <div class="note"><h3>DataFeed<em>待写</em></h3><p>导出正文仅有文章来源占位，可与基本请求模型并读后补写。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-03">2023.07.03</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="待写" data-search="solidity基础语法 以太坊 solidity, 开发">
+          <a href="https://www.notion.so/a9af867f0d18470c9833d3bf7c5749e1" target="_blank" rel="noreferrer" title="solidity基础语法">
+            <div class="note"><h3>Solidity 基础语法<em>待写</em></h3><p>摘要写了快速入门，正文仍是通用写作模板。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-02-01">2023.02.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待写" data-search="Opensea 以太坊 ">
+          <a href="https://www.notion.so/556a0c42b4244a959fbf30f651217a39" target="_blank" rel="noreferrer" title="Opensea">
+            <div class="note"><h3>OpenSea<em>待写</em></h3><p>摘要计划复现源码，正文仍是写作模板。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section id="topic-3" class="group" aria-labelledby="title-3">
+        <h2 id="title-3"><small>03</small><b>EVM 与合约代理</b><span>9 条</span></h2>
+        <ul>
+        <li data-status="Published" data-tag="" data-search="以太坊源码学习-RLP编码 以太坊 ">
+          <a href="https://www.notion.so/7c0eebffeabd4a77909246b8cc80651d" target="_blank" rel="noreferrer" title="以太坊源码学习-RLP编码">
+            <div class="note"><h3>以太坊源码学习 · RLP 编码</h3><p>比较 JSON 与 RLP，解释递归编码及区块数据的嵌套结构。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-03-07">2023.03.07</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Create和Create2 以太坊 solidity, 开发">
+          <a href="https://www.notion.so/c0e684eb5e774f96a39b90423b437161" target="_blank" rel="noreferrer" title="Create和Create2">
+            <div class="note"><h3>CREATE 与 CREATE2</h3><p>先推算合约地址，再和部署事件中的实际地址对照。与 Recovery 关卡呼应。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-04-02">2023.04.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="操作码 以太坊 solidity">
+          <a href="https://www.notion.so/1604b6353ba34a0e9e156aa56eefb035" target="_blank" rel="noreferrer" title="操作码">
+            <div class="note"><h3>操作码</h3><p>从 Solidity、汇编到字节码，对照编译结果认识 EVM 指令。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-04-03">2023.04.03</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="EIP1167 以太坊 工具">
+          <a href="https://www.notion.so/e352dda0eb884326996df653e8f5b33b" target="_blank" rel="noreferrer" title="EIP1167">
+            <div class="note"><h3>EIP-1167 · 最小代理</h3><p>从克隆合约拆到字节码，最后回到部署为什么需要初始化代码。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2024-02-13">2024.02.13</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="ERC-1967 以太坊 ">
+          <a href="https://www.notion.so/2fe3a18f737144039966ecf624f3e401" target="_blank" rel="noreferrer" title="ERC-1967">
+            <div class="note"><h3>ERC-1967 · 代理存储槽</h3><p>原文定位为 UUPS 先导篇，介绍代理存储布局与选择器冲突。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2024-01-20">2024.01.20</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Openzepplin的三种升级模式和两种代理 以太坊 ">
+          <a href="https://www.notion.so/afbbf767fcaf4697b45912e748bad77e" target="_blank" rel="noreferrer" title="Openzepplin的三种升级模式和两种代理">
+            <div class="note"><h3>OpenZeppelin · 合约升级与代理</h3><p>用 old 和 new 两版逻辑比较透明代理与 UUPS。原题提及的三种模式还需逐一对应。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2024-01-03">2024.01.03</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="优先续写" data-search="Openzepplin的合约升级库详解 以太坊 ">
+          <a href="https://www.notion.so/83c255b6ff8a49bcad7060f903168ada" target="_blank" rel="noreferrer" title="Openzepplin的合约升级库详解">
+            <div class="note"><h3>OpenZeppelin · 合约升级库详解<em>优先续写</em></h3><p>已读到初始化、升级授权与克隆库。补上末尾的 UUPS 执行流程即可串起前文。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2024-02-15">2024.02.15</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="待写" data-search="预编译合约 以太坊 ">
+          <a href="https://www.notion.so/44ade3cb0c504b67a1f1db4ac1664682" target="_blank" rel="noreferrer" title="预编译合约">
+            <div class="note"><h3>预编译合约<em>待写</em></h3><p>摘要已有选题，正文只剩通用写作提示。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-09-07">2023.09.07</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待写" data-search="深入EVM虚拟机源码（一） 以太坊 ">
+          <a href="https://www.notion.so/891c5ccf885c4cf9a6716c64a1455aef" target="_blank" rel="noreferrer" title="深入EVM虚拟机源码（一）">
+            <div class="note"><h3>深入 EVM 虚拟机源码（一）<em>待写</em></h3><p>摘要拟讲 EVM 架构和源码，正文只有占位和空标题。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2024-02-19">2024.02.19</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section id="topic-4" class="group" aria-labelledby="title-4">
+        <h2 id="title-4"><small>04</small><b>Ethernaut 闯关</b><span>22 条</span></h2>
+        <ul>
+        <li data-status="Published" data-tag="" data-search="Ethernaut1 fallback 靶场 安全">
+          <a href="https://www.notion.so/823414ccef7f46abbbab26246a48a1eb" target="_blank" rel="noreferrer" title="Ethernaut1 fallback">
+            <div class="note"><h3>01 · Fallback</h3><p>第一关记录了回退函数与合约权限的关系。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2022-11-02">2022.11.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Ethernaut2 fallout 靶场 安全">
+          <a href="https://www.notion.so/bfb9dc69fcc54c0c94be4df871e7f4ca" target="_blank" rel="noreferrer" title="Ethernaut2 fallout">
+            <div class="note"><h3>02 · Fallout</h3><p>除了构造函数，还保留了直接复制代码时的编译报错。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2022-11-02">2022.11.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Ethernaut3 coinfilp 靶场 安全">
+          <a href="https://www.notion.so/fb93351071c4468bb9cd93503fd9eaa3" target="_blank" rel="noreferrer" title="Ethernaut3 coinfilp">
+            <div class="note"><h3>03 · Coin Flip</h3><p>围绕随机性的假设展开，可连到《随机数攻击》的选题。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2022-11-03">2022.11.03</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Ethernaut4 Telephone 靶场 安全">
+          <a href="https://www.notion.so/8576ca83184f45a9bfb9106abbeda466" target="_blank" rel="noreferrer" title="Ethernaut4 Telephone">
+            <div class="note"><h3>04 · Telephone</h3><p>比较交易发起者与直接调用者的身份。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2022-11-15">2022.11.15</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Ethernaut5 Token 靶场 solidity, 安全">
+          <a href="https://www.notion.so/247d2057ac80411686cdd9f0f1e55955" target="_blank" rel="noreferrer" title="Ethernaut5 Token">
+            <div class="note"><h3>05 · Token</h3><p>从余额变化理解整数边界，延伸到《整数溢出漏洞》。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2022-11-20">2022.11.20</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Ethernaut6 delegation 靶场 solidity, 安全">
+          <a href="https://www.notion.so/2bb656fc7b6a4d4aa7f52896ae855c66" target="_blank" rel="noreferrer" title="Ethernaut6 delegation">
+            <div class="note"><h3>06 · Delegation</h3><p>关注委托调用时的执行上下文，适合与第 16 关一起读。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2022-11-20">2022.11.20</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenaut7 force 靶场 solidity, 安全">
+          <a href="https://www.notion.so/0052bb3269eb4dd0b38b7a6ef1b0d228" target="_blank" rel="noreferrer" title="Etherenaut7 force">
+            <div class="note"><h3>07 · Force</h3><p>记录合约余额与收款逻辑的关系，重读时宜标注实验版本。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2022-12-01">2022.12.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenaut8 Valuat 靶场 solidity, 安全">
+          <a href="https://www.notion.so/0bae833d40df4e5b80609167a7e18748" target="_blank" rel="noreferrer" title="Etherenaut8 Valuat">
+            <div class="note"><h3>08 · Vault</h3><p>区分变量的访问权限和链上数据的可见性。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2022-12-03">2022.12.03</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenaut9 king 靶场 solidity, 安全">
+          <a href="https://www.notion.so/b02497d02a814d15ade1660dde5099bf" target="_blank" rel="noreferrer" title="Etherenaut9 king">
+            <div class="note"><h3>09 · King</h3><p>用转账失败的例子讨论游戏流程能否继续。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-01-01">2023.01.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenaut10 Re-entrancy 靶场 solidity, 安全">
+          <a href="https://www.notion.so/ce6ba841d37f43f985dd30915760aeef" target="_blank" rel="noreferrer" title="Etherenaut10 Re-entrancy">
+            <div class="note"><h3>10 · Re-entrancy</h3><p>以练习代码为主，《重入漏洞》另有原理分析和修复建议。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-01-02">2023.01.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenaut11 Elevator 靶场 solidity, 安全">
+          <a href="https://www.notion.so/2404fa248d034a39b4436981986137cd" target="_blank" rel="noreferrer" title="Etherenaut11 Elevator">
+            <div class="note"><h3>11 · Elevator</h3><p>用接口调用讨论外部返回值的可信度。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-01-10">2023.01.10</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenaut12 privace 靶场 solidity, 安全">
+          <a href="https://www.notion.so/427594ec05e54a5783e169845c595d78" target="_blank" rel="noreferrer" title="Etherenaut12 privace">
+            <div class="note"><h3>12 · Privacy</h3><p>把存储布局、数据紧密打包与类型转换放在同一道题里。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-01-23">2023.01.23</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenaut13 GatekeeperOne 靶场 solidity, 安全">
+          <a href="https://www.notion.so/390aaf043c1c492a8fcd3aec9cc1fce7" target="_blank" rel="noreferrer" title="Etherenaut13 GatekeeperOne">
+            <div class="note"><h3>13 · Gatekeeper One</h3><p>整理多种数据类型之间的转换规则。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-01-23">2023.01.23</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenaut14 GatekeeperTwo 靶场 solidity, 安全">
+          <a href="https://www.notion.so/fe948272623d40699081cd522f7924a9" target="_blank" rel="noreferrer" title="Etherenaut14 GatekeeperTwo">
+            <div class="note"><h3>14 · Gatekeeper Two</h3><p>从合约的部署过程理解构造阶段与运行阶段的区别。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-02-01">2023.02.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="核对日期" data-search="Etherenaut15 NaughtCoin 靶场 solidity, 安全">
+          <a href="https://www.notion.so/46df19a6d5df4cfa844e41c7e4430ca7" target="_blank" rel="noreferrer" title="Etherenaut15 NaughtCoin">
+            <div class="note"><h3>15 · Naught Coin<em>核对日期</em></h3><p>围绕 ERC-20 授权与转账语义。日期与多条占位记录相同。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenaut16 Preservation 靶场 solidity, 安全">
+          <a href="https://www.notion.so/876c782d45c0461ab1f4b8cb58cdc82c" target="_blank" rel="noreferrer" title="Etherenaut16 Preservation">
+            <div class="note"><h3>16 · Preservation</h3><p>用库合约串起委托调用和存储布局，适合接读代理专题。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-02-22">2023.02.22</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="核对编号" data-search="Etherenaut17 Recover 靶场 solidity, 文字">
+          <a href="https://www.notion.so/b52c194d1da4486c912ab405a2e4fb58" target="_blank" rel="noreferrer" title="Etherenaut17 Recover">
+            <div class="note"><h3>17 · Recovery<em>核对编号</em></h3><p>把合约地址计算用回题目。正文小标题写作第 7 关，建议统一。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-02-22">2023.02.22</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="核对编号" data-search="Etherenaut18 Magic Number 靶场 solidity, 安全">
+          <a href="https://www.notion.so/59a91386fcb04575927961d5acfac765" target="_blank" rel="noreferrer" title="Etherenaut18 Magic Number">
+            <div class="note"><h3>18 · Magic Number<em>核对编号</em></h3><p>用小型字节码练习理解操作码。正文小标题写作第 17 关，建议统一。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2022-02-22">2022.02.22</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenaut19 Alien codex 靶场 solidity, 安全">
+          <a href="https://www.notion.so/240ef27bfc3545ecaf3ce164f46be838" target="_blank" rel="noreferrer" title="Etherenaut19 Alien codex">
+            <div class="note"><h3>19 · Alien Codex</h3><p>关注数组边界与合约存储布局。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-02-23">2023.02.23</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenuat 20 Denial 靶场 solidity, 安全">
+          <a href="https://www.notion.so/fde044d7fb2e445f8484bfd7bc92b952" target="_blank" rel="noreferrer" title="Etherenuat 20 Denial">
+            <div class="note"><h3>20 · Denial</h3><p>讨论外部调用与服务可用性，可接读《拒绝服务漏洞》。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-03-01">2023.03.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Etherenuat21 shop 靶场 solidity, 安全">
+          <a href="https://www.notion.so/944e0055115246228d745485b902523f" target="_blank" rel="noreferrer" title="Etherenuat21 shop">
+            <div class="note"><h3>21 · Shop</h3><p>围绕 view 函数的限制，讨论读取状态与调用结果之间的关系。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-05-12">2023.05.12</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待补" data-search="Etherenuat22 dex 未分类 ">
+          <a href="https://www.notion.so/70c0f70efe5c4d0687edba0272f21f8e" target="_blank" rel="noreferrer" title="Etherenuat22 dex">
+            <div class="note"><h3>22 · Dex<em>待补</em></h3><p>已有练习代码，欠缺题意、判断过程与结论。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section id="topic-5" class="group" aria-labelledby="title-5">
+        <h2 id="title-5"><small>05</small><b>合约安全与案例</b><span>12 条</span></h2>
+        <ul>
+        <li data-status="Published" data-tag="" data-search="整数溢出漏洞 智能合约常见漏洞 solidity, 安全">
+          <a href="https://www.notion.so/673d838c1ea0467c93fe83de0a03e391" target="_blank" rel="noreferrer" title="整数溢出漏洞">
+            <div class="note"><h3>整数溢出漏洞</h3><p>从取值边界进入 BEC、SMT、FNT 三个案例，保留了修复讨论。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-04-01">2023.04.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="重入漏洞 智能合约常见漏洞 solidity, 安全">
+          <a href="https://www.notion.so/4a5863f9bf1d4a2e9ff41740303265fa" target="_blank" rel="noreferrer" title="重入漏洞">
+            <div class="note"><h3>重入漏洞</h3><p>从转账差异讲到示例分析与修复建议，可作其他关卡复盘的写作样本。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-04-01">2023.04.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="拒绝服务漏洞 智能合约常见漏洞 solidity, 安全">
+          <a href="https://www.notion.so/e2f77c753edf41cd94dd9669b274b128" target="_blank" rel="noreferrer" title="拒绝服务漏洞">
+            <div class="note"><h3>拒绝服务漏洞</h3><p>对照传统 DoS 和合约中的服务中断，另有 call 失败条件的子页。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-31">2023.07.31</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="假充值漏洞 智能合约常见漏洞 solidity, 安全">
+          <a href="https://www.notion.so/d6b0df4a3a9e4f0cae9fca9429044670" target="_blank" rel="noreferrer" title="假充值漏洞">
+            <div class="note"><h3>假充值漏洞</h3><p>从断言差异和案例讨论交易结果的判定。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-08-04">2023.08.04</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="代码执行漏洞 智能合约常见漏洞 solidity, 安全">
+          <a href="https://www.notion.so/cab96b5c47034a3b8ebfbc1ea2e1140d" target="_blank" rel="noreferrer" title="代码执行漏洞">
+            <div class="note"><h3>代码执行漏洞</h3><p>围绕合约调用边界与 Parity 多签钱包事件展开。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-08-04">2023.08.04</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="闪电贷安全事件 智能合约常见漏洞 solidity, 安全">
+          <a href="https://www.notion.so/d4fa595e8d0e411f984a5204a6947c76" target="_blank" rel="noreferrer" title="闪电贷安全事件">
+            <div class="note"><h3>闪电贷安全事件</h3><p>分开记录 DFX 与 dForce 两个案例的原因和防范措施，可对照 ERC-3156。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-09-03">2023.09.03</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="仅链接" data-search="UniswapV2 安全漏洞复现 智能合约常见漏洞 安全, 思考">
+          <a href="https://www.notion.so/7a0b11c9a3ca47dfbefef8923e7d5c1a" target="_blank" rel="noreferrer" title="UniswapV2 安全漏洞复现">
+            <div class="note"><h3>Uniswap V2 安全漏洞复现<em>仅链接</em></h3><p>当前仅链接到一篇 Router02 文章，尚未记录自己的复现结论。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-12-09">2023.12.09</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待补" data-search="Damn unstoppable 靶场 ">
+          <a href="https://www.notion.so/c3fd07f4248e49348d91e4bc975f11c8" target="_blank" rel="noreferrer" title="Damn unstoppable">
+            <div class="note"><h3>Damn · Unstoppable<em>待补</em></h3><p>收录闪电贷练习源码，解析只有一句引入。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2023-09-01">2023.09.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待写" data-search="naive receive 靶场 ">
+          <a href="https://www.notion.so/ddf2f3b76e1143e98075fa4c05a1647b" target="_blank" rel="noreferrer" title="naive receive">
+            <div class="note"><h3>Naive Receive<em>待写</em></h3><p>当前只有来源提示，尚未见题解。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2023-09-15">2023.09.15</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待写" data-search="随机数攻击 智能合约常见漏洞 solidity, 安全">
+          <a href="https://www.notion.so/57d816ba09454b14b9a321387a7297ca" target="_blank" rel="noreferrer" title="随机数攻击">
+            <div class="note"><h3>随机数攻击<em>待写</em></h3><p>摘要提出了随机性问题，正文仍留空，可与 Coin Flip 对读。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待补" data-search="stake漏洞 智能合约常见漏洞 solidity, 安全">
+          <a href="https://www.notion.so/4b9d66ded96044ac997edbce2483f565" target="_blank" rel="noreferrer" title="stake漏洞">
+            <div class="note"><h3>Stake 漏洞<em>待补</em></h3><p>简短问题记录与源码链接，尚未展开完整分析。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待补" data-search="MetaTrust CTF 智能合约常见漏洞 ">
+          <a href="https://www.notion.so/b849c38210964a36a97117e07182ae8e" target="_blank" rel="noreferrer" title="MetaTrust CTF">
+            <div class="note"><h3>MetaTrust CTF<em>待补</em></h3><p>以一道赛题和代码为主，可补题意、结论和复盘。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2023-09-13">2023.09.13</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section id="topic-6" class="group" aria-labelledby="title-6">
+        <h2 id="title-6"><small>06</small><b>DeFi 与交易</b><span>7 条</span></h2>
+        <ul>
+        <li data-status="Published" data-tag="" data-search="什么是defi defi 思考">
+          <a href="https://www.notion.so/173225eca0b78053ac1bfbec3cb98faa" target="_blank" rel="noreferrer" title="什么是defi">
+            <div class="note"><h3>什么是 DeFi</h3><p>从借贷、兑换、流动性讲到应用与局限，保留币安学院相关声明，宜作入门资料。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2025-01-05">2025.01.05</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="“es”和“ve”代币 defi 思考">
+          <a href="https://www.notion.so/173225eca0b7805cbb95f23be59b3336" target="_blank" rel="noreferrer" title="“es”和“ve”代币">
+            <div class="note"><h3>“es”和“ve”代币</h3><p>对比托管解锁与锁仓治理，esGMX 是接读 GMX 的线索。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2025-01-05">2025.01.05</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="GMX defi 思考">
+          <a href="https://www.notion.so/173225eca0b780d1b77fd2a3d95d6011" target="_blank" rel="noreferrer" title="GMX">
+            <div class="note"><h3>GMX</h3><p>从 GLP 和 esGMX 理解笔记所述版本的流动性与激励，建议注明版本和记录时间。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2025-01-06">2025.01.06</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="优先续写" data-search="UniswapV2 以太坊 solidity, 开发">
+          <a href="https://www.notion.so/80dd2b0263fd47dbbe26f1f4a5f1e497" target="_blank" rel="noreferrer" title="UniswapV2">
+            <div class="note"><h3>Uniswap V2<em>优先续写</em></h3><p>借 Foundry 读交易池、流动性和工厂。核心概念、预言机仍有 TODO，路由只写到开头。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-12-01">2023.12.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="ERC3156 以太坊 ">
+          <a href="https://www.notion.so/6628a8f563fd41a481b87f98120673ed" target="_blank" rel="noreferrer" title="ERC3156">
+            <div class="note"><h3>ERC-3156 · 闪电贷</h3><p>从贷款方和接收方两个接口读协议，再看实现示例与平台清单。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-09-02">2023.09.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待写" data-search="vaultka协议 未分类 ">
+          <a href="https://www.notion.so/173225eca0b780e6a0fdcbdc2e024399" target="_blank" rel="noreferrer" title="vaultka协议">
+            <div class="note"><h3>Vaultka 协议<em>待写</em></h3><p>当前仅有写作模板，可作为 GMX 专题的后续选题。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="量化交易开端 量化交易 思考">
+          <a href="https://www.notion.so/289225eca0b78021b929ed4f59a6bdf6" target="_blank" rel="noreferrer" title="量化交易开端">
+            <div class="note"><h3>量化交易开端</h3><p>用通俗例子讲数据与模型怎样进入决策流程，并辨析常见误区。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2025-10-10">2025.10.10</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section id="topic-7" class="group" aria-labelledby="title-7">
+        <h2 id="title-7"><small>07</small><b>联盟链六讲</b><span>6 条</span></h2>
+        <ul>
+        <li data-status="Published" data-tag="" data-search="第一讲：什么是FISCO BCOS 以太坊 工具, 开发">
+          <a href="https://www.notion.so/86d0e7fd30ad4292812e02c352d2d278" target="_blank" rel="noreferrer" title="第一讲：什么是FISCO BCOS">
+            <div class="note"><h3>第一讲 · 认识 FISCO BCOS</h3><p>从平台定位和应用场景切入，给后面的搭建实验提供背景。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-03-30">2023.03.30</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="第二讲：FISCO BCOS环境搭建 以太坊 工具, 开发">
+          <a href="https://www.notion.so/c463f38731174de399fbc397b4da7170" target="_blank" rel="noreferrer" title="第二讲：FISCO BCOS环境搭建">
+            <div class="note"><h3>第二讲 · 搭建 FISCO BCOS 环境</h3><p>在 Linux 搭单群组四节点环境，再检查进程与日志验证启动结果。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-04-01">2023.04.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="第三讲：BCOS 控制台 以太坊 工具, 开发">
+          <a href="https://www.notion.so/6e6d7e5a58a144b0b37491194fa020dc" target="_blank" rel="noreferrer" title="第三讲：BCOS 控制台">
+            <div class="note"><h3>第三讲 · BCOS 控制台</h3><p>通过 get 和 set 前后区块的变化解释读写差别，命令列表另有子页。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-04-02">2023.04.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="第四讲中间件平台WeBASE的搭建和使用 一些分享 工具, 开发">
+          <a href="https://www.notion.so/d4f42dcd874346e287bd0086ee185f56" target="_blank" rel="noreferrer" title="第四讲中间件平台WeBASE的搭建和使用">
+            <div class="note"><h3>第四讲 · 搭建与使用 WeBASE</h3><p>从 5002 端口报错查到服务日志与 Java 版本，值得补上最终验证结果。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-04-10">2023.04.10</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="图解" data-search="第五讲 WeIdentity分布式身份解决方案 未分类 ">
+          <a href="https://www.notion.so/9794aebac20a457d80c5a15cf523af9e" target="_blank" rel="noreferrer" title="第五讲 WeIdentity分布式身份解决方案">
+            <div class="note"><h3>第五讲 · WeIdentity 分布式身份<em>图解</em></h3><p>六张课件图梳理身份角色、凭证签发和验证，最后以澳门电子证书为例。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="优先续写" data-search="第六讲：WeBASE IDE的使用和智能合约的开发 未分类 ">
+          <a href="https://www.notion.so/7beaa2296b36461cab4d4c4845f86540" target="_blank" rel="noreferrer" title="第六讲：WeBASE IDE的使用和智能合约的开发">
+            <div class="note"><h3>第六讲 · WeBASE IDE 与智能合约<em>优先续写</em></h3><p>已写投票合约的角色、委托与结果查询。可用一次实际投票的结果收尾。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section id="topic-8" class="group" aria-labelledby="title-8">
+        <h2 id="title-8"><small>08</small><b>Go 与后端</b><span>10 条</span></h2>
+        <ul>
+        <li data-status="Published" data-tag="" data-search="引言 go后端 开发">
+          <a href="https://www.notion.so/ede6ffa049b7484da0b89e0351f8a412" target="_blank" rel="noreferrer" title="引言">
+            <div class="note"><h3>引言 · Go 学习路线</h3><p>附学习路线图和基础语法参考。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-01">2023.07.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="DAY1 基础 go后端 开发">
+          <a href="https://www.notion.so/bd1a8112d9ac482fb165daa0503e3b90" target="_blank" rel="noreferrer" title="DAY1 基础">
+            <div class="note"><h3>Go DAY 1 · 变量、导包与 iota</h3><p>从 GOPATH 目录、导包方式到声明语法，穿插初学时遇到的问题。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-04">2023.07.04</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="DAY2 基础 go后端 开发">
+          <a href="https://www.notion.so/60148717c3584bfda07af0c6e53b56ab" target="_blank" rel="noreferrer" title="DAY2 基础">
+            <div class="note"><h3>Go DAY 2 · 指针、切片与方法</h3><p>整理 defer 顺序、数组与切片、map 和面向对象写法。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-06">2023.07.06</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="DAY3 基础 go后端 开发">
+          <a href="https://www.notion.so/ea1678961379480a8524e9470f46f980" target="_blank" rel="noreferrer" title="DAY3 基础">
+            <div class="note"><h3>Go DAY 3 · 接口、断言与反射</h3><p>把空接口、类型断言、反射和结构体标签对应到代码示例。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-07">2023.07.07</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="DAY4 进阶 go后端 开发">
+          <a href="https://www.notion.so/14b71559bb7f4b41ba91419658f742c9" target="_blank" rel="noreferrer" title="DAY4 进阶">
+            <div class="note"><h3>Go DAY 4 · goroutine 与调度</h3><p>从 GMP、任务窃取和移交讲到一个具体问题，主函数怎样拿到协程的结果？</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-08">2023.07.08</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="DAY5 进阶 go后端 开发">
+          <a href="https://www.notion.so/d9a54f686b264e8180bff5f52a63d906" target="_blank" rel="noreferrer" title="DAY5 进阶">
+            <div class="note"><h3>Go DAY 5 · channel 通信</h3><p>接上篇的问题，比较缓冲与无缓冲通道，再讲关闭、遍历和 select。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-10">2023.07.10</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="DAY6 进阶 go后端 ">
+          <a href="https://www.notion.so/f0feb25642754053b85ea6a48cacc28b" target="_blank" rel="noreferrer" title="DAY6 进阶">
+            <div class="note"><h3>Go DAY 6 · 依赖管理</h3><p>从 GOPATH 的局限讲到 Go Modules、命令与依赖版本。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-11">2023.07.11</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="优先续写" data-search="DAY7 网络编程 go后端 开发">
+          <a href="https://www.notion.so/509048d455cb40f39afceb36bcabca5f" target="_blank" rel="noreferrer" title="DAY7 网络编程">
+            <div class="note"><h3>Go DAY 7 · Gin 网络编程<em>优先续写</em></h3><p>已有路由、路径参数、查询参数和表单示例，适合补一组请求与响应对照。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="【使用go开发区块链】智能合约交互 go后端 ">
+          <a href="https://www.notion.so/20b445dd78dc4fe4888e99837c40cec2" target="_blank" rel="noreferrer" title="【使用go开发区块链】智能合约交互">
+            <div class="note"><h3>用 Go 与智能合约交互</h3><p>在不知道合约源码的情况下构造调用数据和交易。文末留下了一次 nonce 报错。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-08-24">2023.08.24</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="优先续写" data-search="RabbitMQ 未分类 ">
+          <a href="https://www.notion.so/292225eca0b780a0b095cb7370f10acd" target="_blank" rel="noreferrer" title="RabbitMQ">
+            <div class="note"><h3>RabbitMQ<em>优先续写</em></h3><p>从消息流向到交换机类型和应用场景，已有主体和总结，可补一个实际业务例子。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section id="topic-9" class="group" aria-labelledby="title-9">
+        <h2 id="title-9"><small>09</small><b>网络安全实训</b><span>10 条</span></h2>
+        <ul>
+        <li data-status="Published" data-tag="" data-search="实训DAY1 传统网络安全 ">
+          <a href="https://www.notion.so/64f2b24081ac4aae8cdeacf076d5003d" target="_blank" rel="noreferrer" title="实训DAY1">
+            <div class="note"><h3>实训 DAY 1 · 信息安全意识</h3><p>按办公和生活场景列出注意事项，后半段是蓝队保障与合规提纲。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-20">2023.07.20</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="实训DAY2 传统网络安全 ">
+          <a href="https://www.notion.so/7c6aa9a3df5f421e93409069a4067dd4" target="_blank" rel="noreferrer" title="实训DAY2">
+            <div class="note"><h3>实训 DAY 2 · 容器基础</h3><p>比较容器与虚拟机，串起镜像、OverlayFS、网络和微服务。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-24">2023.07.24</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="实训DAY3 传统网络安全 ">
+          <a href="https://www.notion.so/1131e7b2533340429a381bd6d5be683f" target="_blank" rel="noreferrer" title="实训DAY3">
+            <div class="note"><h3>实训 DAY 3 · Docker 存储与网络</h3><p>7 月 21 日这篇写镜像分层和自定义桥接网络，可接续容器基础。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-21">2023.07.21</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="实训DAY3 传统网络安全 ">
+          <a href="https://www.notion.so/2a10d3eeb0b24b5282b436c240616f33" target="_blank" rel="noreferrer" title="实训DAY3">
+            <div class="note"><h3>实训 DAY 3 · 网络代理</h3><p>7 月 25 日这篇比较应用层与传输层代理，和同名的 Docker 笔记内容不同。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-25">2023.07.25</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="待写" data-search="实训DAY4 传统网络安全 ">
+          <a href="https://www.notion.so/6a708bdaa97d4ccf8f25b8770066316e" target="_blank" rel="noreferrer" title="实训DAY4">
+            <div class="note"><h3>实训 DAY 4 · 防火墙<em>待写</em></h3><p>只见实训序号与防火墙标题，尚未展开。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-26">2023.07.26</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="待写" data-search="实训DAY5 传统网络安全 ">
+          <a href="https://www.notion.so/118f8a973f3644ee8fd18fb46ae47bef" target="_blank" rel="noreferrer" title="实训DAY5">
+            <div class="note"><h3>实训 DAY 5 · 产品设计思维<em>待写</em></h3><p>只见实训序号与产品设计思维标题，尚未展开。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-27">2023.07.27</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="DAY7 传统网络安全 ">
+          <a href="https://www.notion.so/d5d34711cb5d494eaad6477d58832a4d" target="_blank" rel="noreferrer" title="DAY7">
+            <div class="note"><h3>实训 DAY 7 · HTTP、DNS 与负载均衡</h3><p>从 Postman、Fiddler 进入域名解析与负载均衡实验。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-28">2023.07.28</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="实训DAY8 传统网络安全 ">
+          <a href="https://www.notion.so/573332e75bcf403e87b023a8b22544a8" target="_blank" rel="noreferrer" title="实训DAY8">
+            <div class="note"><h3>实训 DAY 8 · 软件测试</h3><p>按阶段、方法和类型整理测试概念，附不同测试用途。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-31">2023.07.31</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="实训DAY9 传统网络安全 ">
+          <a href="https://www.notion.so/cd886ef377ab439a84719aaa791c7628" target="_blank" rel="noreferrer" title="实训DAY9">
+            <div class="note"><h3>实训 DAY 9 · 网络攻防</h3><p>课堂流程和课后作业记录，可补一段从防守方观察到的现象。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-08-01">2023.08.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="" data-search="渗透测试概述 传统网络安全 ">
+          <a href="https://www.notion.so/2a5819ab574c417d8304f01c4386bcb1" target="_blank" rel="noreferrer" title="渗透测试概述">
+            <div class="note"><h3>渗透测试概述</h3><p>包含定义、分类和流程提纲，可用作实训系列的术语页。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2023-08-02">2023.08.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section id="topic-10" class="group" aria-labelledby="title-10">
+        <h2 id="title-10"><small>10</small><b>开发工具与自动化</b><span>14 条</span></h2>
+        <ul>
+        <li data-status="Published" data-tag="" data-search="向github提交代码 一些分享 工具">
+          <a href="https://www.notion.so/aac28eba99254c71bd8ec6fd95b550c1" target="_blank" rel="noreferrer" title="向github提交代码">
+            <div class="note"><h3>向 GitHub 提交代码</h3><p>整理 GitHub 连接配置与推拉代码的基本流程。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-31">2023.07.31</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="git 分支详解 一些分享 工具, 思考">
+          <a href="https://www.notion.so/c5532c7ecd7c455aabd382abf3eff385" target="_blank" rel="noreferrer" title="git 分支详解">
+            <div class="note"><h3>Git 分支详解</h3><p>从团队协作角度介绍分支与 Git Flow。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-07-31">2023.07.31</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="git进阶 一些分享 工具">
+          <a href="https://www.notion.so/498e1b035e4e4773ab0fa28700cfb4b0" target="_blank" rel="noreferrer" title="git进阶">
+            <div class="note"><h3>Git 进阶</h3><p>整理别名、差异比较、临时保存以及 merge 与 rebase。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-08-01">2023.08.01</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="待写" data-search="GitHub客户端使用 一些分享 工具">
+          <a href="https://www.notion.so/682d7b9074674511a6254c5544dc1d52" target="_blank" rel="noreferrer" title="GitHub客户端使用">
+            <div class="note"><h3>GitHub 客户端使用<em>待写</em></h3><p>仅提到 GitHub Desktop，还没有操作示例。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2023-07-30">2023.07.30</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="CentOS7 网络配置 一些分享 工具, 思考">
+          <a href="https://www.notion.so/a11fd827fb5d4548b5ff639be04255e2" target="_blank" rel="noreferrer" title="CentOS7 网络配置">
+            <div class="note"><h3>CentOS 7 网络配置</h3><p>对照 VMware 三种网络模式，用主机和虚拟机之间的连通性检验推测。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-04-02">2023.04.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="&lt;username is not sudoers file&gt; 一些分享 思考">
+          <a href="https://www.notion.so/6f02cdd3b10c4ab5b50b104ec002155d" target="_blank" rel="noreferrer" title="&lt;username is not sudoers file&gt;">
+            <div class="note"><h3>用户不在 sudoers 中</h3><p>简短记录 Linux 用户权限报错及处理。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-04-20">2023.04.20</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="screen 一个好用的服务器工具 一些分享 ">
+          <a href="https://www.notion.so/27c225eca0b78043b039eb46c7772ba6" target="_blank" rel="noreferrer" title="screen 一个好用的服务器工具">
+            <div class="note"><h3>screen · 服务器会话管理</h3><p>从断开连接后程序停止的问题切入，整理会话操作与管理技巧。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2025-09-20">2025.09.20</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="pyenv 一些分享 思考">
+          <a href="https://www.notion.so/83b5697a4da74125b719cb7ad6c6190d" target="_blank" rel="noreferrer" title="pyenv">
+            <div class="note"><h3>pyenv</h3><p>从 Mac 上多套 Python 的路径冲突写起，最后通过 pip 的实际路径验证。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2024-03-31">2024.03.31</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="用python写爬虫 一些分享 工具">
+          <a href="https://www.notion.so/ef8718c9b0e04561b880fa5750cc2670" target="_blank" rel="noreferrer" title="用python写爬虫">
+            <div class="note"><h3>用 Python 写爬虫</h3><p>用提取网页标题与链接的小例子串起 requests 和 Beautiful Soup。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2023-08-02">2023.08.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="Xpath 一些分享 Python">
+          <a href="https://www.notion.so/bd42eb3bab674cbba81953af0bda3794" target="_blank" rel="noreferrer" title="Xpath">
+            <div class="note"><h3>XPath</h3><p>按路径、轴与谓词梳理节点定位，最后用 Python 解析示例文档。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2025-01-20">2025.01.20</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="selenium 一些分享 Python">
+          <a href="https://www.notion.so/cb07c572c2d04f9d999007c35d7d2717" target="_blank" rel="noreferrer" title="selenium">
+            <div class="note"><h3>Selenium</h3><p>从启动浏览器、查找元素到交互操作和等待。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2025-01-22">2025.01.22</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="待写" data-search="python 常见库 一些分享 ">
+          <a href="https://www.notion.so/213225eca0b7801a902cd0a17b3cf100" target="_blank" rel="noreferrer" title="python 常见库">
+            <div class="note"><h3>Python 常见库<em>待写</em></h3><p>requests、logging、inspect 子页只有标题，time 和 datetime 也尚未展开。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2025-06-16">2025.06.16</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Draft" data-tag="仅链接" data-search="AstrBot 项目解读 未分类 ">
+          <a href="https://www.notion.so/1a9225eca0b78048a201d2384af826b0" target="_blank" rel="noreferrer" title="AstrBot 项目解读">
+            <div class="note"><h3>AstrBot 项目解读<em>仅链接</em></h3><p>目前保留项目标题和仓库链接，尚未见项目解读。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Published" data-tag="" data-search="OpenClaw 使用教程 一些分享 工具, 开发">
+          <a href="https://www.notion.so/317225eca0b7810b9d8bf608a0f407f2" target="_blank" rel="noreferrer" title="OpenClaw 使用教程">
+            <div class="note"><h3>OpenClaw 使用教程</h3><p>从安装到 Telegram 与 Notion 接入，介绍 Skills、长期记忆与每日记录。</p></div>
+            <div class="meta"><span>已发布</span><time datetime="2026-03-02">2026.03.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+      <section id="topic-11" class="group" aria-labelledby="title-11">
+        <h2 id="title-11"><small>11</small><b>站点示例</b><span>3 条</span></h2>
+        <ul>
+        <li data-status="Draft" data-tag="示例" data-search="该怎么写这个博客 一些分享 建站, 文字">
+          <a href="https://www.notion.so/b8048a42a94c43a99520bd2105d61439" target="_blank" rel="noreferrer" title="该怎么写这个博客">
+            <div class="note"><h3>NotionNext · 写作示例<em>示例</em></h3><p>示范排版、代码块与相册，适合留作建站参考。</p></div>
+            <div class="meta"><span>草稿</span><time datetime="2021-11-05">2021.11.05</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Invisible" data-tag="示例" data-search="NotionNext · 加锁文章示例 靶场 工具, 开发">
+          <a href="https://www.notion.so/aba1218a13734aed99f6858fd3c54198" target="_blank" rel="noreferrer" title="NotionNext · 加锁文章示例">
+            <div class="note"><h3>NotionNext · 加锁文章示例<em>示例</em></h3><p>原库的隐藏示例，索引省略原题中的口令信息。</p></div>
+            <div class="meta"><span>隐藏</span><time datetime="2021-11-05">2021.11.05</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li data-status="Invisible" data-tag="示例" data-search="无slug文章 智能合约常见漏洞 安全, 开发">
+          <a href="https://www.notion.so/071be15d659b4fc79e4baa6fa5cf6d08" target="_blank" rel="noreferrer" title="无slug文章">
+            <div class="note"><h3>NotionNext · 无 slug 文章<em>示例</em></h3><p>隐藏模板，保留为页面设置示例。</p></div>
+            <div class="meta"><span>隐藏</span><time datetime="2021-07-02">2021.07.02</time></div>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        </ul>
+      </section>
+    </article>
+  </div>
+</main>
+<footer><span>2026.12.26　·　仅供本地查阅，含草稿及隐藏页链接</span><a href="#top">回到顶部 ↑</a></footer>
+</body>
+</html>

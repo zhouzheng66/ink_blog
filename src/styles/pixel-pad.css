@@ -1,0 +1,86 @@
+@import './wall-controls.css';
+html:has(#pixel-pad[open]) { overflow: hidden }
+#pixel-pad {
+  --frame: #262b44;
+  color: var(--text);
+  width: min(925px, 100% - 36px);
+  max-width: none;
+  max-height: calc(100dvh - 30px);
+  margin: auto;
+  padding: 21px 28px 24px;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 17px 17px;
+  border: 2px solid var(--frame);
+  border-radius: 20px 15px 20px 16px;
+  box-shadow: 4px 5px var(--frame), 0 22px 85px #12172735;
+  overscroll-behavior: contain;
+  line-height: 1.5;
+}
+#pixel-pad::backdrop { background: #1c233d66; backdrop-filter: blur(5px) }
+.pw-header, .pw-header h2, .pw-bar, .pw-tools, .pw-detail, .pw-live, #pixel-pad button, .pw-label, .pw-greeting, .pw-replay {
+  display: flex;
+  align-items: center;
+}
+#pixel-pad button { gap: 6px; justify-content: center; border-radius: 9px; font-size: .9rem; font-weight: 550 }
+#pixel-pad button:disabled { cursor: default }
+.pw-header { gap: 14px; padding-bottom: 13px; border-bottom: 1px dashed var(--line) }
+.pw-header h2 { font: 700 1.52rem/1.45 var(--hand); gap: 12px; white-space: nowrap }
+.pw-header h2:focus { outline: none }
+.pw-icon {
+  width: 10px; height: 10px; margin: 0 8px 10px 1px;
+  background: #ff7374; box-shadow: 11px 0 #ffcc47, 0 11px #285bd5, 11px 11px #49b890;
+  transform: rotate(-6deg);
+}
+.pw-header [data-close] { width: 36px; height: 36px; margin-left: auto; flex: none }
+.pw-live { color: var(--muted); font-size: .78rem; gap: 6px; white-space: nowrap }
+.pw-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor }
+.pw-live[data-state=ready] { color: var(--mint) }
+.pw-live[data-state=ready]::before { background: #37b883; box-shadow: 0 0 0 3px #37b88321 }
+.pw-layout { display: grid; grid-template-columns: minmax(0,1fr) 244px; gap: 28px; align-items: start; padding-top: 15px }
+.pw-work { min-width: 0 }
+.pw-bar, .pw-label { justify-content: space-between }
+.pw-bar { margin: 0 0 12px }
+.pw-counter { color: var(--muted); font: .81rem/1.5 var(--mono) }
+.pw-counter b { color: var(--text); font-size: .96rem }
+.pw-tools { gap: 4px }
+.pw-tools button, .pw-replay button { min-width: 34px; min-height: 34px; color: var(--muted) }
+.pw-tools [data-history] { padding-inline: 9px; border: 1px solid var(--line); background: var(--surface) }
+.pw-tools [aria-pressed=true], .pw-tools button:hover, .pw-header [data-close]:hover, .pw-replay button { color: var(--accent); background: var(--soft) }
+.pw-frame {
+  position: relative; padding: 7px; border: 1.7px solid var(--frame);
+  background: #fffdf6; border-radius: 7px 5px; box-shadow: 2px 3px var(--frame);
+}
+.pw-frame::before {
+  content: ''; position: absolute; z-index: 1; width: 19%; height: 14px; top: -9px; left: 40%;
+  transform: rotate(-3deg); background: repeating-linear-gradient(45deg,#ffffff44 0 3px,transparent 3px 7px), #99bfffcb;
+  pointer-events: none;
+}
+.pw-scroll { overflow: auto; overscroll-behavior: contain; scrollbar-width: thin }
+.pw-grid {
+  display: grid; width: 100%; aspect-ratio: var(--w) / var(--h); grid-template-rows: repeat(var(--h),1fr);
+  isolation: isolate; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.pw-grid[data-zoomed] { width: 200% }
+.pw-grid [role=row] { display: grid; grid-template-columns: repeat(var(--w),1fr) }
+.pw-grid [role=gridcell] { box-shadow: inset -.7px -.7px #32477922; cursor: crosshair; -webkit-tap-highlight-color: transparent }
+.pw-grid [role=gridcell]:is(:hover,:focus-visible), .pw-grid [aria-selected=true] {
+  outline: 1.5px solid var(--frame); outline-offset: -1px; z-index: 1; box-shadow: inset 0 0 0 2px white;
+}
+.pw-grid [aria-selected=true] { transform: scale(1.18); outline-width: 2px; z-index: 2 }
+.pw-detail { gap: 9px; color: var(--muted); margin-top: 14px; min-height: 25px; font-size: .8rem }
+.pw-detail output { flex: none; font: .76rem/1.65 var(--mono); color: var(--text); padding: 1px 7px; background: var(--surface); border: 1px solid var(--line); border-radius: 5px }
+.pw-detail span { overflow-wrap: anywhere }
+@media (max-width: 760px) {
+  #pixel-pad { padding: 12px 15px 15px; width: min(490px, 100% - 20px); max-height: calc(100dvh - 22px); border-radius: 15px }
+  .pw-header { padding-bottom: 9px; gap: 10px }
+  .pw-header h2 { font-size: clamp(1rem, 5vw, 1.25rem); gap: 9px }
+  .pw-header [data-close] { width: 28px; height: 33px }
+  .pw-live { font-size: .695rem }
+  .pw-layout { display: block; padding-top: 7px }
+  .pw-bar { margin-bottom: 8px }
+  .pw-frame { padding: 4px }
+  .pw-frame::before { height: 10px; top: -7px }
+  .pw-detail { font-size: .76rem; margin: 10px 0 8px }
+  .pw-counter { font-size: .72rem }
+}

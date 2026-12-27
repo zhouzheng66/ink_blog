@@ -1,0 +1,42 @@
+---
+import { getEntry, render } from 'astro:content';
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import Mail from 'lucide-astro/Mail';
+import Rss from 'lucide-astro/Rss';
+import Layout from '../layouts/Layout.astro';
+import Prose from '../components/reader/Prose.astro';
+import { site } from '../config/site';
+import '../styles/reader.css';
+import '../styles/reader-profile.css';
+
+const about = await getEntry('pages', 'about');
+if (!about) throw new Error('请检查关于页源文件 src/content/pages/about.md');
+const { Content } = await render(about);
+const { title, projects } = about.data;
+---
+
+<Layout title={title} description={site.bio}>
+  <main id="main" class="reader-page reader-profile">
+    <h1 class="reader-title"><img src="/paper/zhou.webp" width="72" height="72" alt=""/>{title}</h1>
+    <Prose><Content /></Prose>
+    {site.now && <div class="reader-now">
+      <span>最近在做</span><p>{site.now}</p>
+    </div>}
+    {projects.length > 0 && (
+      <section class="reader-projects">
+        <h2>我的作品</h2>
+        {projects.slice(0, 3).map(({ name, description, href }) => (
+          <div>
+            <h3>{href ? <a class="reader-link" href={href}>{name}<ArrowUpRight size={17} aria-hidden="true" /></a> : name}</h3>
+            <p>{description}</p>
+          </div>
+        ))}
+      </section>
+    )}
+    <div class="reader-profile-links">
+      <a class="reader-link" href="/#projects">探索作品<ArrowUpRight size={16} aria-hidden="true" /></a>
+      {site.email && <a class="reader-link" href={'mailto:' + site.email}><Mail size={17} aria-hidden="true" />{site.email}</a>}
+      <a class="reader-link" href="/rss.xml"><Rss size={16} aria-hidden="true" />订阅 RSS</a>
+    </div>
+  </main>
+</Layout>

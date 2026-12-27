@@ -1,0 +1,87 @@
+---
+import Expressions from './portrait/Expressions.astro';
+import Dizzy from './portrait/Dizzy.astro';
+import Lift from './portrait/Lift.astro';
+import Wave from './portrait/Wave.astro';
+import '../styles/portrait-motion.css';
+import '../styles/portrait-expressions.css';
+import '../styles/portrait-lift.css';
+import '../styles/portrait-dizzy.css';
+---
+<svg class="portrait-art" viewBox="0 0 1254 1254" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+  <defs>
+    <image id="zhou-sticker" href="/paper/zhou.webp" width="1254" height="1254"/>
+    <!-- 分层的边缘藏在衣领、下巴和键盘的描边下面。 -->
+    <clipPath id="zhou-body">
+      <path d="M0 1254V770H304L362 752 510 801 637 833 706 913 753 865 810 840 934 826H1254V1254Z"/>
+    </clipPath>
+    <clipPath id="zhou-head">
+      <path d="M0 0H1254V800L849 812L823 814Q724 882 570 863Q478 855 371 792L315 790H0Z"/>
+    </clipPath>
+    <clipPath id="zhou-hand-a">
+      <path d="M358 1148Q349 1109 394 1069Q429 1035 485 1054Q527 1070 533 1115Q532 1149 503 1150Q495 1164 459 1160Q440 1177 408 1152Z"/>
+    </clipPath>
+    <clipPath id="zhou-hand-b">
+      <path d="M544 1121Q542 1082 589 1048Q649 1010 691 1066L663 1142Q644 1147 623 1137Q601 1152 583 1135Q552 1142 544 1121"/>
+    </clipPath>
+    <path id="zhou-ear" d="M0 110C-36-11-16-153 5-148Q118-122 194 6" stroke="#141934" stroke-width="20" fill="#ffad3d"/>
+    <path id="zhou-shine" d="M0-75Q6-6 56 0Q6 4 0 72Q-6 3-57 0Q-6-5 0-75Z" fill="#ffdf46" stroke="#252737" stroke-width="8"/>
+  </defs>
+
+  <g class="zhou-motion">
+    <use href="#zhou-sticker" clip-path="url(#zhou-body)"/>
+    <path d="M360 776L601 807L562 855L519 876L474 846Z" fill="#fed8b3"/>
+    <g class="zhou-nod">
+      <g class="zhou-head">
+        <g class="kitten-ears">
+          <g transform="translate(261 198) rotate(-3)">
+            <use href="#zhou-ear" stroke="#fff8e8" style="paint-order:stroke;stroke-width:48"/>
+            <path d="M21 43L23-96Q86-68 143-1" fill="#ff8b87" stroke="#fff2d0" stroke-width="16"/>
+          </g>
+          <g transform="translate(919 196) scale(-1 1)">
+            <use href="#zhou-ear" stroke="#fff8e8" style="paint-order:stroke;stroke-width:48"/>
+            <path d="M21 43L23-96Q86-68 143-1" fill="#ff8b87" stroke="#fff2d0" stroke-width="16"/>
+          </g>
+        </g>
+        <use href="#zhou-sticker" clip-path="url(#zhou-head)"/>
+        <!-- 隐去静态眼睛，由各自的眼睑、瞳孔和高光接管视线。 -->
+        <path fill="#fddbb7" d="M398 574Q414 507 521 536Q564 560 524 628Q505 653 429 624ZM671 618Q705 541 779 582Q839 610 782 667Q703 690 671 618Z"/>
+        {['481 585', '726 625'].map((center, i) => (
+          <g transform={`translate(${center}) rotate(10)`}>
+            <g class="dizzy-lens" transform="translate(0 -5)">
+              <use class:list={['expression', 'dizzy-eye', { right: i === 1 }]} href="#zhou-spiral"/>
+            </g>
+            <g class={i ? 'eyelids eye-right' : 'eyelids'}>
+              <use class="expression lift-eye" href="#zhou-startled-eye"/>
+              <g class="pupil">
+                <use class="expression lift-pupil" href="#zhou-startled-pupil"/>
+                <ellipse rx="34" ry="41" fill="#11152e"/>
+                <ellipse cx={i ? -6 : 3} cy="-22" rx="10.4" ry="10" fill="#fffefa"/>
+                <path d={i ? 'M-10-40Q36-59 64-21' : 'M-60-13Q-38-53 5-42'} stroke="#14132d" stroke-width="11"/>
+                <use class="expression heart-eye" href="#zhou-love"/>
+                <use class="expression star-eye" href="#zhou-star-eye"/>
+              </g>
+            </g>
+            <path class={i ? 'lid lid-right' : 'lid'} d="M-46 6Q-5-38 44 4" stroke="#151831" stroke-width="16"/>
+          </g>
+        ))}
+        <g class="blush" stroke="#f14c5e" stroke-width="20">
+          <path d="M373 694l12-16m16 23 13-21m12 24 17-21M714 741l15-20m14 28 14-22m13 24 14-21"/>
+        </g>
+        <use class="lens-spark" x="879" y="568" href="#zhou-shine"/>
+        <Expressions />
+        <Lift />
+        <Dizzy />
+      </g>
+    </g>
+    <!-- 露出的键盘线条和两个不同节奏的指尖。 -->
+    <path d="M369 1133L439 1112L671 1100L656 1164L438 1165L403 1146L365 1147Z" fill="#c6c3d9"/>
+    <path d="M430 1151L658 1149M508 1148L485 1170M565 1149L544 1171M613 1149L596 1172M411 1147L376 1148" stroke="#121432" stroke-width="10"/>
+    <g class="hand-left"><use href="#zhou-sticker" clip-path="url(#zhou-hand-a)"/></g>
+    <g class="hand-right"><use href="#zhou-sticker" clip-path="url(#zhou-hand-b)"/></g>
+    <use class="pin-spark" x="567" y="938" href="#zhou-shine"/>
+    <use class="screen-spark" x="1007" y="961" href="#zhou-shine"/>
+    <Wave />
+  </g>
+  <use class="expression landing-pop" href="#zhou-impact"/>
+</svg>

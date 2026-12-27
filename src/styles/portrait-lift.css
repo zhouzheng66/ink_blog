@@ -1,0 +1,106 @@
+/* 沿耳机上沿摆动，外层 SVG 和按钮仍留在拖动坐标上。 */
+.zhou-motion {
+  transform-box: view-box;
+  transform-origin: 50% 22%;
+}
+[data-moving] .zhou-motion {
+  rotate: var(--swing-angle, 0deg);
+  transition: rotate .19s cubic-bezier(.25,.84,.51,1.25);
+  animation: zhou-lift .3s ease-out both;
+}
+[data-moving] :is(.lift-alert, .lift-eye, .lift-pupil, .face-soft, .lift-mouth, .wave-pose) {
+  display: inline;
+}
+[data-moving] .pupil > :not(.lift-pupil), [data-moving] .hand-left { display: none }
+[data-moving] .portrait-art :is(.lens-spark,.pin-spark,.screen-spark) { display: none }
+[data-moving] :is(.eyelids, .lid, .hand-right) { animation: none }
+[data-moving] .eyelids { translate: 0 -5px }
+[data-moving] .zhou-nod { animation: dangling 1.4s ease-in-out infinite }
+[data-moving] .wave-arm {
+  animation: throw-hand-up .18s ease-out, reach-out .55s .18s ease-in-out infinite alternate;
+}
+[data-moving] .wave-palm { animation: wobble-wrist .3s ease-in-out infinite alternate }
+[data-moving] .wave-ticks { display: none }
+.lift-bang { animation: startled .36s cubic-bezier(.2,.9,.38,1.56) both }
+.lift-drop { animation: sweat 1.45s ease-in-out infinite both }
+
+/* 回弹以键盘下沿为接触点。挤压、腾空、再轻轻落一次。 */
+[data-landing] .zhou-motion {
+  rotate: 0deg;
+  transition: rotate .27s cubic-bezier(.2,.82,.33,1.32);
+  animation: zhou-land .64s both;
+}
+[data-landing] .landing-pop {
+  display: inline;
+  transform-origin: 50% 95%;
+  animation: impact-flash .39s .08s ease-out both;
+}
+[data-landing] .eyelids { opacity: 0; animation: none }
+[data-landing] .lid { opacity: 1; animation: none }
+[data-landing] .blush { opacity: .92 }
+[data-landing] .zhou-nod { animation: pat .5s ease-in-out }
+[data-landing] .portrait-art .lens-spark { display: none }
+[data-landing] .wave-pose {
+  display: inline;
+  visibility: hidden;
+  animation: show-arm .13s;
+}
+[data-landing] .wave-arm { animation: hand-to-keys .13s ease-in }
+[data-landing] :is(.wave-palm, .wave-ticks) { animation: none }
+[data-landing] .wave-ticks { display: none }
+
+@keyframes zhou-lift {
+  0% { transform: none }
+  53% { transform: translateY(-9%) scale(1.025, 1.1) }
+  100% { transform: translateY(-6%) scale(1.045) }
+}
+@keyframes dangling {
+  0%, 100% { transform: rotate(-2deg) }
+  50% { transform: translateY(-11px) rotate(2.5deg) }
+}
+@keyframes show-arm {
+  from, to { visibility: visible }
+}
+@keyframes throw-hand-up {
+  from { transform: rotate(87deg) scale(.74) }
+  to { transform: rotate(-13deg) }
+}
+@keyframes hand-to-keys {
+  from { transform: rotate(-18deg) }
+  to { transform: rotate(91deg) scale(.74) }
+}
+@keyframes reach-out {
+  0% { transform: rotate(-13deg) }
+  100% { transform: rotate(-24deg) }
+}
+@keyframes wobble-wrist {
+  from { transform: rotate(10deg) }
+  to { transform: rotate(-12deg) }
+}
+@keyframes startled {
+  from { transform: scale(.2) rotate(-16deg) }
+  to { transform: none }
+}
+@keyframes sweat {
+  0% { transform: translateY(-52px) scale(.3); opacity: 0 }
+  16%, 74% { opacity: 1 }
+  30% { transform: translateY(-10px) scale(1.06) }
+  100% { transform: translateY(70px); opacity: 0 }
+}
+@keyframes zhou-land {
+  0% { transform: translateY(-6%) scale(1.045); animation-timing-function: ease-in }
+  18% { transform: translateY(10%) scale(1.115,.865); animation-timing-function: ease-out }
+  43% { transform: translateY(-12%) scale(.965,1.06); animation-timing-function: ease-in }
+  65% { transform: translateY(4%) scale(1.046,.948); animation-timing-function: ease-out }
+  82% { transform: translateY(-3%) scale(.99,1.017); animation-timing-function: ease-in-out }
+  100% { transform: none }
+}
+@keyframes impact-flash {
+  0% { opacity: 0; transform: scale(.7,.3) }
+  24% { opacity: 1; transform: scale(.95,.86) }
+  58% { opacity: 1 }
+  100% { opacity: 0; transform: scale(1.1,1.27) }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-moving] .zhou-motion { rotate: none }
+}

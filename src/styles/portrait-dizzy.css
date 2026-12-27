@@ -1,0 +1,45 @@
+/* 晃晕的五官盖过拎起和落地的表情，手臂、摆动、回弹照常播放。 */
+[data-dizzy] .portrait-art :is(.eyelids, .lid, .lift-alert, .lift-mouth, .lens-spark, .pin-spark, .screen-spark) {
+  display: none;
+}
+[data-dizzy] .portrait-art :is(.dizzy-eye, .face-soft, .dizzy-mouth, .dizzy-halo) { display: inline }
+[data-dizzy] .portrait-art .zhou-nod { animation: woozy 1.35s ease-in-out infinite }
+[data-dizzy] .blush { opacity: .88 }
+[data-dizzy] :is(.hand-left, .hand-right) { animation-play-state: paused }
+.dizzy-eye { animation: spiral-turn 1.14s linear infinite }
+.dizzy-eye.right { animation-direction: reverse }
+.dizzy-crown { animation: crown-pop .3s ease-out }
+.dizzy-orbit { animation: star-orbit 1.5s linear var(--phase) infinite }
+.dizzy-star { animation: star-depth 1.5s ease-in-out var(--phase) infinite }
+[data-dizzy=resting] .dizzy-crown {
+  animation: crown-fade .3s 2.9s ease-in both;
+}
+[data-dizzy=resting] .dizzy-lens { animation: clear-head .12s 3.08s ease-in forwards }
+@keyframes clear-head {
+  to { scale: 1 .09 }
+}
+@keyframes spiral-turn {
+  to { transform: rotate(360deg) }
+}
+@keyframes woozy {
+  0%, 100% { transform: rotate(0) }
+  25% { transform: rotate(-6deg) translateY(10px) }
+  75% { transform: rotate(6deg) translateY(13px) }
+}
+@keyframes crown-pop {
+  0% { transform: scale(.45); opacity: 0 }
+  70% { transform: scale(1.08) }
+}
+@keyframes crown-fade {
+  to { transform: translateY(-44px) scale(.7); opacity: 0 }
+}
+/* 在压扁的轨道里转一圈，再抵消旋转、恢复纵横比，星星本身保持圆润。 */
+@keyframes star-orbit {
+  from { transform: scaleY(.21) rotate(0deg) translateX(395px) rotate(0deg) scaleY(4.762) }
+  to { transform: scaleY(.21) rotate(360deg) translateX(395px) rotate(-360deg) scaleY(4.762) }
+}
+@keyframes star-depth {
+  0%, 100% { transform: scale(.88) rotate(-8deg) }
+  25% { transform: scale(1.03) rotate(12deg) }
+  75% { transform: scale(.67) rotate(-21deg) }
+}

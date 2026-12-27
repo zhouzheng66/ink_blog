@@ -1,0 +1,39 @@
+header { border-bottom: 1px solid var(--line); background: var(--surface) }
+nav,main { width: min(980px, 92%); margin: auto }
+nav,.title,.line,nav a,dialog div { display: flex; align-items: center; gap: 12px }
+nav { height: 72px }
+nav a:first-child { color: var(--text); font-weight: 600; margin-right: auto }
+#theme { width: 39px; padding: 0; font-size: 1.2rem }
+.title,.line { justify-content: space-between }
+.title { margin: 32px 0 8px }
+h1 { font-size: clamp(1.42rem,4vw,2rem); box-shadow: inset 0 -9px var(--amber-bg) }
+.intro { font-size: .92rem; color: var(--muted); margin-bottom: 23px }
+section { display: grid; grid-template-columns: 1.65fr 1fr; gap: 32px; align-items: start; padding-bottom: 45px }
+section > * { min-width: 0 }
+.sheet,aside,dialog { border-radius: 14px; background: var(--surface); border: 1px solid var(--border); box-shadow: 1px 4px 11px #29222309 }
+.sheet { padding: 10px; margin-bottom: 12px }
+canvas { image-rendering: pixelated; display: block; width: 100%; border-radius: 5px }
+aside { padding: 20px }
+aside h2 { margin-bottom: 9px }
+.line { font-size: .88rem }
+#version { accent-color: var(--accent); margin: 6px 0; width: 100% }
+#history { padding: 0 0 10px; margin: 0; max-height: 310px; overflow: auto; list-style: none }
+#history button { display: flex; padding: 9px 10px; width: 100%; border: 0; justify-content: flex-start; gap: 7px; height: auto; font-size: .86rem }
+#history span { overflow: hidden; text-overflow: ellipsis; text-align: left }
+#history small { margin-left: auto; font-size: .72rem }
+#history button:hover { background: var(--bg) }
+#history button[aria-current=true] { background: var(--accent-bg); color: var(--accent); font-weight: 650 }
+#restore { margin: 10px 0 12px; width: 100% }
+aside p { color: var(--muted); font-size: .81rem }
+.note:not(:empty) { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); padding: 10px 22px; border-radius: 11px; color: var(--surface); background: var(--text); width: max-content; max-width: 88% }
+dialog { width: min(400px, 94%); padding: 20px; color: var(--text) }
+dialog::backdrop { background: #10173362 }
+dialog p { margin: 16px 0 24px }
+dialog div { justify-content: end }
+@media(max-width:720px) {
+  section { grid-template-columns: 1fr; gap: 18px }
+  nav { gap: 7px; font-size: .89rem }
+  nav a:first-child { gap: 5px }
+  nav img { width: 26px; height: auto }
+  nav .button { padding: 0 8px; font-size: .8rem }
+}

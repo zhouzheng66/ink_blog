@@ -1,0 +1,14 @@
+---
+import { cat } from '../lib/pixel-cat.mjs';
+const colors = ['#352b52', '#bb9af8', '#ff8f9e', '#ffc65e', '#62daba', '#75bafe', '#fff9ec'];
+// 按颜色合并像素，缩略图与画板共用同一只猫。
+const paths = colors.map((fill, i) => {
+  const path = cat.flatMap((row, y) => Array.from(row, (value, x) =>
+    +value === i + 1 ? 'M' + x + ' ' + y + 'h1v1h-1Z' : ''
+  )).join('');
+  return { fill, path };
+});
+---
+<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+  {paths.map(({ fill, path }) => path && <path d={path} fill={fill} />)}
+</svg>

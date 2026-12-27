@@ -1,0 +1,72 @@
+.portrait-art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.zhou-nod, .zhou-head {
+  transform-origin: 510px 850px;
+  transform: translateY(var(--lift, 0)) rotate(var(--lean, 0deg));
+  transition: transform .32s ease-out;
+}
+.zhou-nod { transform: none; animation: zhou-nod 4.3s ease-in-out infinite }
+.pupil {
+  transform: translate(var(--look-x, 3px), var(--look-y, 2px));
+  transition: transform .1s ease-out;
+}
+.eyelids { animation: blink 5.7s ease-in-out infinite }
+.lid { opacity: 0; animation: close-lid 5.7s ease-in-out infinite }
+.hand-left { transform-origin: 375px 1099px; animation: type-left 1.72s ease-in-out infinite }
+.hand-right { transform-origin: 666px 1081px; animation: type-right 1.72s ease-in-out infinite }
+.blush, .kitten-ears, .lens-spark, .pin-spark, .screen-spark { opacity: 0; transition: opacity .15s }
+.kitten-ears { transform-origin: 590px 235px }
+.lens-spark, .pin-spark, .screen-spark { transform-box: fill-box; transform-origin: center }
+[data-mood=ears] .kitten-ears { opacity: 1; animation: ears-in .56s ease-out }
+[data-mood=wink] .blush, [data-mood=berry] .blush { opacity: .82 }
+:is([data-mood=wink], [data-mood=ears]) .zhou-nod { animation: pat .58s ease-in-out }
+:is([data-mood=coffee], [data-mood=finished]) .zhou-nod { animation: pat .44s ease-in-out 2 }
+:is([data-mood=coffee], [data-mood=finished]) :is(.hand-left, .hand-right) { animation-duration: .68s }
+:is([data-mood=wink] .eye-right, [data-mood=berry] .eyelids, [data-mood=finished] .eyelids) { opacity: 0; animation: none }
+:is([data-mood=wink] .lid-right, [data-mood=berry] .lid, [data-mood=finished] .lid) { opacity: 1; animation: none }
+[data-mood=hello] .lens-spark, [data-mood=berry] .pin-spark,
+.mascot:has(.bear-pin:is(:hover, :focus-visible)) .pin-spark,
+.mascot:has(.laptop:is(:hover, :focus-visible)) .screen-spark,
+.sidekick:not([data-mood]) .sidekick-button:is(:hover, :focus-visible) .lens-spark {
+  animation: glint 1.2s ease-out infinite;
+}
+
+@keyframes zhou-nod {
+  0%, 100% { transform: translateY(0) }
+  40% { transform: translateY(-12px) rotate(-1.8deg) }
+  74% { transform: translateY(-1px) rotate(.8deg) }
+}
+@keyframes blink {
+  0%, 38%, 42%, 87%, 91%, 100% { transform: none; opacity: 1 }
+  39.6%, 40.4%, 88.6%, 89.4% { transform: scaleY(.08); opacity: 0 }
+}
+@keyframes close-lid {
+  0%, 39%, 41%, 88%, 90%, 100% { opacity: 0 }
+  39.6%, 40.4%, 88.6%, 89.4% { opacity: 1 }
+}
+@keyframes pat {
+  0%, 100% { transform: none }
+  30% { transform: translateY(14px) rotate(5deg) }
+  62% { transform: translateY(-12px) rotate(-4deg) }
+}
+@keyframes type-left {
+  0%, 16%, 36%, 61%, 81%, 100% { transform: none }
+  8%, 26%, 53%, 74% { transform: translateY(-8px) rotate(-5deg) }
+}
+@keyframes type-right {
+  0%, 12%, 29%, 48%, 72%, 100% { transform: none }
+  18%, 39%, 64% { transform: translateY(-9px) rotate(5deg) }
+}
+@keyframes glint {
+  0%, 82%, 100% { opacity: 0; transform: scale(.25) rotate(-25deg) }
+  28%, 52% { opacity: 1; transform: scale(1) rotate(10deg) }
+}
+@keyframes ears-in {
+  0% { transform: scale(.3) translateY(120px) }
+  64% { transform: scale(1.09) rotate(2deg) }
+  100% { transform: none }
+}

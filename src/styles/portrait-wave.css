@@ -1,0 +1,29 @@
+.wave-pose { display: none }
+[data-mood=wave] .portrait-art .wave-pose { display: inline }
+[data-mood=wave] .portrait-art .hand-left { display: none }
+.wave-arm {
+  transform-origin: 0 0;
+  transform: rotate(-11deg);
+  animation: wave-raise 1.68s ease-in-out both;
+}
+.wave-palm {
+  transform-origin: 0 -158px;
+  animation: wave-wrist 1.68s ease-in-out both;
+}
+.wave-ticks { animation: wave-ink 1.68s ease-out both }
+@keyframes wave-raise {
+  0% { transform: rotate(94deg) scale(.78) }
+  20%, 44%, 68% { transform: rotate(-15deg) }
+  32%, 56%, 80% { transform: rotate(-5deg) }
+  100% { transform: rotate(-11deg) }
+}
+@keyframes wave-wrist {
+  0% { transform: rotate(10deg) }
+  21%, 45%, 69% { transform: rotate(-6deg) }
+  33%, 57%, 81% { transform: rotate(12deg) }
+  100% { transform: none }
+}
+@keyframes wave-ink {
+  0%, 14%, 34%, 58%, 82%, 100% { opacity: 0 }
+  22%, 46%, 70% { opacity: 1 }
+}

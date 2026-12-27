@@ -1,0 +1,73 @@
+import { deploymentJobs } from './deployments.mjs';
+import { remoteSettings } from '../../ops/adapter.mjs';
+import { remoteConfig, withProfile } from '../../ops/remote-config.mjs';
+import { sshProfiles } from '../../ops/ssh-profile.mjs';
+import { connection, hasPassword, remember } from '../../ops/auth.mjs';
+import { deploy } from '../../ops/deploy.mjs';
+import { chat } from '../ai/provider.mjs';
+import { settings, writeJSON } from '../ai/settings.mjs';
+
+const display = config => config && { ...config, hasPassword: hasPassword(config) };
+export const savedServer = async file => display(await remoteSettings(file));
+
+export function remoteHandlers(file, jobs = deploymentJobs, profiles = sshProfiles) {
+  function requireIdle() {
+    if (jobs.active()) throw Error('服务器正在部署，请在「服务器」中查看进度。');
+  }
+  async function current({ host, origin, dir, sshRevision }) {
+    const saved = await remoteSettings(file);
+    if (!saved || saved.host !== host || saved.origin !== origin || saved.dir !== dir || saved.sshRevision !== sshRevision)
+      throw Error('服务器设置已改变，请先重新保存');
+    return saved;
+  }
+  return {
+    sshHosts: () => profiles.list(),
+    sshHost: ({ alias }) => profiles.get(alias),
+    async deploymentStart(data) {
+      return jobs.start(await current(data), data);
+    },
+    async deploymentStatus({ id }) {
+      return jobs.status(await remoteSettings(file), id);
+    },
+    async remoteSave({ host, site, dir = '/srv/blog', password = '', reuse = false, sshAlias, sshRevision }) {
+      requireIdle();
+      let profile = {};
+      if (sshAlias !== undefined) {
+        if (host !== sshAlias) throw Error('SSH 别名与连接主机不一致，请重新选择。');
+        const info = await profiles.get(sshAlias);
+        if (sshRevision !== info.revision) throw Error('SSH 配置已变化，请刷新主机列表并核对后再保存。');
+        if (!site && !info.ip) throw Error('没有可用的 IPv4 地址，请填写访问域名或 IPv4。');
+        site ||= info.ip;
+        profile = { sshAlias, sshRevision: info.revision, ip: info.ip };
+      }
+      const config = withProfile(remoteConfig({ INK_SITE: site, INK_SSH_HOST: host, INK_REMOTE_DIR: dir }), profile);
+      if (typeof password !== 'string' || /[\r\n\0]/.test(password) || password.length > 1024)
+        throw Error('密码不能包含换行或空字符，长度不超过 1024 个字符。');
+      await writeJSON(file, { site: config.origin, host, dir, ...profile });
+      if (!reuse || password || !hasPassword(config)) remember(config, password);
+      return display(config);
+    },
+    async remoteForget() {
+      remember(null, '');
+      return { ok: true };
+    },
+    async remoteDeploy(data) {
+      const { origin, start, advice, fingerprint = '' } = data;
+      requireIdle();
+      const saved = await current(data);
+      let report;
+      try {
+        report = await deploy(saved, start === true && !advice, connection(saved, fingerprint));
+      } catch (error) {
+        if (error.fingerprint) return { state: 'verify', fingerprint: error.fingerprint };
+        throw error;
+      }
+      if (advice) {
+        report.advice = await chat(await settings(),
+          '你是博客部署助手。根据检测结果用中文给出三条简短操作建议。创作台一键部署会按需安装 Docker、Compose 和 rsync，启动 Caddy 和像素墙，之后可切换目标并发布。不要提供命令或索要凭据。',
+          { status: report.message, access: origin.startsWith('https:') ? 'HTTPS 域名' : 'HTTP IPv4' });
+      }
+      return report;
+    },
+  };
+}

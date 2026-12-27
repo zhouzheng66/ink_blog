@@ -1,0 +1,11 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props { headings: MarkdownHeading[] }
+const { headings } = Astro.props;
+---
+
+<nav aria-label="文章目录" class="reader-sections">
+  {headings.map(({ depth, slug, text }) => (
+    <a class:list={{ 'reader-subsection': depth === 3 }} href={'#' + slug} data-section={slug}>{text}</a>
+  ))}
+</nav>

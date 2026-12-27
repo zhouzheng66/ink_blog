@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="440" viewBox="0 0 880 440">
+  <defs>
+    <filter id="crayon" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="2" seed="15" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G" result="ink"/>
+      <feColorMatrix in="grain" values="1 1 1 0 -.91  1 1 1 0 -.91  1 1 1 0 -.91  0 0 0 0 .115"/>
+      <feBlend in2="ink" mode="normal"/>
+    </filter>
+    <pattern id="chalk" width="57" height="31" patternUnits="userSpaceOnUse" patternTransform="rotate(-34)">
+      <path stroke="#fff" opacity=".21" d="M1 3h21m11 6 17-1M9 17h4m5 1 37-2M4 23h15m12 6 14-1"/>
+      <path stroke="#253374" opacity=".12" d="m8 9 20-1m-7 5h18m2 10h13M3 26h11"/>
+    </pattern>
+    <path id="spark" d="M0-27Q3-3 21 0 3 3 0 28-2 5-21 0-4-3 0-27Z"/>
+  </defs>
+  <rect width="880" height="440" fill="#a1e2c5"/>
+  <g filter="url(#crayon)">
+    <path fill="#a1e2c5" d="M-3-3h886v446H-3z"/>
+    <path fill="#63bd9a" d="M60 361q213-69 610-51c223 11 182 45 100 62q-286 49-518 22T60 361"/>
+    <g stroke="#223368" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- 从书堆背后探出的枝叶 -->
+      <g stroke="#226245" fill="#36a450">
+        <path d="M198 322Q110 262 133 132M153 257q-27-51-86-68m68 24q17-52 61-74" fill="none" stroke-width="7"/>
+        <path d="M133 158C77 129 98 82 121 51q42 57 12 107Zm5 62q2-93 87-105-10 73-87 105Z"/>
+        <path fill="#c4da37" d="M147 244Q42 253 20 155q97 8 127 89ZM169 290q-33-67 46-100 8 76-46 100Z"/>
+        <path fill="none" stroke-width="3" d="M124 89l9 68m-71 30 85 57m49-100-58 72"/>
+      </g>
+      <g transform="rotate(-4 440 220)">
+        <!-- 靛蓝布面精装书 -->
+        <path fill="#448df4" d="M158 275l211-78 348 43-209 86Z"/>
+        <path fill="#2358c4" d="M503 306l210-69 4 79-217 84-50-48Z"/>
+        <path fill="#ffedc7" d="M501 326l205-80q-8 31 1 64l-205 80Z"/>
+        <path stroke="#bf8554" stroke-width="2.8" fill="none" d="M521 332l165-66m-151 74 81-31m-108 58 177-68m-126 58 133-51"/>
+        <path fill="#2558bc" d="M162 273q-27 36-4 87l348 40q-15-48 8-84Z"/>
+        <path fill="#3980ef" stroke="none" d="M165 278q-19 29-12 50l343 42q-1-33 10-50Z"/>
+        <path stroke="#ffcf4e" fill="none" stroke-width="7" d="M190 286q-16 33-4 65m21-63q-15 35-5 65m255-32q-12 28-8 62m25-60q-14 37-8 63"/>
+        <g fill="#ffce43" stroke-width="3">
+          <use href="#spark" transform="translate(322 335) scale(.97)"/>
+          <use href="#spark" transform="translate(268 327) scale(.55)"/>
+          <use href="#spark" transform="translate(376 343) scale(.58)"/>
+        </g>
+        <!-- 珊瑚红旧书和折角书签 -->
+        <path fill="#ff7552" d="M181 185l152-71 364 32-144 78Z"/>
+        <path fill="#ff563a" d="M540 214l157-68q16 36 0 80l-152 80-364-45 4-78Z"/>
+        <path fill="#fff2d1" d="M193 193l348 38q-12 26-2 65l-344-43q6-33-2-60Z"/>
+        <path fill="#edc08b" stroke="none" d="M198 196l339 38-5 12-332-38Z"/>
+        <path stroke="#b17750" stroke-width="2.8" fill="none" d="M207 213l172 20m24 4 119 16m-319-25 113 14m18 0 102 14m-217-15 298 38"/>
+        <path fill="#ff9073" d="M565 225q7 27-1 58l27-15q10-36 2-57Z"/>
+        <path stroke="#ffe385" stroke-width="6" fill="none" d="M659 174q11 26 0 62m15-68q10 28 0 62"/>
+        <path fill="#ed3453" d="M394 243l48 6q-11 49-10 90l-24-24-28 18q2-58 14-90Z"/>
+        <path fill="none" stroke="#ff9488" stroke-width="3" d="M402 255q-9 35-9 54"/>
+        <!-- 蜂蜜色封面 -->
+        <path fill="#ffcf20" d="M206 110l187-67 285 34-204 71Z"/>
+        <path fill="#ffad1c" d="M473 143l205-66-6 76-199 72-87-58Z"/>
+        <path fill="#fff2cc" d="M467 150l198-60q-8 25-3 55l-192 70Z"/>
+        <path stroke="#c88c45" stroke-width="2.8" fill="none" d="M492 159l150-49m-96 44 99-32m-149 67 127-46"/>
+        <path fill="#ffb717" d="M206 110q-28 20-16 69l285 46q-19-46 4-83Z"/>
+        <path stroke="#fff08f" fill="none" stroke-width="7" d="M210 121q113 13 253 30"/>
+        <path stroke-width="3.8" fill="none" d="M238 120q-18 23-10 63m200-42q-14 34-8 70"/>
+        <path fill="#fff2c5" d="M275 139l113 14-3 39-117-18Z"/>
+        <path fill="#ff6141" d="M427 112C325 95 395 62 440 85c65-13 91 23-13 27Z" stroke-width="3.5"/>
+        <path fill="none" stroke="#2f5f58" stroke-width="4" d="M298 96l106-40 186 22m-14 14-104 34"/>
+      </g>
+      <g fill="#ffdc29" stroke-width="3.7">
+        <use href="#spark" transform="translate(752 113) rotate(9) scale(1.55)"/>
+        <use href="#spark" transform="translate(812 173) scale(.72)"/>
+        <use href="#spark" transform="translate(66 295) rotate(-12) scale(.83)"/>
+      </g>
+      <path fill="none" d="M164 40l19 23m29-39 1 24m50-21-12 21M766 313l33-19m-24 49 45 4"/>
+    </g>
+    <path fill="url(#chalk)" d="M0 0h880v440H0z"/>
+  </g>
+</svg>

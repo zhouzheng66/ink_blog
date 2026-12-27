@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Intro from '../components/home/Intro.astro';
+import Articles from '../components/home/Articles.astro';
+import Projects from '../components/home/Projects.astro';
+import { site } from '../config/site';
+import { posts } from '../lib/content';
+import '../styles/home.css';
+
+const published = (await posts()).filter((post) => post.visible);
+const feature = published.find(post => post.slug === site.featured);
+---
+<Layout title={site.name}>
+  <main id="main">
+    <Intro />
+    <div class="shell">
+      <Articles published={published} />
+      <Projects journal={feature ? '/posts/' + feature.slug + '/' : '/about/'} />
+    </div>
+  </main>
+</Layout>

@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ArrowRight from 'lucide-astro/ArrowRight';
+import '../styles/reader.css';
+import '../styles/reader-profile.css';
+const title = '这篇内容暂时找不到';
+---
+
+<Layout title={title} description="链接可能已变更，或文章已经下线。">
+  <main id="main" class="reader-page reader-missing">
+    <span>404</span>
+    <h1 class="reader-title">{title}</h1>
+    <p>链接可能已变更，或文章已经下线。</p>
+    <div class="reader-profile-links">
+      <a class="reader-link" href="/archive/">去归档查找<ArrowRight size={17} aria-hidden="true" /></a>
+      <a class="reader-link" href="/">返回首页</a>
+    </div>
+  </main>
+</Layout>

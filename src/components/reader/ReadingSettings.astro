@@ -1,0 +1,39 @@
+---
+import Maximize from 'lucide-astro/Maximize';
+import Minimize from 'lucide-astro/Minimize';
+import '../../styles/reading-settings.css';
+
+const settings = [
+  { name: 'size', title: '字号', initial: 'normal', options: [['small', '小'], ['normal', '标准'], ['large', '大']] },
+  { name: 'font', title: '字体', initial: 'sans', options: [['sans', '黑体'], ['serif', '宋体']] },
+];
+---
+
+<div class="reading-settings" hidden>
+  <button type="button" class="reading-trigger" title="阅读设置" aria-label="阅读设置" aria-expanded="false" aria-controls="reading-panel">Aa</button>
+  <div id="reading-panel" role="group" aria-label="阅读设置" hidden>
+    <div class="reading-heading">
+      <strong>阅读设置</strong>
+      <button type="button" data-reset-reading>重置</button>
+    </div>
+    {settings.map(({ name, title, initial, options }) => (
+      <fieldset>
+        <legend>{title}</legend>
+        <div class="reading-options">
+          {options.map(([value, text]) => (
+            <label>
+              <input type="radio" name={name} value={value} checked={value === initial} />
+              <span>{text}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    <button type="button" data-enter-focus><Maximize size={16} aria-hidden="true" />专注阅读</button>
+  </div>
+  <button type="button" data-exit-focus hidden><Minimize size={16} aria-hidden="true" />退出专注</button>
+</div>
+
+<script>
+  import '../../scripts/reading-settings';
+</script>

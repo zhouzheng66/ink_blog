@@ -1,0 +1,53 @@
+---
+import { load } from 'cheerio';
+import Link2 from 'lucide-astro/Link2';
+import X from 'lucide-astro/X';
+import '../../styles/reader-prose.css';
+
+// Astro 在渲染 Markdown 时生成图片网址。此时再加链接，避免发布后指向本地原图。
+const html = await Astro.slots.render('default');
+function linkImages(html: string) {
+  if (!html.includes('<img')) return html;
+  const $ = load(html, {}, false);
+  $('img').each((_, node) => {
+    const image = $(node);
+    const url = image.attr('src');
+    if (!url || !image.attr('alt') || image.closest('a').length) return;
+
+    const owner = image.parent().is('picture') ? image.parent() : image;
+    const parent = owner.parent();
+    owner.wrap($('<a>').attr({ href: url, 'data-zoom': '' }));
+    const caption = image.attr('title');
+    if (caption && parent.is('p') && parent.children().length === 1 && !parent.text().trim()) {
+      const figure = $('<figure>').append(parent.contents()).append($('<figcaption>').text(caption));
+      parent.replaceWith(figure);
+    }
+  });
+  return $.html();
+}
+---
+
+<div class="reader-prose" set:html={linkImages(html)} />
+
+<template id="reader-section-control">
+  <button type="button" class="reader-section-link" title="复制本节链接">
+    <Link2 size={17} aria-hidden="true" />
+  </button>
+</template>
+<div class="reader-toast" role="status"></div>
+<dialog class="reader-copy-dialog" aria-label="手动复制链接">
+  <form method="dialog">
+    <label>无法自动复制，请手动复制链接<input type="text" readonly /></label>
+    <button type="submit">关闭</button>
+  </form>
+</dialog>
+<dialog class="reader-image-dialog" aria-label="查看大图">
+  <form method="dialog">
+    <button type="submit" aria-label="关闭大图" autofocus><X size={22} aria-hidden="true" /></button>
+  </form>
+  <figure></figure>
+</dialog>
+
+<script>
+  import '../../scripts/reader-prose';
+</script>
