@@ -131,3 +131,24 @@ dialog li small {
 .versions .badge { margin-right: 0; }
 dialog li > div { min-width: 0; }
 .danger.quiet:hover { color: var(--danger); text-decoration: underline; }
+
+/* 长变更清单在弹窗内独立滚动，保留预览、确认和下线校验的位置。 */
+dialog[open]:has(.changes) {
+  display: flex;
+  flex-direction: column;
+}
+dialog:has(.changes) > :not(.changes) { flex: none; }
+dialog .changes { min-height: min-content; margin-bottom: 0; }
+dialog .changes:has(li + li) { min-height: 100px; }
+.publish-warnings {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: .86rem;
+  border-radius: 8px;
+}
+.publish-warnings summary { cursor: pointer; font-weight: 550; }
+.publish-warnings > div { max-height: 20svh; overflow: auto; }
+.publish-warnings p { margin-top: 6px; color: inherit; font-size: .83rem; }
+#check-settings { margin-right: auto; }

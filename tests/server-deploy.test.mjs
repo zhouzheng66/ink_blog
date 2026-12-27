@@ -5,7 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { remoteConfig, publicOrigins } from '../ops/remote-config.mjs';
 import { deploy } from '../ops/deploy.mjs';
+import { backendPort } from '../ops/runtime.mjs';
 import { serveWall } from '../tools/wall/server.mjs';
+import { fakeNginx } from './fixtures/nginx.mjs';
 
 const config = { host: 'writer@192.0.2.5', dir: '/srv/blog', origin: 'https://blog.mydomain.test' };
 
@@ -33,9 +35,12 @@ test('部署只传运行脚本和网站配置，服务已运行时跳过启动�
       const read = file => readFile(join(folder, file), 'utf8');
       const { services } = JSON.parse(await read('compose.json'));
       assert.equal(services.backend.user, '1000:1000');
-      assert.equal(services.backend.ports, undefined);
-      assert.deepEqual(services.web.ports, ['80:80', '443:443']);
-      assert.match(await read('Caddyfile'), /https:\/\/blog.mydomain.test, http:\/\/192.0.2.5/);
+      assert.deepEqual(Object.keys(services), ['backend']);
+      assert.deepEqual(services.backend.ports, ['127.0.0.1:' + backendPort(config.dir) + ':4335']);
+      assert.equal(services.backend.environment.INK_READER, '1');
+      assert.equal(services.backend.environment.INK_WALL_ORIGINS, publicOrigins(config).join(','));
+      assert.equal(await read('gateway'), 'nginx-v1');
+      await assert.rejects(read('Caddyfile'), { code: 'ENOENT' });
       await read('ops/server.mjs');
       await assert.rejects(read('src/config/profile.json'));
       return;
@@ -44,7 +49,7 @@ test('部署只传运行脚本和网站配置，服务已运行时跳过启动�
     if (command.startsWith('set -e')) return { stdout: status };
     return { stdout: command.includes('mktemp') ? '.install-1234ABCD' : '' };
   }
-  const run = start => deploy(config, start, execute, async () => true);
+  const run = start => deploy(config, start, fakeNginx(execute), async () => true, { acceptTerms: true });
   assert.equal((await run(false)).state, 'fresh');
   assert.equal(calls.length, 1);
   assert.equal((await run(true)).state, 'ready');

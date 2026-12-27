@@ -1,4 +1,4 @@
-type Post = { title: string; slug: string; summary: string; tags: string[]; date: string };
+type Post = { title: string; slug: string; summary: string; category?: string; tags: string[]; date: string };
 
 const normalize = (value: string) => value.normalize('NFKC').trim().toLowerCase();
 
@@ -60,7 +60,7 @@ function setupSearch(dialog: HTMLDialogElement) {
         const data: Post[] = JSON.parse(dialog.dataset.articles!);
         index = data.map((post) => ({
           ...post,
-          text: normalize([post.title, ...post.tags, post.summary].join(' ')),
+          text: normalize([post.title, post.category, ...post.tags, post.summary].join(' ')),
         }));
       }
       input.value = '';

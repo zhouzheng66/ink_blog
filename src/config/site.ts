@@ -2,7 +2,8 @@ import profile from './profile.json';
 
 export const site = {
   ...profile,
-  featured: 'local-first',
+  portrait: profile.gender === 'female' ? '/paper/mei.webp' : '/paper/zhou.webp',
+  featured: '',
   email: '',
   timeZone: 'Asia/Shanghai',
 };

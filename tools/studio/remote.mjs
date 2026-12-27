@@ -26,6 +26,9 @@ export function remoteHandlers(file, jobs = deploymentJobs, profiles = sshProfil
     async deploymentStart(data) {
       return jobs.start(await current(data), data);
     },
+    async deploymentDecision(data) {
+      return jobs.decide(await remoteSettings(file), data);
+    },
     async deploymentStatus({ id }) {
       return jobs.status(await remoteSettings(file), id);
     },
@@ -57,14 +60,14 @@ export function remoteHandlers(file, jobs = deploymentJobs, profiles = sshProfil
       const saved = await current(data);
       let report;
       try {
-        report = await deploy(saved, start === true && !advice, connection(saved, fingerprint));
+        report = await deploy(saved, start === true && !advice, connection(saved, fingerprint), undefined, { acceptTerms: data.acceptTerms });
       } catch (error) {
         if (error.fingerprint) return { state: 'verify', fingerprint: error.fingerprint };
         throw error;
       }
       if (advice) {
         report.advice = await chat(await settings(),
-          '你是博客部署助手。根据检测结果用中文给出三条简短操作建议。创作台一键部署会按需安装 Docker、Compose 和 rsync，启动 Caddy 和像素墙，之后可切换目标并发布。不要提供命令或索要凭据。',
+          '你是博客部署助手。根据检测结果用中文给出三条简短操作建议。创作台一键部署会按需安装 Docker、Compose 和 rsync，复用或安装 Nginx 并启动像素墙。域名需事先解析到服务器，自动用 Certbot 申请并续期 HTTPS 证书。已有站点冲突时停止。就绪后可检查整站，预览并确认发布。不要提供命令或索要凭据。',
           { status: report.message, access: origin.startsWith('https:') ? 'HTTPS 域名' : 'HTTP IPv4' });
       }
       return report;

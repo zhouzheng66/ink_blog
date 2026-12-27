@@ -17,7 +17,9 @@
   color: var(--accent);
   text-decoration: none;
 }
-.reader-tags a::before { content: '#'; padding-right: .2em; }
+.reader-tags a:not(.reader-category)::before { content: '#'; padding-right: .2em; }
+.reader-tags .reader-category { font-weight: 650; color: var(--text); }
+.reader-category::after { content: ''; width: 1px; height: 1em; margin-left: 1rem; background: var(--line); }
 .reader-deck { margin: 1.25rem 0 0; font-size: 1rem; line-height: 1.75; color: var(--muted); }
 .reader-byline { margin: 1rem 0 -.5rem; gap: .25rem 1rem; }
 .reader-byline a { color: var(--text); font-weight: 500; }

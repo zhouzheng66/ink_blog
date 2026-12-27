@@ -1,4 +1,6 @@
 ---
+import { site } from '../config/site';
+import Eyes from './portrait/Eyes.astro';
 import Expressions from './portrait/Expressions.astro';
 import Dizzy from './portrait/Dizzy.astro';
 import Lift from './portrait/Lift.astro';
@@ -7,16 +9,25 @@ import '../styles/portrait-motion.css';
 import '../styles/portrait-expressions.css';
 import '../styles/portrait-lift.css';
 import '../styles/portrait-dizzy.css';
+
+const female = site.gender === 'female';
+// 双马尾下半部分随肩膀，发圈附近保留重叠，让点头时的接缝藏在深色发丝中。
+const shoulder = female
+  ? 'M0 1254V741H161L181 675 284 706 392 770 527 819 640 824 753 797 866 727 935 699 975 780H1254V1254Z'
+  : 'M0 1254V770H304L362 752 510 801 637 833 706 913 753 865 810 840 934 826H1254V1254Z';
+const head = female
+  ? 'M0 0H1254V783L889 787Q864 823 824 831L800 811Q686 887 524 854L408 817 365 791 314 803Q246 781 217 750H0Z'
+  : 'M0 0H1254V800L849 812L823 814Q724 882 570 863Q478 855 371 792L315 790H0Z';
 ---
 <svg class="portrait-art" viewBox="0 0 1254 1254" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" focusable="false">
   <defs>
-    <image id="zhou-sticker" href="/paper/zhou.webp" width="1254" height="1254"/>
+    <image id="zhou-sticker" href={site.portrait} width="1254" height="1254"/>
     <!-- 分层的边缘藏在衣领、下巴和键盘的描边下面。 -->
     <clipPath id="zhou-body">
-      <path d="M0 1254V770H304L362 752 510 801 637 833 706 913 753 865 810 840 934 826H1254V1254Z"/>
+      <path d={shoulder}/>
     </clipPath>
     <clipPath id="zhou-head">
-      <path d="M0 0H1254V800L849 812L823 814Q724 882 570 863Q478 855 371 792L315 790H0Z"/>
+      <path d={head}/>
     </clipPath>
     <clipPath id="zhou-hand-a">
       <path d="M358 1148Q349 1109 394 1069Q429 1035 485 1054Q527 1070 533 1115Q532 1149 503 1150Q495 1164 459 1160Q440 1177 408 1152Z"/>
@@ -30,7 +41,8 @@ import '../styles/portrait-dizzy.css';
 
   <g class="zhou-motion">
     <use href="#zhou-sticker" clip-path="url(#zhou-body)"/>
-    <path d="M360 776L601 807L562 855L519 876L474 846Z" fill="#fed8b3"/>
+    {female && <path d="M558 806L817 760Q775 826 747 856L615 864L589 847L547 856Z" fill="#fff5da"/>}
+    <path d={female ? 'M436 791L594 818L530 889L477 842Z' : 'M360 776L601 807L562 855L519 876L474 846Z'} fill="#fed8b3"/>
     <g class="zhou-nod">
       <g class="zhou-head">
         <g class="kitten-ears">
@@ -44,27 +56,7 @@ import '../styles/portrait-dizzy.css';
           </g>
         </g>
         <use href="#zhou-sticker" clip-path="url(#zhou-head)"/>
-        <!-- 隐去静态眼睛，由各自的眼睑、瞳孔和高光接管视线。 -->
-        <path fill="#fddbb7" d="M398 574Q414 507 521 536Q564 560 524 628Q505 653 429 624ZM671 618Q705 541 779 582Q839 610 782 667Q703 690 671 618Z"/>
-        {['481 585', '726 625'].map((center, i) => (
-          <g transform={`translate(${center}) rotate(10)`}>
-            <g class="dizzy-lens" transform="translate(0 -5)">
-              <use class:list={['expression', 'dizzy-eye', { right: i === 1 }]} href="#zhou-spiral"/>
-            </g>
-            <g class={i ? 'eyelids eye-right' : 'eyelids'}>
-              <use class="expression lift-eye" href="#zhou-startled-eye"/>
-              <g class="pupil">
-                <use class="expression lift-pupil" href="#zhou-startled-pupil"/>
-                <ellipse rx="34" ry="41" fill="#11152e"/>
-                <ellipse cx={i ? -6 : 3} cy="-22" rx="10.4" ry="10" fill="#fffefa"/>
-                <path d={i ? 'M-10-40Q36-59 64-21' : 'M-60-13Q-38-53 5-42'} stroke="#14132d" stroke-width="11"/>
-                <use class="expression heart-eye" href="#zhou-love"/>
-                <use class="expression star-eye" href="#zhou-star-eye"/>
-              </g>
-            </g>
-            <path class={i ? 'lid lid-right' : 'lid'} d="M-46 6Q-5-38 44 4" stroke="#151831" stroke-width="16"/>
-          </g>
-        ))}
+        <Eyes {female} />
         <g class="blush" stroke="#f14c5e" stroke-width="20">
           <path d="M373 694l12-16m16 23 13-21m12 24 17-21M714 741l15-20m14 28 14-22m13 24 14-21"/>
         </g>
@@ -79,7 +71,7 @@ import '../styles/portrait-dizzy.css';
     <path d="M430 1151L658 1149M508 1148L485 1170M565 1149L544 1171M613 1149L596 1172M411 1147L376 1148" stroke="#121432" stroke-width="10"/>
     <g class="hand-left"><use href="#zhou-sticker" clip-path="url(#zhou-hand-a)"/></g>
     <g class="hand-right"><use href="#zhou-sticker" clip-path="url(#zhou-hand-b)"/></g>
-    <use class="pin-spark" x="567" y="938" href="#zhou-shine"/>
+    <use class="pin-spark" x={female ? 588 : 567} y="938" href="#zhou-shine"/>
     <use class="screen-spark" x="1007" y="961" href="#zhou-shine"/>
     <Wave />
   </g>

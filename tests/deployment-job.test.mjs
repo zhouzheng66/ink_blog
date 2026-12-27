@@ -7,18 +7,19 @@ import { join } from 'node:path';
 import { createDeploymentJobs } from '../tools/studio/deployments.mjs';
 import { remoteHandlers } from '../tools/studio/remote.mjs';
 import { remember } from '../ops/auth.mjs';
+import { fakeNginx } from './fixtures/nginx.mjs';
 
 const config = { host: '192.0.2.33', origin: 'http://192.0.2.33', dir: '/srv/blog' };
 const noDelay = async () => {};
 const answer = action => ({ analysis: '测试诊断说明', usedAI: true, action });
 
 function jobsFor(execute, options) {
-  return createDeploymentJobs({ connect: () => execute, sleep: noDelay, probe: async () => true, ...options });
+  return createDeploymentJobs({ connect: () => fakeNginx(execute), sleep: noDelay, probe: async () => true, ...options });
 }
-async function finished(jobs) {
+async function finished(jobs, includeApproval = false) {
   for (let i = 0; i < 200; i++) {
     const report = jobs.status(config);
-    if (report?.status !== 'running') return report;
+    if (report?.status !== 'running' || (includeApproval && report.approval)) return report;
     await delay(5);
   }
   assert.fail('部署未按时结束');
@@ -69,10 +70,10 @@ test('第一次连接等待用户核对指纹，绝不向模型发送主机信�
   const fingerprint = 'SHA256:' + 'x'.repeat(43);
   let queried = false;
   const jobs = createDeploymentJobs({
-    connect: (target, fp) => async () => {
+    connect: (target, fp) => fakeNginx(async () => {
       if (fp !== fingerprint) throw Object.assign(Error('核对指纹'), { fingerprint });
       return { stdout: 'ready' };
-    }, probe: async () => true, analyze: async () => { queried = true; },
+    }), probe: async () => true, analyze: async () => { queried = true; },
   });
   jobs.start(config);
   assert.deepEqual((await finished(jobs)).report, { state: 'verify', fingerprint });
@@ -107,6 +108,10 @@ test('AI 根据本地分类选择刷新索引，重试安装和启动 Docker，�
     return { stdout: '' };
   }, { analyze: async data => { calls.push(data); return answer(data.actions[0]); } });
   jobs.start(config);
+  const pending = await finished(jobs, true);
+  assert.match(pending.approval.operations[0].risk, /其他.*容器/);
+  assert.equal(docker, false);
+  jobs.decide(config, { id: pending.id, approvalId: pending.approval.id, allow: true });
   const done = await finished(jobs);
   assert.equal(done.status, 'success');
   assert.equal(done.attempt, 3);

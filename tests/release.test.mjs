@@ -16,6 +16,7 @@ async function fixture(t) {
       { title: '一篇草稿', slug: 'private', visible: false, body: '草稿正文' },
     ],
     image: 'one',
+    avatar: 'zhou',
     link: '#title',
   };
 
@@ -30,8 +31,11 @@ async function fixture(t) {
     for (const path of pages) {
       const canonical = `<link rel="canonical" href="${origin}${path}">`;
       const post = posts.includes(path) ? `<h1 id="title">笔记</h1><a href="${input.link}">返回</a><img src="/_astro/${input.image}.png">` : '';
-      await write(path.slice(1) + 'index.html', `<meta name="ink-version" content="${id}">${canonical}<main>${post}</main>`);
+      const avatar = `<dialog><img src="/paper/${input.avatar}.webp"></dialog>`;
+      await write(path.slice(1) + 'index.html', `<meta name="ink-version" content="${id}">${canonical}<main>${post}</main>${avatar}`);
     }
+    await write('paper/zhou.webp', 'zhou');
+    await write('paper/mei.webp', 'mei');
     if (posts.length) await write(`_astro/${input.image}.png`, input.image);
     await write('404.html', '<h1>找不到这页</h1>');
     await write('robots.txt', 'User-agent: *');
@@ -66,6 +70,17 @@ test('只更换文章图片会识别为更新，发布后旧图仍可用，回�
   assert.equal((await api.restore(await api.planRestore(initial.id))).current, initial.id);
   assert.match(await readFile(join(api.root, 'current/posts/notes/index.html'), 'utf8'), /one.png/);
   assert.equal(api.input.image, 'two');
+});
+
+test('切换公共头像只记为站点变更，缺失的头像仍会阻止发布', async (t) => {
+  const api = await fixture(t);
+  await api.publish(await api.check());
+  api.input.avatar = 'mei';
+  const { changes } = await api.check();
+  assert.equal(changes.siteChanged, true);
+  assert.deepEqual(changes.updated, []);
+  api.input.avatar = 'missing';
+  await assert.rejects(api.check(), /找不到站内链接或资源 .*missing\.webp/);
 });
 
 test('拒绝陈旧发布、意外下线和通过回滚清空站点', async (t) => {

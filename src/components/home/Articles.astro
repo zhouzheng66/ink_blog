@@ -43,7 +43,8 @@ const topics = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([tag]) =
         </div>
         <div class="story-info">
           <div class="meta">
-            {post.tags[0] && <a href={'/archive/?tag=' + encodeURIComponent(post.tags[0])}>{post.tags[0]}</a>}
+            {post.category ? <a href={'/archive/?category=' + encodeURIComponent(post.category)}>{post.category}</a>
+              : post.tags[0] && <a href={'/archive/?tag=' + encodeURIComponent(post.tags[0])}>{post.tags[0]}</a>}
             <time datetime={post.publishedAt.toISOString()}>{formatDate(post.publishedAt)}</time>
             <span><Clock size={14}/>{post.minutes} 分钟</span>
           </div>

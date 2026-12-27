@@ -12,13 +12,15 @@
   <link rel="stylesheet" href="/editor.css">
   <link rel="stylesheet" href="/responsive.css">
   <link rel="stylesheet" href="/ai.css">
+  <link rel="stylesheet" href="/writing.css">
+  <link rel="stylesheet" href="/profile.css">
 </head>
 <body>
   <header class="top">
     <div class="width">
       <a class="brand" href="http://127.0.0.1:4321/">
         <img src="/mark.svg" width="34" height="34" alt="">
-        Zhou
+        <span id="studio-author">Zhou</span>
       </a>
       <span class="crumb">创作台</span>
       <button class="quiet" id="server-settings">服务器</button>
@@ -29,6 +31,10 @@
           <path class="sun" d="M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>
           <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
         </svg>
+      </button>
+      <button type="button" class="quiet" id="profile-settings" title="个人资料" aria-label="个人资料" aria-haspopup="dialog">
+        <img src="/paper/zhou.webp" width="36" height="36" alt="">
+        <span>个人资料</span>
       </button>
     </div>
   </header>
@@ -62,19 +68,18 @@
           <path d="M234 47l11-3M247 51l6-3M232 28l-7-5M238 24l-5-9" stroke="var(--accent)"/>
         </svg>
         <div class="destination">
-          <div class="round"><i data-icon="desktop"></i></div>
-          <div>
-            <div class="target-name"><strong id="dest">本地演示站</strong>
-              <button id="switch" hidden>切换目标</button>
-            </div>
-            <a id="reader" target="_blank" rel="noopener" hidden></a>
-            <span id="empty">尚未发布</span>
+          <div class="round"><i data-icon="server"></i></div>
+          <div aria-live="polite">
+            <strong id="dest" class="target-name">正在读取服务器设置…</strong>
+            <a id="reader" target="_blank" rel="noopener" hidden>查看已发布版本 ↗</a>
+            <span id="empty"></span>
           </div>
         </div>
-        <div class="actions">
+        <button id="configure-server" class="ink" hidden>配置服务器</button>
+        <div id="release-actions" class="actions" hidden>
           <button id="history"><i data-icon="history"></i>恢复</button>
           <button id="check"><i data-icon="validate"></i>检查</button>
-          <button id="publish" class="ink"><i data-icon="send"></i>发布</button>
+          <button id="publish" class="ink"><i data-icon="send"></i>发布到服务器</button>
         </div>
       </section>
       <div class="browse">
@@ -93,7 +98,6 @@
       <div class="heading editor-head">
         <button type="button" id="back" class="quiet"><i data-icon="back"></i>所有文章</button>
         <span class="editor-note"></span>
-        <button type="button" class="assist" id="ai-write">AI 写作</button>
         <button type="button" id="ai-cover">AI 封面</button>
         <button type="button" id="focus" aria-pressed="false" aria-label="专注写作" title="专注写作"><i data-icon="focus"></i><span>专注</span></button>
         <button type="button" id="preview"><i data-icon="eye"></i>预览</button>
@@ -111,17 +115,49 @@
             <button type="button" data-style="code" title="代码块"><i data-icon="code"></i></button>
             <button type="button" id="attach" title="插入图片"><i data-icon="picture"></i></button>
             <input type="file" hidden id="file" accept="image/jpeg,image/png,image/webp">
+            <small id="writing-help" title="可在「AI 设置」开启行内自动补全"></small>
             <small id="wordcount"></small>
           </div>
-          <textarea id="body" aria-label="Markdown 正文" placeholder="开始写作，支持 Markdown…" spellcheck="false"></textarea>
+          <div class="writing-area">
+            <textarea id="body" aria-label="Markdown 正文" aria-keyshortcuts="Meta+j Control+j" aria-describedby="writing-help" placeholder="开始写作，支持 Markdown…" spellcheck="false"></textarea>
+            <div id="writing-mirror" aria-hidden="true" hidden><span id="writing-before"></span><span id="writing-ghost"></span><span id="writing-after"></span></div>
+            <section id="writing-chat" role="dialog" aria-label="AI 写作" hidden>
+              <div class="writing-line">
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                  <path d="M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3Z" fill="var(--accent-bg)"/>
+                  <path d="M19 1v7M15.5 4.5h7"/>
+                </svg>
+                <textarea id="writing-prompt" aria-label="写作要求" aria-describedby="writing-scope" rows="1" maxlength="3000"></textarea>
+                <p id="writing-summary" hidden></p>
+              </div>
+              <p id="writing-error" role="alert"></p>
+              <div class="writing-keys">
+                <span id="writing-scope"></span>
+                <span id="writing-submit"><kbd>Enter</kbd> 生成</span>
+                <span><kbd>Esc</kbd> 取消</span>
+              </div>
+            </section>
+            <span role="status" id="writing-status"></span>
+          </div>
         </div>
         <aside class="properties">
           <h2>文章设置</h2>
           <label>发布状态<select id="state"><option value="draft">草稿 · 仅自己可见</option><option value="published">公开 · 随整站发布</option></select></label>
-          <label>网址短名<input placeholder="自动生成" id="slug" maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="仅限小写英文字母、数字和单连字符"></label>
+          <div class="slug-heading">
+            <label for="slug">网址短名</label>
+            <button type="button" id="slug-help" aria-label="网址短名是什么？" aria-haspopup="dialog">?</button>
+            <small id="slug-status" role="status"></small>
+          </div>
+          <input placeholder="根据标题自动生成" id="slug" aria-describedby="slug-status url" maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="仅限小写英文字母、数字和单连字符">
           <div id="url"></div>
-          <label>标签<input id="tags" placeholder="多个标签用逗号分隔"></label>
-          <label>摘要<textarea id="summary" rows="4" placeholder="留空时自动提取首段"></textarea></label>
+          <label for="category">分类</label>
+          <input id="category" placeholder="选择或填写分类" list="post-categories">
+          <datalist id="post-categories"></datalist>
+          <label for="tags">标签<small id="tags-hint" aria-hidden="true"></small></label>
+          <input id="tags" placeholder="多个标签用逗号分隔" aria-describedby="tags-hint metadata-note">
+          <label for="summary">摘要<small id="summary-hint" aria-hidden="true"></small></label>
+          <textarea id="summary" rows="4" placeholder="可手写，无推荐时自动提取首段" aria-describedby="summary-hint metadata-note"></textarea>
+          <small id="metadata-note" role="status"></small>
           <label>发布时间<input id="date" type="datetime-local" step="1"></label>
           <p id="status-description"></p>
         </aside>

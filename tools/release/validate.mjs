@@ -91,7 +91,10 @@ export async function validateSite({ root, files, id, origin, posts }) {
     function remember(node, raw) {
       if (!raw || raw.startsWith('data:')) return;
       references.push({ raw, file, path, post, line: node.sourceCodeLocation?.startLine });
-      if (post && node.name === 'img') media.push([raw, files[raw.slice(1)]?.sha256]);
+      // 全页资源都要校验，导航和收藏弹窗里的公共图片不计入文章变更。
+      if (post && node.name === 'img' && $(node).closest('main').length) {
+        media.push([raw, files[raw.slice(1)]?.sha256]);
+      }
     }
     $('[href], [src], [srcset], [poster]').each((_, el) => {
       // Astro 把 404.astro 的规范地址写作 /404/，实际响应来自 404.html。
@@ -103,8 +106,8 @@ export async function validateSite({ root, files, id, origin, posts }) {
       }
     });
     if (post) {
-      const { slug, title, publishedAt, updatedAt, tags, summary, status, body } = post;
-      const hash = digest(JSON.stringify({ title, publishedAt, updatedAt, tags, summary, status, body, media }));
+      const { slug, title, publishedAt, updatedAt, category, seriesOrder, tags, summary, status, body } = post;
+      const hash = digest(JSON.stringify({ title, publishedAt, updatedAt, category, seriesOrder, tags, summary, status, body, media }));
       articles.push({ slug, title, hash });
     }
     $('meta[name="ink-version"]').remove();

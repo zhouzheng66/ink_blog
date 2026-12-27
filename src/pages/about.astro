@@ -17,7 +17,7 @@ const { title, projects } = about.data;
 
 <Layout title={title} description={site.bio}>
   <main id="main" class="reader-page reader-profile">
-    <h1 class="reader-title"><img src="/paper/zhou.webp" width="72" height="72" alt=""/>{title}</h1>
+    <h1 class="reader-title"><img src={site.portrait} width="72" height="72" alt=""/>{title}</h1>
     <Prose><Content /></Prose>
     {site.now && <div class="reader-now">
       <span>最近在做</span><p>{site.now}</p>

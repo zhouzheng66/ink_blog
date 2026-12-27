@@ -1,0 +1,118 @@
+.writing-area { position: relative; }
+#writing-help, .writing-keys {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+#writing-help {
+  margin-left: 10px;
+  padding-left: 13px;
+  border-left: 1px solid var(--line);
+}
+#editor kbd, #writing-mirror.preview #writing-after:empty::after {
+  display: inline-block;
+  font: 500 0.74rem/1.5 var(--mono);
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  color: var(--muted);
+  background: var(--field);
+}
+#writing-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+#writing-mirror {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: auto;
+}
+#writing-mirror.preview {
+  visibility: visible;
+  background: var(--surface);
+}
+#writing-mirror.scrollable {
+  pointer-events: auto;
+  cursor: text;
+}
+#writing-ghost:empty::after { content: '\200B'; }
+#writing-ghost {
+  color: color-mix(in srgb, var(--muted) 78%, var(--surface));
+  box-shadow: -1.5px 0 var(--accent);
+}
+#writing-mirror.preview #writing-after:empty::after {
+  content: 'Tab';
+  vertical-align: 2px;
+  margin-left: 8px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: transparent;
+}
+
+#writing-chat {
+  position: absolute;
+  z-index: 2;
+  width: min(480px, 100%);
+  padding: 13px 15px 11px;
+  border: 1px solid color-mix(in srgb, var(--accent) 46%, var(--line));
+  border-radius: 13px;
+  box-shadow: 0 8px 32px #111b4317, 0 1px 5px #111b430a;
+  background: var(--surface);
+  scroll-margin: 16px;
+}
+.writing-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.writing-line svg { margin-top: 2px; color: var(--accent); }
+#writing-prompt, #writing-summary {
+  flex: 1;
+  min-width: 0;
+  max-height: 7.5em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+#writing-prompt {
+  padding: 0;
+  border: 0;
+  resize: none;
+  outline: none;
+  background: transparent;
+}
+#writing-error {
+  margin: 8px 0 0 30px;
+  color: var(--danger);
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+#writing-error:empty { display: none; }
+.writing-keys {
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+#writing-scope { margin-right: auto; }
+#writing-submit { color: var(--accent); }
+@media (max-width: 520px) {
+  #writing-help {
+    order: 1;
+    flex-basis: 100%;
+    border: 0;
+    margin: 4px 0 1px;
+    padding: 0;
+  }
+  #writing-prompt { font-size: 16px; }
+  .writing-keys { gap: 6px; }
+  #writing-scope { width: 100%; }
+}

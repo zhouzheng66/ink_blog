@@ -10,6 +10,7 @@ import { answerPrompt } from '../ops/auth.mjs';
 import { installDependencies } from '../ops/bootstrap.mjs';
 import { deploy } from '../ops/deploy.mjs';
 import { privilege } from '../ops/transport.mjs';
+import { fakeNginx } from './fixtures/nginx.mjs';
 
 const execute = promisify(execFile);
 const config = { host: 'user@192.0.2.55', dir: '/srv/blog', origin: 'http://192.0.2.55' };
@@ -56,7 +57,7 @@ test('自动补装后重新检查，复用已部署的运行目录并启动', as
     if (calls.length === 3) return { stdout: 'stopped' };
     return { stdout: '' };
   };
-  assert.equal((await deploy(config, true, execute, async () => true)).state, 'ready');
+  assert.equal((await deploy(config, true, fakeNginx(execute), async () => true)).state, 'ready');
   assert.equal(calls.length, 4);
   assert.match(calls[1], /ink_admin sh -c/);
   assert.match(calls[3], /up -d --no-recreate/);

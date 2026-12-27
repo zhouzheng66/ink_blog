@@ -1,191 +1,63 @@
-import { $, all, escape, request, modal, problem, dialog, formatDate, icon } from './common.js';
-const local = 'http://127.0.0.1:4333';
-let target = local,
-  remote,
-  current;
-const station = () => (target === local ? '本地演示站' : new URL(target).host);
-const send = (action, data = {}) => request(action, { ...data, target });
+import { $, all, escape, request, modal, problem, formatDate, icon } from './common.js';
+import { currentTarget, showStatus } from './publish-target.js';
+import { reviewPlan } from './publish-review.js';
+
 const busy = (title, message) =>
   modal(title, '<div class="progress"></div><p>' + escape(message) + '</p>', true);
-function showStatus(data) {
-  current = data.current;
-  $('#dest').textContent = station();
-  $('#empty').hidden = !!current;
-  $('#reader').hidden = !current;
-  $('#reader').href = target + '/';
-  $('#reader').textContent = '查看已发布版本 ↗';
+
+// 检查、确认和提交都绑定同一个地址，目标改变后必须重新检查。
+function send(target, action, data = {}) {
+  if (!target || target !== currentTarget()) throw Error('发布目标已改变，请重新检查。');
+  return request(action, { ...data, target });
 }
-export function displayTarget(data) {
-  remote = data.remote;
-  $('#switch').hidden = !remote;
-  if (!remote || target !== remote) target = local;
-  if (target === local) showStatus(data);
-}
-export async function changeTarget(requested) {
-  const next = typeof requested === 'string' ? requested : target === local ? remote : local;
-  if (!next) return;
-  modal(
-    '切换发布目标',
-    '<p>切换到 ' +
-      escape(next) +
-      ' 并查询站点版本？</p><footer><button data-close>取消</button><button id="switch-confirm" class="primary">切换</button></footer>',
-  );
-  $('#switch-confirm').onclick = async () => {
-    busy('查询发布状态', '正在连接 ' + next);
-    try {
-      const data = await request('history', { target: next });
-      if (next !== local) remote = next;
-      target = next;
-      showStatus(data);
-      dialog.close();
-    } catch (e) {
-      problem(e);
-    }
-  };
-}
-function changes({ added, updated, removed, siteChanged }) {
-  const rows = [
-    [added, '新增'],
-    [updated, '更新'],
-    [removed, '下线'],
-  ]
-    .map(([group, tag]) =>
-      group
-        .map(
-          (p) =>
-            '<li><span class="' +
-            (tag === '下线' ? 'danger' : 'accent') +
-            '">' +
-            tag +
-            '</span><div>' +
-            escape(p.title) +
-            '<small>/posts/' +
-            escape(p.slug) +
-            '/</small></div></li>',
-        )
-        .join(''),
-    )
-    .join('');
-  return (
-    '<ul class="changes">' +
-    rows +
-    (siteChanged ? '<li><span>站点</span>页面、样式或资源有变更</li>' : '') +
-    '</ul>'
-  );
-}
-async function reviewPlan(plan, action) {
-  const { id, base, files, skipped, nextCount, changes: delta } = plan;
-  const count = delta.removed.length;
-  const any = !!(delta.siteChanged || delta.added.length || delta.updated.length || count);
+
+function confirmPlan(target, plan, action) {
   const restoring = action === 'restore';
-  const hostname = new URL(target).hostname;
-  const confirmation = count
-    ? '<label class="confirm">将下线 ' +
-      count +
-      ' 篇文章，请输入篇数确认<input id="number" inputmode="numeric" autocomplete="off"></label>' +
-      (nextCount === 0
-        ? '<label class="confirm">将下线全部文章，请输入 ' +
-          escape(hostname) +
-          ' 确认<input id="verify-site"></label>'
-        : '')
-    : '';
-  const title = restoring
-    ? '确认恢复整站'
-    : !any
-      ? '检查通过，内容已是最新'
-      : action === 'check'
-        ? '检查通过'
-        : '确认发布整站';
-  const intro = restoring
-    ? '将恢复到版本 ' + id + '。本地 Markdown 文件保持不变。'
-    : '已核对 ' +
-      files +
-      ' 个文件，' +
-      nextCount +
-      ' 篇公开文章，跳过 ' +
-      skipped +
-      ' 篇草稿或未到期文章。';
-  modal(
-    title,
-    '<div class="sub">' +
-      escape(station()) +
-      ' · ' +
-      escape(target) +
-      '</div><p>' +
-      escape(intro) +
-      '</p>' +
-      (plan.warnings || []).map((w) => '<p class="problem">' + escape(w) + '</p>').join('') +
-      changes(delta) +
-      confirmation +
-      '<footer>' +
-      (restoring
-        ? ''
-        : '<a class="quiet" href="http://127.0.0.1:4334/" target="_blank" rel="noopener">预览网站 ' +
-          icon('arrow') +
-          '</a>') +
-      '<button data-close>' +
-      (any ? '取消' : '完成') +
-      '</button>' +
-      (any || restoring
-        ? '<button class="primary" id="apply">' +
-          (restoring ? '确认恢复' : target === local ? '发布到本地' : '发布到服务器') +
-          '</button>'
-        : '') +
-      '</footer>',
-  );
-  const apply = $('#apply');
-  if (!apply) return;
-  if (count) {
-    apply.disabled = true;
-    all('.confirm input').forEach(
-      (i) =>
-        (i.oninput = () => {
-          apply.disabled =
-            $('#number').value !== String(count) ||
-            (nextCount === 0 && $('#verify-site').value !== hostname);
-        }),
-    );
-  }
-  apply.onclick = async () => {
-    const payload = { id, base, confirmCount: count, confirmHost: $('#verify-site')?.value };
-    busy(restoring ? '正在恢复' : '正在发布', '正在切换版本并验证站点…');
+  reviewPlan(target, plan, action, async payload => {
+    busy(restoring ? '正在恢复' : '正在发布', '正在更新 ' + target + ' 并验证站点…');
     try {
-      const data = await send(restoring ? 'restore' : 'publish', payload);
-      showStatus(data);
-      const ip = data.origins?.find(url => /^http:\/\/\d{1,3}(?:\.\d{1,3}){3}$/.test(url) && url !== target);
-      const alternate = ip ? '<a href="' + escape(ip) + '/" target="_blank" rel="noopener">通过 IP 访问</a>' : '';
-      modal(
-        restoring ? '已恢复到所选版本' : '发布成功',
-        '<p>' +
-          escape(station()) +
-          ' 已更新，' +
-          nextCount +
-          ' 篇文章可供阅读。</p><small>当前版本 ' +
-          escape(current) +
-          '</small><footer>' + alternate + '<button data-close>完成</button><a class="button primary" href="' +
-          escape(target) +
-          '/" target="_blank" rel="noopener">查看站点 ' +
-          icon('arrow') +
-          '</a></footer>',
-      );
-    } catch (e) {
-      problem(e);
+      const { current, origins } = await send(target, restoring ? 'restore' : 'publish', payload);
+      showStatus(target, current);
+      const ip = origins?.find(url => /^http:\/\/\d{1,3}(?:\.\d{1,3}){3}$/.test(url) && url !== target);
+      const alternate = ip ? `<a href="${escape(ip)}/" target="_blank" rel="noopener">通过 IP 访问</a>` : '';
+      modal(restoring ? '已恢复到所选版本' : '发布成功', `
+        <p>${escape(target)} 已更新，${escape(plan.nextCount)} 篇文章可供阅读。</p>
+        <small>当前版本 ${escape(current)}</small>
+        <footer>${alternate}<button data-close>完成</button>
+          <a class="button primary" href="${escape(target)}/" target="_blank" rel="noopener">查看站点 ${icon('arrow')}</a>
+        </footer>`);
+    } catch (error) {
+      problem(error);
     }
-  };
+  });
 }
-export async function review(publish) {
-  busy('正在检查整站', '生成公开页面，检查站内链接、图片、RSS 与站点地图…');
+
+export async function review(publish, target = currentTarget()) {
+  if (!target) return $('#configure-server').click();
+  busy('正在检查整站', '正在读取 ' + target + ' 的版本，生成公开页面并检查链接、图片和订阅源…');
   try {
-    await reviewPlan(await send('check'), publish ? 'publish' : 'check');
-  } catch (e) {
-    problem(e);
+    const plan = await send(target, 'check');
+    showStatus(target, plan.base);
+    confirmPlan(target, plan, publish ? 'publish' : 'check');
+  } catch (error) {
+    modal('整站检查未完成', `
+      <p class="sub">本次检查地址 · ${escape(target)}</p>
+      <p class="problem">${escape(error.message)}</p>
+      <footer><button id="check-settings" class="quiet">服务器设置</button><button data-close>关闭</button>
+        <button class="primary" id="retry-check">重新检查</button></footer>`);
+    $('#check-settings').onclick = () => $('#server-settings').click();
+    $('#retry-check').onclick = () => review(publish, target);
   }
 }
+
 export async function history() {
+  const target = currentTarget();
+  if (!target) return $('#configure-server').click();
   try {
     busy('正在读取版本', '读取历史发布记录…');
-    const data = await send('history');
-    showStatus(data);
+    const data = await send(target, 'history');
+    const { current } = data;
+    showStatus(target, current);
     const html = data.versions
       .map((v) => {
         const date = new Date(v.createdAt);
@@ -209,7 +81,7 @@ export async function history() {
     modal(
       '版本恢复',
       '<p>' +
-        escape(station()) +
+        escape(target) +
         ' · 恢复整站不会覆盖本地源稿。</p><ul class="versions">' +
         html +
         '</ul>' +
@@ -221,7 +93,7 @@ export async function history() {
         (b.onclick = async () => {
           busy('正在对比版本', '核对将要恢复的内容…');
           try {
-            await reviewPlan(await send('plan', { id: b.dataset.restore }), 'restore');
+            confirmPlan(target, await send(target, 'plan', { id: b.dataset.restore }), 'restore');
           } catch (e) {
             problem(e);
           }

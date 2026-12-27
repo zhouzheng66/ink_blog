@@ -10,8 +10,8 @@ import Rss from 'lucide-astro/Rss';
 import ArrowUp from 'lucide-astro/ArrowUp';
 import {site} from '../config/site';
 import '../styles/global.css';
-interface Props {title:string; description?:string; article?:boolean; publishedAt?:Date; updatedAt?:Date}
-const {title, description = site.bio, article, publishedAt, updatedAt} = Astro.props;
+interface Props {title:string; description?:string; article?:boolean; publishedAt?:Date; updatedAt?:Date; cover?:string; category?:string; tags?:string[]}
+const {title, description = site.bio, article, publishedAt, updatedAt, cover, category, tags} = Astro.props;
 const missing = Astro.url.pathname.startsWith('/404');
 const name = title === site.name ? title : title+' · '+site.name;
 const url = new URL(Astro.url.pathname, Astro.site);
@@ -31,7 +31,9 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={name}/>
     <meta property="og:description" content={description}/>
     <meta property="og:url" content={url}/>
-    <meta property="og:image" content={new URL('/paper/write.webp',Astro.site)}/>
+    <meta property="og:image" content={new URL(cover || '/paper/write.webp',Astro.site)}/>
+    {category && <meta property="article:section" content={category}/>}
+    {tags?.map(tag => <meta property="article:tag" content={tag}/>)}
     {publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()}/>}
     {updatedAt && <meta property="article:modified_time" content={updatedAt.toISOString()}/>}
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml"/>

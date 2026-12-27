@@ -2,6 +2,7 @@
 import X from 'lucide-astro/X';
 import Bookmark from 'lucide-astro/Bookmark';
 import ArrowRight from 'lucide-astro/ArrowRight';
+import { site } from '../config/site';
 import '../styles/saved-posts.css';
 ---
 <dialog id="saved-posts" aria-labelledby="saved-title">
@@ -12,7 +13,7 @@ import '../styles/saved-posts.css';
   <p class="saved-info">收藏保存在当前浏览器中。</p>
   <ul></ul>
   <div class="saved-empty" hidden>
-    <img src="/paper/zhou.webp" alt="" loading="lazy" width="90" height="90" />
+    <img src={site.portrait} alt="" loading="lazy" width="90" height="90" />
     <p>遇到喜欢的文章，点一下书签就能留在这里。</p>
     <a href="/archive/">去找一篇<ArrowRight size={16}/></a>
   </div>

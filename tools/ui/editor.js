@@ -1,14 +1,20 @@
-import { setupCover } from "./ai-editor.js";
+import { setupCover } from './ai-editor.js';
+import { setupWriting, cancelWriting, resetWriting } from './writing.js';
+import { setupSlug } from './slug.js';
+import { setupMetadata } from './metadata.js';
 import { $, all, request, toast, problem, modal, dialog } from './common.js';
 const form = $('#editor'),
   text = $('#body'),
   state = $('#state');
-let active,
+let session,
+  active,
   dirty = false,
   busy = false;
 const shortName = () => 'post-' + Date.now().toString(36);
 let generated;
 const desktop = window.webkit?.messageHandlers?.preview;
+const slugField = setupSlug(update);
+const metadata = setupMetadata();
 
 // 隐藏侧栏时保留表单节点，设置和正文光标都随原稿保留。
 const focusButton = $('#focus');
@@ -45,18 +51,28 @@ function update() {
       ? active?.visible
         ? '原文若已发布，下次发布整站将下线这篇文章。'
         : '草稿仅在本机预览，不会随整站发布。'
-      : '保存后回到文章列表，点击「发布」更新站点。未来的文章需到期后手动发布。';
+      : '保存后回到文章列表，确认发布后才会上线。未来的文章需到期后手动发布。';
   $('#url').textContent = '/posts/' + ($('#slug').value || generated) + '/';
   $('.editor-note').textContent = dirty ? '尚未保存' : active ? '已保存到本地' : '新建文章';
 }
 export async function edit(slug) {
+  // 每次打开都使用独立会话，退出后再打开同一短名也不复用之前的请求。
+  const current = { upload: null };
+  session = current;
+  cancelWriting();
   try {
-    active = slug ? await request('read', { slug }) : null;
+    const article = slug ? await request('read', { slug }) : null;
+    if (session !== current) return;
+    active = article;
+    form.dataset.articleId = active ? 'post:' + active.slug : 'draft:' + crypto.getRandomValues(new Uint32Array(4)).join('-');
     generated = active?.slug || shortName();
-    for (const field of ['title', 'slug', 'body', 'summary'])
+    for (const field of ['title', 'slug', 'body', 'summary', 'category'])
       $('#' + field).value = active?.[field] || '';
+    resetWriting();
     $('#slug').readOnly = !!active;
+    slugField.reset();
     $('#tags').value = active?.tags.join('，') || '';
+    metadata.reset();
     state.value = active?.status || 'draft';
     loadDate();
     $('#shelf').hidden = true;
@@ -66,7 +82,7 @@ export async function edit(slug) {
     window.scrollTo(0, 0);
     $('#title').focus();
   } catch (e) {
-    problem(e);
+    if (session === current) problem(e);
   }
 }
 function mark() {
@@ -91,8 +107,25 @@ if (!CSS.supports('field-sizing: content')) {
   window.addEventListener('resize', resizeTitle);
 }
 async function save() {
-  if (busy || !form.reportValidity()) return;
-  if (active && !dirty) return active;
+  if (!session || busy || !form.reportValidity()) return;
+  cancelWriting();
+  if (active && !dirty && !session.upload) return active;
+  try {
+    busy = true;
+    form.inert = true;
+    document.querySelectorAll('#editor button').forEach((b) => (b.disabled = true));
+    // 图片还在转换时先等链接插入，再取正文快照，避免把漏图的版本标为已保存。
+    if (session.upload && !(await session.upload)) return;
+    return await saveArticle();
+  } catch (e) {
+    problem(e);
+  } finally {
+    busy = false;
+    form.inert = false;
+    document.querySelectorAll('#editor button').forEach((b) => (b.disabled = false));
+  }
+}
+async function saveArticle() {
   const date = $('#date').value;
   const previous = active?.publishedAt;
   const when = date ? new Date(date).toISOString() : undefined;
@@ -102,34 +135,30 @@ async function save() {
       .value.replace(/[\r\n]+/g, ' ')
       .trim(),
     body: text.value,
-    slug: $('#slug').value.trim() || generated,
+    category: $('#category').value.trim(),
     status: state.value,
-    tags: $('#tags').value.split(/[,，]/),
-    summary: $('#summary').value.trim(),
     publishedAt:
       previous && when?.slice(0, 19) === new Date(previous).toISOString().slice(0, 19) ? previous : when,
   };
-  try {
-    busy = true;
-    form.inert = true;
-    document.querySelectorAll('#editor button').forEach((b) => (b.disabled = true));
-    const result = await request(active ? 'save' : 'create', data);
-    active = result;
-    loadDate();
-    $('#slug').value = active.slug;
-    $('#slug').readOnly = true;
-    dirty = false;
-    update();
-    return active;
-  } catch (e) {
-    problem(e);
-  } finally {
-    busy = false;
-    form.inert = false;
-    document.querySelectorAll('#editor button').forEach((b) => (b.disabled = false));
-  }
+  await Promise.all([slugField.finish(), metadata.finish()]);
+  data.slug = $('#slug').value.trim() || generated;
+  active = await request(active ? 'save' : 'create', { ...data, ...metadata.values() });
+  form.dataset.articleId = 'post:' + active.slug;
+  loadDate();
+  $('#slug').value = active.slug;
+  $('#slug').readOnly = true;
+  slugField.reset();
+  metadata.saved();
+  dirty = false;
+  update();
+  return active;
 }
 function exit() {
+  session = null;
+  cancelWriting();
+  slugField.cancel();
+  metadata.cancel();
+  delete form.dataset.articleId;
   dirty = false;
   setFocusMode(false);
   form.hidden = true;
@@ -141,7 +170,7 @@ function submit(e) {
   save().then((result) => {
     if (result) {
       exit();
-      toast(result.status === 'draft' ? '草稿已保存' : '已保存到本地，点击发布即可更新站点');
+      toast(result.status === 'draft' ? '草稿已保存' : '文章已保存到本机，尚未发布此次修改');
     }
   });
 }
@@ -226,9 +255,17 @@ all('[data-style]').forEach(
   (button) => (button.onclick = () => insert(...snippets[button.dataset.style])),
 );
 async function attach(file) {
-  if (!file) return;
+  if (!file || !session || busy) return;
+  if (session.upload) return toast('请等待上一张图片插入后再添加');
   if (file.size > 10 * 1024 * 1024) return toast('图片大小请控制在 10 MB 以内');
-  if (!active && !(await save())) return;
+  const current = session;
+  const post = active || await save();
+  if (!post || session !== current) return;
+  current.upload = uploadImage(file, post.slug, current);
+  await current.upload;
+  current.upload = null;
+}
+async function uploadImage(file, slug, current) {
   try {
     const bytes = await new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -236,11 +273,15 @@ async function attach(file) {
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
-    const { src } = await request('upload', { slug: active.slug, bytes });
+    if (session !== current) return false;
+    const { src } = await request('upload', { slug, bytes });
+    if (session !== current) return false;
     insert('\n![', '图片说明', '](' + src + ')\n');
     toast('已插入图片，请修改图片说明并保存');
+    return true;
   } catch (e) {
-    problem(e);
+    if (session === current) problem(e);
+    return false;
   }
 }
 $('#attach').onclick = () => {
@@ -289,3 +330,4 @@ if (desktop) {
   };
 }
 setupCover(save);
+setupWriting();

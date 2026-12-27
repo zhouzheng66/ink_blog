@@ -4,7 +4,7 @@ set -eu
 fail() { echo "$1" >&2; exit 1; }
 cd /
 . /etc/os-release
-export DEBIAN_FRONTEND=noninteractive
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l
 echo "检测到系统 $ID，正在检查依赖"
 
 apt_install() {

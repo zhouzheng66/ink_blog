@@ -9,8 +9,8 @@ import '../styles/search.css';
 // 预览模式也只收录已公开的字段，保留文章原有顺序。
 const index = (await posts())
   .filter((post) => post.visible)
-  .map(({ title, slug, summary, tags, publishedAt }) => ({
-    title, slug, summary, tags, date: formatDate(publishedAt),
+  .map(({ title, slug, summary, tags, category, publishedAt }) => ({
+    title, slug, summary, tags, category, date: formatDate(publishedAt),
   }));
 const links = [
   ['全部文章', '/archive/'],
@@ -25,9 +25,9 @@ const links = [
       <SearchIcon size={20} aria-hidden="true" />
       <input
         autofocus type="search" role="combobox" autocomplete="off" spellcheck="false"
-        aria-label="搜索文章标题、标签或摘要" aria-autocomplete="list"
+        aria-label="搜索文章标题、分类、标签或摘要" aria-autocomplete="list"
         aria-controls="search-options" aria-expanded="true" enterkeyhint="go"
-        placeholder="搜索文章、标签或摘要…"
+        placeholder="搜索文章、分类、标签或摘要…"
       />
       <button type="button" aria-label="关闭搜索"><kbd>Esc</kbd><span>取消</span></button>
     </div>

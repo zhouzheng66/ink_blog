@@ -1,20 +1,25 @@
+import { approvalMarkup, repairApproval } from './deploy-approval.js';
 import { $, dialog, request } from './common.js';
 
 export const progressMarkup = `
-  <section id="deploy-live" aria-label="部署进度" hidden>
-    <small id="deploy-target" hidden></small>
-    <div class="deploy-row" role="status"><strong id="deploy-stage"></strong><b id="deploy-percent"></b></div>
-    <progress id="deploy-meter" max="100" aria-label="部署进度"></progress>
-    <div class="deploy-row"><small id="deploy-attempt"></small><small id="deploy-time"></small></div>
-    <p id="deploy-connection" hidden></p>
-    <div class="deploy-output">
-      <div class="deploy-row">部署日志<button class="quiet" id="deploy-latest" hidden>最新日志 ↓</button></div>
-      <pre id="deploy-log" tabindex="0" aria-label="部署日志"></pre>
-    </div>
-    <p id="deploy-analysis" hidden></p>
-    <p id="deploy-error" role="alert" hidden></p>
-    <small id="deploy-background">关闭窗口后任务仍会继续。重新打开「服务器」可查看进度。</small>
-  </section>`;
+  <details id="deploy-live" open hidden>
+    <summary id="deploy-summary" hidden>部署详情与日志</summary>
+    <section class="deploy-data" aria-label="部署进度">
+      <small id="deploy-target" hidden></small>
+      <div class="deploy-row" role="status"><strong id="deploy-stage"></strong><b id="deploy-percent"></b></div>
+      <progress id="deploy-meter" max="100" aria-label="部署进度"></progress>
+      <div class="deploy-row"><small id="deploy-attempt"></small><small id="deploy-time"></small></div>
+      <p id="deploy-connection" hidden></p>
+      <div class="deploy-output">
+        <div class="deploy-row">部署日志<button class="quiet" id="deploy-latest" hidden>最新日志 ↓</button></div>
+        <pre id="deploy-log" tabindex="0" aria-label="部署日志"></pre>
+      </div>
+      <p id="deploy-analysis" hidden></p>
+      ${approvalMarkup}
+      <p id="deploy-error" role="alert" hidden></p>
+      <small id="deploy-background">关闭窗口后任务仍会继续。重新打开「服务器」可查看进度。</small>
+    </section>
+  </details>`;
 
 function duration(startedAt, end) {
   if (!startedAt || !end) return '';
@@ -24,6 +29,7 @@ function duration(startedAt, end) {
 
 export function deploymentProgress(getOrigin, onReport) {
   const root = $('#deploy-live');
+  const approval = repairApproval();
   const options = $('#server-options');
   const log = $('#deploy-log');
   const latest = $('#deploy-latest');
@@ -35,7 +41,10 @@ export function deploymentProgress(getOrigin, onReport) {
 
   function reset() {
     generation++;
+    approval(null);
     root.hidden = true;
+    root.open = true;
+    $('#deploy-summary').hidden = true;
     options.disabled = false;
     connection.hidden = true;
     log.textContent = '';
@@ -58,7 +67,8 @@ export function deploymentProgress(getOrigin, onReport) {
     $('#deploy-analysis').textContent = analysis ? '故障分析\n' + analysis : '';
     $('#deploy-error').hidden = !error;
     $('#deploy-error').textContent = error || '';
-    $('#deploy-background').hidden = status !== 'running';
+    $('#deploy-background').hidden = status !== 'running' || !!job.approval;
+    approval(job);
 
     const text = job.lines?.join('\n') || '等待服务器输出…';
     if (text !== log.textContent) {
@@ -114,14 +124,19 @@ export function deploymentProgress(getOrigin, onReport) {
       const first = !id;
       id = job.id;
       if (first && typeof job.autoRepair === 'boolean') $('#auto-repair').checked = job.autoRepair;
+      const readingLog = !first && !following();
       draw(job);
       if (job.status !== 'running') {
         options.disabled = false;
-        if (job.report) onReport(job.report);
-        if (!restore || !first || job.status === 'verify') root.scrollIntoView({ block: 'start' });
+        if (job.status === 'success') {
+          $('#deploy-summary').hidden = false;
+          root.open = readingLog;
+        }
+        if (job.report) onReport(job.report, restore && first);
+        else if (!restore || !first) root.scrollIntoView({ block: 'start' });
         return;
       }
-      if (first) root.scrollIntoView({ block: 'start' });
+      if (first && !job.approval) root.scrollIntoView({ block: 'start' });
       await new Promise(resolve => setTimeout(resolve, 700));
     }
   }

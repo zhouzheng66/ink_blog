@@ -3,12 +3,12 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { send } from '../studio/static.mjs';
+import { send, staticSite } from '../studio/static.mjs';
 import { initialPixels } from '../../src/lib/wall.mjs';
 import { cat } from '../../src/lib/pixel-cat.mjs';
 import { wallStore, WallError } from './store.mjs';
 
-const localOrigins = [4321, 4333, 4334].map(port => 'http://127.0.0.1:' + port);
+const localOrigins = [4321, 4334].map(port => 'http://127.0.0.1:' + port);
 const admin = new Map([
   ['/manage/', 'tools/wall/manage.html'], ['/manage.js', 'tools/wall/manage.js'],
   ['/manage.css', 'tools/wall/manage.css'], ['/base.css', 'tools/ui/base.css'],
@@ -35,8 +35,14 @@ async function body(req) {
   throw new WallError('无效请求。');
 }
 
-export function serveWall({ directory = '.ink/pixel-wall', port = 4335, bind = '127.0.0.1', publicOrigins } = {}) {
+export function serveWall({
+  directory = '.ink/pixel-wall', port = 4335, bind = '127.0.0.1', publicOrigins,
+  reader = false, readerRoot = '.',
+} = {}) {
+  if (reader && !publicOrigins?.length) throw Error('读者站需要配置公开访问地址');
   const allowed = new Set(publicOrigins || localOrigins);
+  const hosts = new Set((publicOrigins || []).map(url => new URL(url).hostname));
+  const servePages = staticSite(() => join(readerRoot, 'current'), join(readerRoot, 'assets'));
   const streams = new Set();
   let store;
   function broadcast(kind) {
@@ -50,8 +56,20 @@ export function serveWall({ directory = '.ink/pixel-wall', port = 4335, bind = '
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Security-Policy', "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
     try {
-      if (req.headers.host !== host) throw new WallError('仅限本机。', 403);
-      const { pathname, searchParams } = new URL(req.url, base);
+      if (!req.url.startsWith('/') || req.url.startsWith('//')) throw new WallError('无效地址。');
+      let { pathname, searchParams } = new URL(req.url, base);
+      if (reader && hosts.has(req.headers.host)) {
+        if (!pathname.startsWith('/pixel-wall/')) {
+          if (!['GET', 'HEAD'].includes(req.method)) throw new WallError('不支持此方法。', 405);
+          let path;
+          try { path = decodeURIComponent(pathname); }
+          catch { throw new WallError('无效地址。'); }
+          res.removeHeader('Content-Security-Policy');
+          res.setHeader('Cache-Control', path.startsWith('/_astro/') ? 'public, max-age=31536000, immutable' : 'no-cache');
+          return await servePages(req, res, path);
+        }
+        pathname = pathname.slice('/pixel-wall'.length);
+      } else if (req.headers.host !== host) throw new WallError('仅限本机。', 403);
       if (req.method === 'GET' && pathname === '/health') return reply(res, { wall: true });
       if (publicOrigins && !['/state', '/place', '/events'].includes(pathname)) {
         throw new WallError('接口不存在。', 404);
@@ -119,6 +137,6 @@ export function serveWall({ directory = '.ink/pixel-wall', port = 4335, bind = '
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const publicOrigins = process.env.INK_WALL_ORIGINS?.split(',');
-  await serveWall(publicOrigins ? { publicOrigins, bind: '0.0.0.0' } : {});
+  await serveWall(publicOrigins ? { publicOrigins, bind: '0.0.0.0', reader: process.env.INK_READER === '1' } : {});
   console.log('像素墙已启动');
 }

@@ -29,7 +29,7 @@ extension Studio {
                   if (url !== '/api/aiGenerate') return realFetch(url, options);
                   const { action } = JSON.parse(options.body);
                   const bytes = document.createElement('canvas').toDataURL().split(',')[1];
-                  return Response.json({ bytes, text: action === 'summary' ? '测试摘要' : '测试中文',
+                  return Response.json({ bytes, text: action === 'summary' ? '测试摘要' : '改写结果',
                     name: '站名建议', bio: '简介建议', now: '近况建议', steps: '检查部署' });
                 };
                 $('ai-settings').click();
@@ -54,18 +54,24 @@ extension Studio {
                 row().click();
                 await wait(()=>!$('editor').hidden);
                 if ($('body').value.trim() !== '测试中文 Markdown') throw Error('read');
+                const key = (key, metaKey=false) => document.activeElement.dispatchEvent(
+                  new KeyboardEvent('keydown', {key, metaKey, bubbles:true, cancelable:true}));
+                $('body').focus();
                 $('body').setSelectionRange(0,4);
-                $('ai-write').click();
-                if ($('mode').value !== 'polish') throw Error('selection');
-                $('compose').click();
-                await wait(()=> !$('writing-result').hidden);
-                $('adopt').click();
-                if ($('body').value.trim() !== '测试中文 Markdown') throw Error('replacement');
-                $('ai-write').click();
-                $('mode').value = 'summary';
-                $('compose').click();
-                await wait(()=> !$('writing-result').hidden);
-                $('adopt').click();
+                key('j',true);
+                $('writing-prompt').value = '润色';
+                key('Enter');
+                await wait(()=> $('writing-ghost').textContent === '改写结果');
+                if (inkState() !== 'clean') throw Error('preview changed article');
+                key('Tab');
+                if ($('body').value.trim() !== '改写结果 Markdown') throw Error('replacement');
+                key('Escape');
+                if ($('body').value.trim() !== '测试中文 Markdown') throw Error('restore selection');
+                key('j',true);
+                $('writing-prompt').value = '/摘要';
+                key('Enter');
+                await wait(()=> $('writing-summary').textContent === '测试摘要');
+                key('Tab');
                 if ($('summary').value !== '测试摘要') throw Error('summary');
                 // 只在编辑区验证替换，避免在 Astro 的常驻资源清单注册临时封面。
                 await inkCommand('save');
@@ -94,14 +100,21 @@ extension Studio {
                        let body = try await view.evaluateJavaScript("document.body.innerText") as? String,
                        body.contains("测试中文 Markdown") {
                         await cleanup()
+                        // 删除临时封面会重启预览服务。等待首页真正恢复，避免读到缓存。
+                        let home = URLRequest(url: URL(string: "http://127.0.0.1:4321/")!,
+                                              cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 3)
                         try await Task.sleep(for: .seconds(1))
-                        let (_, response) = try await URLSession.shared.data(from: URL(string: "http://127.0.0.1:4321/")!)
-                        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-                            print("首页验证失败")
-                            exit(1)
+                        for _ in 0..<30 {
+                            if let (html, response) = try? await URLSession.shared.data(for: home),
+                               (response as? HTTPURLResponse)?.statusCode == 200,
+                               !String(decoding: html, as: UTF8.self).contains(slug) {
+                                print("PASS: save, reopen, preview")
+                                exit(0)
+                            }
+                            try await Task.sleep(for: .milliseconds(300))
                         }
-                        print("PASS: save, reopen, preview")
-                        exit(0)
+                        print("首页验证失败")
+                        exit(1)
                     }
                 }
                 print("Preview failed", preview?.title ?? "-", try await editor.evaluateJavaScript("document.querySelector('dialog').innerText") ?? "-")

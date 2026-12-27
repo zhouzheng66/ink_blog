@@ -17,6 +17,7 @@
 .greeting h1 span {
   position: relative;
   display: inline-block;
+  max-width: calc(100% - .8em);
   font-size: 1.37em;
   line-height: 1;
   color: var(--accent);
@@ -25,6 +26,8 @@
 }
 .greeting h1 svg { position: absolute; height: .27em; width: 108%; left: -2%; bottom: -.05em; z-index: -1 }
 .greeting p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   margin: 23px 0 32px;
   font-size: clamp(1rem, 1.38vw, 1.16rem);
   line-height: 1.85;

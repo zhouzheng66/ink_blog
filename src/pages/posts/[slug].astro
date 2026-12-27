@@ -12,6 +12,7 @@ import Contents from '../../components/reader/Contents.astro';
 import ReadingSettings from '../../components/reader/ReadingSettings.astro';
 import { site } from '../../config/site';
 import { posts, formatDate } from '../../lib/content';
+import { articleImage } from '../../lib/covers';
 import '../../styles/reader.css';
 import '../../styles/reader-article.css';
 
@@ -37,15 +38,17 @@ const showContents = sections.filter(({ depth }) => depth === 2).length >= 3;
 ---
 
 <Layout title={post.title} description={post.summary || site.bio} article
+  cover={await articleImage(post)} category={post.category} tags={post.tags}
   publishedAt={published} updatedAt={post.updatedAt}>
   <main id="main" class="reader-page reader-article">
     <div class="reader-progress" aria-hidden="true" hidden></div>
     <article>
       <header class="reader-intro">
         {!post.visible && <p class="reader-draft">仅本地可见 · {post.status === 'draft' ? '草稿' : '尚未到发布时间'}</p>}
-        {post.tags.length > 0 && (
-          <nav class="reader-tags" aria-label="文章标签">
-            {post.tags.map((tag) => <a href={'/archive/?tag=' + encodeURIComponent(tag)}>{tag}</a>)}
+        {(post.category || post.tags.length > 0) && (
+          <nav class="reader-tags" aria-label="分类和标签">
+            {post.category && <a class="reader-category" href={'/archive/?category=' + encodeURIComponent(post.category)}>{post.category}</a>}
+            {post.tags.filter(tag => tag !== post.category).map((tag) => <a href={'/archive/?tag=' + encodeURIComponent(tag)}>{tag}</a>)}
           </nav>
         )}
         <h1 class="reader-title">{post.title}</h1>

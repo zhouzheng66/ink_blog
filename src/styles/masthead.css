@@ -15,12 +15,15 @@
 }
 .brand {
   justify-self: start;
+  min-width: 0;
+  max-width: 100%;
   font: 700 2.38rem/1 var(--hand);
   letter-spacing: -.04em;
   gap: 9px;
   transform: rotate(-3deg);
 }
-.brand img { transition: transform .3s }
+.brand span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; padding: .1em .08em; margin: -.1em -.08em }
+.brand img { flex-shrink: 0; transition: transform .3s }
 .brand:hover img { transform: rotate(30deg) }
 .desktop { gap: clamp(25px, 3vw, 44px) }
 .mast nav a { line-height: 44px; position: relative; font-size: 1rem; color: var(--text); font-weight: 500 }

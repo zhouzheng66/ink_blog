@@ -90,9 +90,11 @@
   .heading .primary { padding-inline: 11px; }
   #editor .format button { width: 29px; }
   .target { padding: 15px; }
+  .target-name { font-size: .94rem; }
   .paper-plane { width: 31%; right: 8px; top: 43px; }
   #editor #back svg { display: none; }
   .actions { gap: 6px; }
+  .actions button:not(.ink) svg { display: none; }
   .meta span:nth-child(n+2) { display: none; }
   .filters { gap: 17px; }
   .crumb, #preview svg { display: none; }

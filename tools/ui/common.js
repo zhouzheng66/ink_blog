@@ -5,11 +5,17 @@ export function escape(value) {
   el.textContent = String(value);
   return el.innerHTML.replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
-export async function request(method, data = {}) {
+export async function request(method, data = {}, signal) {
+  const headers = { 'Content-Type': 'application/json', 'X-Ink': 'studio' };
+  if (['aiGenerate', 'create', 'save'].includes(method)) {
+    const id = $('#editor')?.dataset.articleId;
+    if (id) headers['X-Ink-Article'] = id;
+  }
   const res = await fetch('/api/' + method, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Ink': 'studio' },
+    headers,
     body: JSON.stringify(data),
+    signal,
   });
   const result = await res.json();
   if (!res.ok) throw Error(result.error);
@@ -20,7 +26,7 @@ export const icons = {
   plus: 'M12 4v16M4 12h16',
   back: 'M20 12H4m7-7-7 7 7 7',
   arrow: 'M5 19 19 5H6m13 0v13',
-  desktop: 'M4 3h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V5q0-2 2-2M12 17v4m-5 0h10',
+  server: 'M5 3h14q2 0 2 2v4q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM5 13h14q2 0 2 2v4q0 2-2 2H5q-2 0-2-2v-4q0-2 2-2ZM7 7h.2M7 17h.2',
   history: 'M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v5l3 2',
   validate: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 12l3 3 5-6',
   send: 'M21 3 3 10l8 3 3 8 7-18ZM11 13 21 3',

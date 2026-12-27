@@ -11,14 +11,9 @@
 #deploy-panel .repair-option { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 #auto-repair { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 .repair-option + small { margin: -8px 0 0 24px; }
-#deploy-live {
-  --status: var(--accent);
-  display: grid;
-  gap: 8px;
-  min-width: 0;
-  border-top: 1px solid var(--line);
-  padding-top: 15px;
-}
+#deploy-live { --status: var(--accent); min-width: 0; }
+#deploy-summary { font-size: .87rem; color: var(--muted); }
+.deploy-data { display: grid; gap: 8px; min-width: 0; }
 #deploy-live[data-state=success] { --status: var(--mint); }
 #deploy-live[data-state=failed] { --status: var(--danger); }
 #deploy-live[data-state=verify] { --status: var(--amber); }
@@ -61,8 +56,42 @@
   color-scheme: dark;
 }
 #deploy-log:focus-visible { outline-offset: -3px; }
-#deploy-connection { color: var(--amber); }
+#deploy-connection, #ready-warning { color: var(--amber); }
 #deploy-analysis, #deploy-error { white-space: pre-wrap; line-height: 1.6; }
 #deploy-analysis { background: var(--accent-bg); color: var(--text); border-radius: 8px; padding: 10px 12px; }
 #deploy-analysis:first-line { font-weight: 600; }
 #deploy-error { color: var(--danger); }
+#repair-confirm {
+  border: 1px solid var(--amber);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+#repair-confirm[hidden] { display: none; }
+#repair-confirm ol { margin: 0; padding-left: 1.5em; }
+#repair-confirm li + li { margin-top: .5em; }
+#repair-confirm li p { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+#repair-confirm footer { display: flex; flex-wrap: wrap; gap: 8px; }
+#repair-decision-error { color: var(--danger); }
+
+#deploy-ready:not([hidden]) + #server-options { display: none; }
+#deploy-ready { display: grid; gap: 14px; min-width: 0; }
+.ready-site {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 9px;
+  color: var(--mint);
+  background: var(--mint-bg);
+  overflow-wrap: anywhere;
+}
+.ready-site svg { width: 20px; height: 20px; margin-top: 2px; }
+.ready-site small { display: block; margin-top: 2px; }
+#edit-server { margin-right: auto; padding: 0; }
+@media (max-width: 460px) {
+  #deploy-ready footer { display: grid; grid-template-columns: auto 1fr; }
+  #use-server { grid-area: 1 / 1 / 2 / -1; }
+}

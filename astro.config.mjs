@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import { rehypeReader } from './src/components/reader/markdown.mjs';
 
 export default defineConfig({
-  site: process.env.INK_SITE || 'http://127.0.0.1:4333',
+  site: process.env.INK_SITE || 'http://127.0.0.1:4321',
   output: 'static',
   cacheDir: './.astro/cache/',
   trailingSlash: 'always',

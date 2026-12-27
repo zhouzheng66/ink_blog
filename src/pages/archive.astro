@@ -4,13 +4,19 @@ import Bookmark from 'lucide-astro/Bookmark';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ChevronDown from 'lucide-astro/ChevronDown';
 import { posts, formatDate } from '../lib/content';
+import { articleImage } from '../lib/covers';
 import '../styles/reader.css';
 import '../styles/reader-archive.css';
 
 const articles = (await posts()).filter((post) => post.visible);
 const years = new Map<string, typeof articles>();
 const counts = new Map<string, number>();
+const categories = new Map<string, number>();
+const thumbnails = new Map(await Promise.all(articles.map(async post =>
+  [post.slug, await articleImage(post, 256)] as const
+)));
 for (const article of articles) {
+  if (article.category) categories.set(article.category, (categories.get(article.category) || 0) + 1);
   const year = formatDate(article.publishedAt).slice(0, 4);
   if (!years.has(year)) years.set(year, []);
   years.get(year)!.push(article);
@@ -20,17 +26,25 @@ const tags = [...counts.keys()].sort((a, b) =>
   counts.get(b)! - counts.get(a)! || a.localeCompare(b, 'zh-Hans-CN'));
 ---
 
-<Layout title="归档" description="按年份或标签浏览全部公开文章。">
+<Layout title="归档" description="按分类、标签和年份浏览全部公开文章。">
   <main id="main" class="reader-page reader-archive">
     <header>
       <h1 class="reader-title">文章归档</h1>
       <span>共 {articles.length} 篇文章</span>
     </header>
+    {categories.size > 0 && (
+      <div class="archive-categories" role="group" aria-label="按分类筛选" hidden>
+        <button type="button" data-category="" aria-pressed="true">全部分类<small>{articles.length}</small></button>
+        {[...categories].sort((a,b) => b[1] - a[1]).map(([category, count]) =>
+          <button type="button" data-category={category} aria-pressed="false">{category}<small>{count}</small></button>
+        )}
+      </div>
+    )}
     {tags.length > 0 && (
       <div class="archive-tags" role="group" aria-label="按标签筛选">
-        <button type="button" data-tag="" disabled aria-pressed="true">全部</button>
+        <button type="button" data-tag="" disabled aria-pressed="true">全部标签</button>
         {tags.map((tag, index) => (
-          <button type="button" data-tag={tag} data-extra={index >= 8 || undefined} aria-pressed="false" disabled>
+          <button type="button" data-tag={tag} hidden={index >= 8} aria-pressed="false" disabled>
             {tag}<small>{counts.get(tag)}</small>
           </button>
         ))}
@@ -51,15 +65,22 @@ const tags = [...counts.keys()].sort((a, b) =>
         <p class="archive-status" role="status"></p>
         <a href="/archive/" class="reader-link" data-tag-reset hidden>查看全部</a>
         <div class="archive-list">
+          <div class="archive-year" data-series hidden>
+            <ul aria-label="按系列顺序阅读"></ul>
+          </div>
           {[...years].map(([year, items]) => (
             <section class="archive-year">
               <h2>{year}<span>{items.length} 篇</span></h2>
               <ul>
                 {items.map((item) => (
-                  <li data-tags={JSON.stringify(item.tags)}>
+                  <li data-category={item.category} data-order={item.seriesOrder} data-tags={JSON.stringify(item.tags)}>
                     <a href={'/posts/' + item.slug + '/'}>
-                      <time datetime={item.publishedAt.toISOString()}>{formatDate(item.publishedAt).slice(5)}</time>
-                      <span>{item.title}</span>
+                      <time datetime={item.publishedAt.toISOString()} title={formatDate(item.publishedAt)}>{formatDate(item.publishedAt).slice(5)}</time>
+                      {thumbnails.get(item.slug) && <img src={thumbnails.get(item.slug)} width="128" height="64" loading="lazy" decoding="async" alt="" />}
+                      <div class="archive-info">
+                        <span>{item.title}</span>
+                        <small>{[item.category, ...item.tags.filter(tag => tag !== item.category).slice(-2)].filter(Boolean).join(' · ')}</small>
+                      </div>
                       <ArrowRight size={17} aria-hidden="true" />
                     </a>
                     <button type="button" hidden data-save-post={item.slug} aria-pressed="false"><Bookmark size={18}/></button>

@@ -6,8 +6,8 @@ export type Update = {
 };
 export type Mark = Pick<Entry, 'index' | 'color' | 'nick'> & { previous: number };
 
-// 本地三个读者入口连接同一面墙。远程静态站不访问读者的本机服务。
-const local = location.hostname === '127.0.0.1' && ['4321', '4333', '4334'].includes(location.port);
+// 工作区和候选预览共用本机像素墙。远程静态站不访问读者的本机服务。
+const local = location.hostname === '127.0.0.1' && ['4321', '4334'].includes(location.port);
 const base = local ? 'http://127.0.0.1:4335' : '/pixel-wall';
 
 async function request<T>(path: string, body?: Mark): Promise<T> {

@@ -9,7 +9,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 // 只选正文中实际插入的同目录图片。远程图片、代码示例和未引用附件不作封面。
-async function articleImage(post: Post) {
+export async function articleImage(post: Post, maxWidth = 880) {
   const tree = fromMarkdown(post.entry.body || '');
   const references = new Map(tree.children
     .filter((node) => node.type === 'definition')
@@ -36,7 +36,7 @@ async function articleImage(post: Post) {
   const path = find(tree);
   if (!path) return;
   const { default: src } = await images[path]();
-  const width = Math.min(src.width, 880);
+  const width = Math.min(src.width, maxWidth);
   return (await getImage({ src, width, height: Math.round(width / 2), fit: 'cover', format: 'webp' })).src;
 }
 
@@ -51,7 +51,7 @@ const scenes = [
 
 // 优先按主题分配，最后填补无匹配的文章。同一行不会重复使用默认插画。
 export async function homeCovers(latest: Post[]) {
-  const covers = await Promise.all(latest.map(articleImage));
+  const covers = await Promise.all(latest.map(post => articleImage(post)));
   // 样稿使用配套插画，插入实际照片后自动优先使用照片。
   latest.forEach(({ slug }, i) => {
     if (!covers[i] && Object.hasOwn(sampleArt, slug)) covers[i] = '/paper/' + sampleArt[slug];

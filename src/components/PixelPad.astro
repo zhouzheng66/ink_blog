@@ -9,6 +9,7 @@ import Minus from 'lucide-astro/Minus';
 import Play from 'lucide-astro/Play';
 import Pause from 'lucide-astro/Pause';
 import { colors, width, height } from '../lib/wall.mjs';
+import { site } from '../config/site';
 import '../styles/pixel-pad.css';
 ---
 <dialog id="pixel-pad" aria-labelledby="pixel-title">
@@ -43,7 +44,7 @@ import '../styles/pixel-pad.css';
     </section>
     <section class="pw-panel" aria-label="我的画笔">
       <div class="pw-greeting">
-        <img src="/paper/zhou.webp" alt="" width="54" height="54" />
+        <img src={site.portrait} alt="" width="54" height="54" />
         <p data-greeting>在这里，留下你的一格吧！</p>
       </div>
       <div class="pw-compose">

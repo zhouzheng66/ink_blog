@@ -72,7 +72,8 @@ html[data-reading-focus] .sidekick, body:has(dialog[open], .reading-trigger[aria
   width: 30px;
   height: 30px;
   clip-path: ellipse(48% 39% at 50% 50%);
-  background: url('/paper/zhou.webp') 38.1% 83.4% / 670% auto no-repeat;
+  background-size: 670% auto;
+  background-repeat: no-repeat;
 }
 @media (max-width: 759px) {
   .sidekick { --size: 72px; right: max(11px, env(safe-area-inset-right)) }

@@ -51,14 +51,14 @@ async function cleanupCandidates(root) {
 }
 
 export function createPublisher({
-  root = join(workspace, '.ink'),
-  origin = new URL(process.env.INK_SITE || 'http://127.0.0.1:4333').origin,
+  root,
+  origin,
   readPosts = async () => (await import('../content.mjs')).readPosts(),
   build = buildSite,
   verifyLive,
   readBaseline,
-  confirmationHost = '127.0.0.1',
-} = {}) {
+  confirmationHost = new URL(origin).hostname,
+}) {
   const store = createStore(root);
 
   async function active() {
@@ -167,5 +167,3 @@ export function createPublisher({
     restore: (request) => install(request, true),
   };
 }
-
-export const { check, status, publish, planRestore, restore } = createPublisher();

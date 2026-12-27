@@ -6,6 +6,7 @@ import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
 const file = join(homedir(), 'Library/Application Support/ZhouBlog/ai.json');
 const defaults = {
   base: 'https://api.openai.com/v1', text: 'gpt-4.1-mini', image: 'gpt-image-1.5', key: '',
+  inlineEnabled: false,
 };
 
 export async function writeJSON(path, value) {
@@ -29,7 +30,10 @@ function validate(data) {
   if (![text, image].every(v => typeof v === 'string' && v.trim() && v.length <= 160))
     throw Error('请填写文本和图片模型名称');
   if (typeof key !== 'string' || !/^[!-~]{0,4096}$/.test(key)) throw Error('请检查密钥格式');
-  return { base: url.href.replace(/\/+$/, ''), text: text.trim(), image: image.trim(), key };
+  return {
+    base: url.href.replace(/\/+$/, ''), text: text.trim(), image: image.trim(), key,
+    inlineEnabled: data.inlineEnabled === true,
+  };
 }
 
 export async function settings(path = file) {
@@ -40,14 +44,15 @@ export async function settings(path = file) {
   }
 }
 
-export function masked({ base, text, image, key }) {
-  return { base, text, image, hasKey: Boolean(key) };
+export function masked({ base, text, image, key, inlineEnabled }) {
+  return { base, text, image, hasKey: Boolean(key), inlineEnabled: inlineEnabled === true };
 }
 
 export async function configure(data, path = file) {
   const old = await settings(path);
   const next = validate({ ...data, key: data.key?.trim() || '' });
   if (!next.key && old.base === next.base && !data.clear) next.key = old.key;
+  if (data.inlineEnabled === undefined && old.base === next.base) next.inlineEnabled = old.inlineEnabled;
   await writeJSON(path, next);
   return masked(next);
 }

@@ -77,7 +77,7 @@ export function createRemote(config, execute = connection(config)) {
   }
 
   return {
-    root, host, dir, origin,
+    root, host, dir, origin, sshRevision: config.sshRevision, ip: config.ip,
     check: local.check,
     publish: (request) => submit('publish', request),
     restore: (request) => submit('restore', request),

@@ -4,11 +4,16 @@ set -eu
 cd -- "${0:A:h:h:h}"
 
 fail() { print -ru2 -- "$1"; exit 1; }
+project=$(/usr/bin/stat -f '%d:%i' .)
 local_get() {
   /usr/bin/curl -qfs --noproxy '*' --max-time 2 "http://127.0.0.1:$1"
 }
 studio_ready() {
-  [[ $(local_get '4322/api/health' | /usr/bin/plutil -extract ok raw -o - - 2>/dev/null) == true ]]
+  local health running
+  health=$(local_get '4322/api/health') || return 1
+  [[ $(/usr/bin/plutil -extract ok raw -o - - <<<"$health" 2>/dev/null) == true ]] || return 1
+  running=$(/usr/bin/plutil -extract project raw -o - - <<<"$health" 2>/dev/null) || running=''
+  [[ "$running" == "$project" ]] || fail '另一个项目或旧版创作台仍在运行。请先保存文章并停止原来的本地服务，再打开此目录中的应用。'
 }
 
 find_node() {

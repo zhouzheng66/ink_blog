@@ -1,0 +1,33 @@
+---
+interface Props { female: boolean }
+const { female } = Astro.props;
+const centers = female ? ['481 585', '724 621'] : ['481 585', '726 625'];
+const lenses = female
+  ? 'M380 570L385 532Q399 528 421 534Q465 507 532 544L529 618Q500 651 422 617ZM671 618Q680 531 793 581L823 600L795 662Q691 693 671 618Z'
+  : 'M398 574Q414 507 521 536Q564 560 524 628Q505 653 429 624ZM671 618Q705 541 779 582Q839 610 782 667Q703 690 671 618Z';
+const lashes = female
+  ? ['M-75 0Q-48-59 2-43M-67-9Q-87-9-93-18M-59-21Q-80-22-89-35',
+    'M-12-40Q38-61 65-7M56-19Q72-19 80-32M45-30Q60-32 67-44']
+  : ['M-60-13Q-38-53 5-42', 'M-10-40Q36-59 64-21'];
+---
+<!-- 隐去静态眼睛，由各自的眼睑、瞳孔和高光接管视线。 -->
+<path fill={female ? '#fedebb' : '#fddbb7'} d={lenses}/>
+{centers.map((center, i) => (
+  <g transform={`translate(${center}) rotate(10)`}>
+    <g class="dizzy-lens" transform="translate(0 -5)">
+      <use class:list={['expression', 'dizzy-eye', { right: i === 1 }]} href="#zhou-spiral"/>
+    </g>
+    <g class={i ? 'eyelids eye-right' : 'eyelids'}>
+      <use class="expression lift-eye" href="#zhou-startled-eye"/>
+      <g class="pupil">
+        <use class="expression lift-pupil" href="#zhou-startled-pupil"/>
+        <ellipse rx="34" ry={female ? 43 : 41} fill="#11152e"/>
+        <ellipse cx={i ? -6 : 3} cy="-22" rx="10.4" ry="10" fill="#fffefa"/>
+        <path d={lashes[i]} stroke="#14132d" stroke-width="11"/>
+        <use class="expression heart-eye" href="#zhou-love"/>
+        <use class="expression star-eye" href="#zhou-star-eye"/>
+      </g>
+    </g>
+    <path class={i ? 'lid lid-right' : 'lid'} d="M-46 6Q-5-38 44 4" stroke="#151831" stroke-width="16"/>
+  </g>
+))}

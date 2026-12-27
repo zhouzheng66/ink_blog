@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { checkPending } from './pending-runtime.mjs';
 import { compose, privilege } from './transport.mjs';
 
 export function inspectServer(dir, origins) {
@@ -9,6 +10,9 @@ if test -e ${dir}; then
   test -d ${dir} && test -w ${dir} && test -r ${dir} || { echo occupied; exit; }
   cd ${dir}
   if test -f .ink-runtime/compose.json; then
+    if test "$(cat .ink-runtime/gateway 2>/dev/null)" != nginx-v1; then
+      ${checkPending(dir, origins)}
+    fi
     test "$(cat .ink-runtime/origins)" = '${origins.join(',')}' || { echo mismatch; exit; }
   elif test -n "$(ls -A)"; then echo occupied; exit; fi
 fi
@@ -17,7 +21,7 @@ elif ! command -v docker >/dev/null || ! ink_docker compose version >/dev/null 2
 elif ! ink_docker info >/dev/null 2>&1; then echo docker
 elif test -f ${dir}/.ink-runtime/compose.json; then
   services=$(${compose} ps --status running --services)
-  if test "$(echo "$services" | sort | xargs)" = "backend web"; then echo ready
+  if test "$(echo "$services" | sort | xargs)" = backend; then echo ready
   else echo stopped; fi
 else echo fresh $(id -u):$(id -g); fi`;
 }

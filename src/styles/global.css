@@ -79,7 +79,7 @@ a:hover, button:hover, summary:hover { color: var(--accent) }
   font-size: .875rem;
 }
 .foot-row a { gap: 6px; min-height: 44px }
-.foot-row span { margin-right: auto; font-family: var(--display) }
+.foot-row span { min-width: 0; margin-right: auto; overflow-wrap: anywhere; font-family: var(--display) }
 @media (max-width: 959px) {
   .shell { width: calc(100% - 56px) }
 }

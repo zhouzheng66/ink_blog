@@ -1,7 +1,19 @@
 import sharp from 'sharp';
 
-async function post({ base, key }, endpoint, body, limit, signal) {
+async function post({ base, key, recordUsage }, endpoint, body, limit, signal) {
   if (!key && new URL(base).hostname === 'api.openai.com') throw Error('请先在「AI 设置」保存 API 密钥');
+  signal?.throwIfAborted();
+  let result;
+  try {
+    result = await send(base, key, endpoint, body, limit, signal);
+    return result;
+  } finally {
+    // 已发出的请求即使取消或返回格式不符合任务要求也计一次。模型未报告的用量留空。
+    await recordUsage?.(result?.usage);
+  }
+}
+
+async function send(base, key, endpoint, body, limit, signal) {
   const headers = { 'content-type': 'application/json' };
   if (key) headers.authorization = 'Bearer ' + key;
   let response;
@@ -11,6 +23,7 @@ async function post({ base, key }, endpoint, body, limit, signal) {
       signal: signal ?? AbortSignal.timeout(endpoint.startsWith('images') ? 240000 : 90000),
     });
   } catch {
+    if (signal?.aborted && signal.reason?.name === 'AbortError') throw signal.reason;
     throw Error('连接失败或超时，请核对接口地址、网络与本机模型服务');
   }
   if (!response.ok) {
@@ -29,14 +42,19 @@ async function post({ base, key }, endpoint, body, limit, signal) {
   catch { throw Error('接口未返回有效 JSON，请检查兼容接口地址'); }
 }
 
-export async function chat(config, system, input, signal) {
-  const data = await post(config, 'chat/completions', {
+export async function chat(config, system, input, signal, { trim = true, maxTokens } = {}) {
+  const body = {
     model: config.text,
     messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(input) }],
-  }, 2_000_000, signal);
+  };
+  if (maxTokens) {
+    const key = new URL(config.base).hostname === 'api.openai.com' ? 'max_completion_tokens' : 'max_tokens';
+    body[key] = maxTokens;
+  }
+  const data = await post(config, 'chat/completions', body, 2_000_000, signal);
   const text = data.choices?.[0]?.message?.content;
-  if (typeof text !== 'string' || !text.trim()) throw Error('模型没有返回可用文本');
-  return text.trim();
+  if (typeof text !== 'string' || (trim && !text.trim())) throw Error('模型没有返回可用文本');
+  return trim ? text.trim() : text;
 }
 
 export async function cover(config, input) {

@@ -10,6 +10,8 @@ export const articleSchema = z
     title: z.string().trim().min(1, '请填写文章标题'),
     status: z.enum(['draft', 'published']).default('draft'),
     summary: z.string().trim().default(''),
+    category: z.string().trim().optional(),
+    seriesOrder: z.number().int().positive().optional(),
     tags: z
       .array(z.string().trim())
       .default([])

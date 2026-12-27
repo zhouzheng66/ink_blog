@@ -10,7 +10,7 @@ extension Studio: WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
 
     func showPreview(_ url: URL) {
         guard url.scheme == "http", url.host == "127.0.0.1",
-              [4321, 4333, 4334, 4335].contains(url.port ?? 0) else { return }
+              [4321, 4334, 4335].contains(url.port ?? 0) else { return }
         if preview == nil {
             let panel = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1040, height: 740),
                                  styleMask: [.titled, .closable, .miniaturizable, .resizable],

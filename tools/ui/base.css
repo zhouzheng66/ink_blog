@@ -110,7 +110,7 @@ svg { flex: none; }
 }
 #new:hover, #save:hover { background: #ffe48a; }
 #new:active, #save:active { box-shadow: none; transform: translate(1px, 1px); }
-.quiet, .filters button, #switch {
+.quiet, .filters button {
   border: none;
   padding: 0;
   background: none;

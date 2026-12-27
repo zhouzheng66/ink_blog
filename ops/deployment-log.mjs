@@ -24,7 +24,7 @@ function cleaner({ host = '', origin = '', dir, username, password }, secrets) {
       return '';
     }
     if (!line || progress.test(line) || command.test(line)) return '';
-    if (/^(?:fresh \d+:\d+|stopped|ready|mismatch|occupied|docker|rsync|\.install-[a-z0-9]{8})$/i.test(line)) return '';
+    if (/^(?:(?:fresh|pending) \d+:\d+|stopped|ready|mismatch|occupied|legacy|created|unchanged|docker|rsync|\.install-[a-z0-9]{8})$/i.test(line)) return '';
     if (/^\[\+\] (?:Pulling|Running|Building) \d+\/\d+/.test(line)) return '';
     if (/Command failed:|\b(?:ssh|rsync) -[a-zA-Z]\b|\bink_secret\b/.test(line)) return '';
     if (credentials.test(line)) return '[已隐藏含凭据的日志]';

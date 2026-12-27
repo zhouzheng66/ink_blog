@@ -9,6 +9,7 @@ import { connection, remember } from '../ops/auth.mjs';
 import { createRemote, remoteSettings } from '../ops/adapter.mjs';
 import { deploy } from '../ops/deploy.mjs';
 import { publicOrigins } from '../ops/remote-config.mjs';
+import { fakeNginx } from './fixtures/nginx.mjs';
 
 const sample = `Host blog backup
   HostName 192.0.2.33
@@ -62,11 +63,11 @@ test('域名留空采用配置 IP，配置域名后同时生成两个访问入�
   const origins = ['https://blog.mydomain.test', 'http://192.0.2.33'];
   assert.deepEqual(publicOrigins(config), origins);
   const probes = [];
-  const report = await deploy(config, true, async (bin, args) => {
+  const report = await deploy(config, true, fakeNginx(async (bin, args) => {
     assert.equal(args.at(-2), 'blog');
     assert.ok(args.at(-1).includes(origins.join(',')));
     return { stdout: 'ready' };
-  }, async url => { probes.push(url); return true; });
+  }), async url => { probes.push(url); return true; }, { acceptTerms: true });
   assert.deepEqual(report.origins, origins);
   assert.deepEqual(probes, origins);
   const client = createRemote(config, async (bin, args) => {

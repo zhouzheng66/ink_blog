@@ -1,5 +1,6 @@
 @import './deploy-progress.css';
 @import './ssh-hosts.css';
+@import './ai-usage.css';
 #server-settings { margin-left: auto; }
 #ai-settings { margin-left: 10px; color: var(--accent); }
 #home { margin-left: 18px; }
@@ -14,6 +15,12 @@ dialog:has(.ai) { width: min(620px, calc(100vw - 32px)); }
   border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; line-height: 1.55;
 }
 .ai textarea { resize: vertical; }
+.ai .inline-option {
+  grid-template-columns: auto 1fr; align-items: start; gap: 10px;
+  padding: 12px; background: var(--accent-bg); border-radius: 9px; cursor: pointer;
+}
+.inline-option input { width: 16px; height: 16px; margin: 4px 0; accent-color: var(--accent); }
+.inline-option small { display: block; margin-top: 3px; font-weight: normal; }
 .ai .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ai footer { margin-top: 0; }
 .ai .notice { color: var(--accent); white-space: pre-line; }
@@ -37,7 +44,6 @@ dialog:has(.ai) { width: min(620px, calc(100vw - 32px)); }
 }
 #deploy-panel { border-top: 1px solid var(--line); padding-top: 14px; }
 #dest { overflow-wrap: anywhere; }
-#deploy-result:has(#trust-server[hidden] + #use-server[hidden]) { display: none; }
 #save-remote { margin-right: auto; }
 @media (max-width: 520px) {
   #deploy-panel footer:first-of-type { display: grid; grid-template-columns: 1fr 1fr; }

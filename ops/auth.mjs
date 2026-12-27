@@ -94,9 +94,9 @@ export function connection(config, trusted, profiles = sshProfiles) {
     }
     else throw Error('不支持的传输方式');
     const run = async env => {
-      const { onOutput, ...limits } = options || {};
+      const { onOutput, sensitive, ...limits } = options || {};
       const task = execute(bin, env ? argv : args, { ...limits, env });
-      if (onOutput) {
+      if (onOutput && !sensitive) {
         for (const stream of ['stdout', 'stderr']) {
           task.child[stream]?.setEncoding('utf8').on('data', chunk => onOutput(chunk, stream));
         }
@@ -113,7 +113,7 @@ export function connection(config, trusted, profiles = sshProfiles) {
       return result;
     } catch (error) {
       if (error.fingerprint) throw error;
-      const detail = error.stderr || error.stdout || '';
+      const detail = error.stderr || (!options?.sensitive && error.stdout) || '';
       if (error.code === 'ENOENT') throw Error('本机未找到 ' + bin + '，请先检查安装路径。');
       if (/Permission denied .*publickey|Permission denied .*password/i.test(detail))
         throw Error('SSH 登录失败，请检查用户名、本机私钥或重新填写服务器密码。');
