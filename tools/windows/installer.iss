@@ -31,7 +31,7 @@ Source: "{#Stage}\public\*"; DestDir: "{app}\public"; Flags: onlyifdoesntexist r
 [Icons]
 Name: "{group}\Ink Blog"; Filename: "{app}\InkBlog.exe"; WorkingDir: "{app}"
 Name: "{group}\Ink Blog - Files"; Filename: "{app}"
-Name: "{autodesktop}\Ink Blog"; Filename: "{app}\InkBlog.exe"; WorkingDir: "{app}"
+Name: "{autodesktop}\Ink Blog"; Filename: "{app}\InkBlog.exe"; WorkingDir: "{app}"; Check: not WizardSilent
 
 [Run]
 Filename: "{app}\InkBlog.exe"; Description: "Start Ink Blog"; Flags: postinstall nowait skipifsilent

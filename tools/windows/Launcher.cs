@@ -129,7 +129,7 @@ namespace InkBlog
             try
             {
                 server.Start();
-                await Task.Run(server.WaitUntilReady);
+                await Task.Run(new Action(server.WaitUntilReady));
                 if (IsDisposed) return;
                 status.Text = "已就绪   ·   创作台 4322   /   博客 4321";
                 studio.Enabled = home.Enabled = true;

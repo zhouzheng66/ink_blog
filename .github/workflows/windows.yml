@@ -61,3 +61,18 @@ jobs:
             Write-Output "::error title=Packaging::$_ $($_.ScriptStackTrace)"
             throw
           }
+      - name: Verify installed and portable editions
+        run: |
+          try {
+            ./tools/windows/verify.ps1 -Work "$env:RUNNER_TEMP/ink-pack"
+          } catch {
+            Write-Output "::error title=Package tests::$_ $($_.ScriptStackTrace)"
+            throw
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ink-windows-x64
+          path: ${{ runner.temp }}/ink-pack/out/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
