@@ -9,6 +9,8 @@ const fingerprint = (text) => createHash('sha256').update(text).digest('hex');
 function directory(slug) {
   if (typeof slug !== 'string' || slug.length > 100 || !slugRule.test(slug))
     throw Error('网址短名只能使用小写字母、数字和单连字符');
+  if (process.platform === 'win32' && /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(slug))
+    throw Error('此网址短名是 Windows 保留名称，请换一个');
   return join(base, slug);
 }
 export function fields(raw) {
@@ -23,7 +25,7 @@ export async function readPost(slug, now = Date.now()) {
   try {
     if (!(await lstat(dir)).isDirectory() || !(await lstat(file)).isFile()) throw Error('无效的文章路径');
     const source = await readFile(file, 'utf8');
-    const parts = /^---\r?\n([^]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(source);
+    const parts = /^\uFEFF?---\r?\n([^]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(source);
     if (!parts) throw Error('请在文件顶部填写 YAML 文章信息');
     const meta = fields(parse(parts[1]));
     return {
@@ -74,7 +76,7 @@ export async function savePost(data, isNew) {
   const tmp = join(dir, '.' + randomUUID() + '.tmp');
   try {
     if (isNew) await mkdir(join(dir, 'images'));
-    const previous = existing ? parse((await readFile(file, 'utf8')).split(/^---\s*$/m)[1]) : {};
+    const previous = existing ? parse((await readFile(file, 'utf8')).split(/^\uFEFF?---\s*$/m)[1]) : {};
     const raw =
       '---\n' + stringify({ ...previous, ...meta }, { lineWidth: 0 }) + '---\n\n' + body.trimEnd() + '\n';
     await writeFile(tmp, raw, { flag: 'wx' });

@@ -1,0 +1,8 @@
+# Windows 签出后，需要上传至 Linux 的脚本和站点源文件保持原有换行。
+*.sh text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.md text eol=lf
+*.astro text eol=lf
+*.ps1 text eol=crlf
+*.iss text eol=crlf

@@ -1,5 +1,5 @@
 import { constants } from 'node:fs';
-import { open, realpath, stat } from 'node:fs/promises';
+import { lstat, open, realpath, stat } from 'node:fs/promises';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 
@@ -32,7 +32,7 @@ const types = {
 export function safePath(root, name) {
   const file = resolve(root, '.' + name);
   if (
-    !name.startsWith('/') || name.startsWith('//') || /[\\\x00-\x1F]/.test(name) ||
+    !name.startsWith('/') || name.startsWith('//') || /[:\\\x00-\x1F]/.test(name) ||
     name.split('/').some((p) => p.startsWith('.')) ||
     !file.startsWith(resolve(root) + sep)
   ) {
@@ -43,6 +43,8 @@ export function safePath(root, name) {
 export async function send(res, file, status = 200) {
   const mime = types[extname(file).toLowerCase()];
   if (!mime) throw Error('无效的文件类型');
+  // Windows 没有 O_NOFOLLOW。目录首页和 404 页也必须是普通文件。
+  if (!constants.O_NOFOLLOW && !(await lstat(file)).isFile()) throw Error('无效的静态文件');
   const handle = await open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const info = await handle.stat();
@@ -58,7 +60,8 @@ async function siteRoot(path, shared) {
   const root = await realpath(path);
   if (shared) {
     const base = await realpath(dirname(path));
-    if (root !== join(base, basename(path)) && !/^releases\/r[0-9a-z]{8,24}\/site$/.test(relative(base, root)))
+    const location = relative(base, root).split(sep).join('/');
+    if (root !== join(base, basename(path)) && !/^releases\/r[0-9a-z]{8,24}\/site$/.test(location))
       throw Error('网站版本路径无效');
   }
   return root;

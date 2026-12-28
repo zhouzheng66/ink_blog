@@ -1,0 +1,36 @@
+name: Windows x64
+on:
+  push:
+    branches: ['windows/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      ASTRO_DISABLE_UPDATE_CHECK: 'true'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          architecture: x64
+          package-manager-cache: false
+      - name: Check Windows toolchain
+        shell: pwsh
+        run: |
+          Get-Item "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          Get-Command 7z.exe
+          node -p "process.version + ' ' + process.platform + '-' + process.arch"
+      - run: npm ci --no-audit --no-fund
+      - name: Windows native tests
+        run: node --test tests/content.test.mjs tests/windows-*.test.mjs tests/profile.test.mjs tests/studio-publishing.test.mjs tests/deployment-log.test.mjs tests/pixel-wall.test.mjs tests/preview-images.test.mjs
+      - run: npm run typecheck
+      - run: npm run build

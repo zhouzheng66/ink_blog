@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { copyFile, lstat, mkdir, readFile, readlink, readdir, rename, rm, symlink, utimes } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { digest, readJson, writeJson } from './files.mjs';
 
 export function newId() {
@@ -27,7 +27,7 @@ export function createStore(root) {
       if (error.code === 'ENOENT') return null;
       throw error;
     }
-    const id = link.split('/').at(-2);
+    const id = basename(dirname(link));
     if (resolve(root, link) !== release(id)) throw new Error('当前版本链接异常，已停止发布');
     return id;
   }
@@ -127,7 +127,7 @@ export function createStore(root) {
     for (const entry of entries) {
       if (!entry.isFile()) continue;
       const path = join(entry.parentPath, entry.name);
-      const key = '_astro/' + path.slice(assets.length + 1);
+      const key = '_astro/' + path.slice(assets.length + 1).split(sep).join('/');
       if (!used.has(key) && (await lstat(path)).mtimeMs < weekAgo) await rm(path);
     }
   }

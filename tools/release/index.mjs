@@ -13,6 +13,7 @@ async function buildSite(output, id, origin) {
   try {
     await execute(process.execPath, ['tools/build.mjs', output], {
       cwd: workspace,
+      windowsHide: true,
       env: { ...process.env, INK_SITE: origin, INK_VERSION: id, FORCE_COLOR: '0' },
       maxBuffer: 8 * 1024 * 1024,
       timeout: 120_000,
