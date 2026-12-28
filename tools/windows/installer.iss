@@ -17,7 +17,11 @@ UninstallDisplayIcon={app}\InkBlog.exe
 OutputDir={#Output}
 OutputBaseFilename=Ink-Blog-v{#Version}-Windows-x64-{#Edition}
 SetupIconFile={#Stage}\runtime\Ink.ico
+#if Edition == "Lite"
+Compression=lzma2/ultra64
+#else
 Compression=lzma2/fast
+#endif
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=no
