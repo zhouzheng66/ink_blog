@@ -7,7 +7,7 @@
 | 文件后缀 | 使用方法 | 适用场景 |
 | --- | --- | --- |
 | Lite.exe | 双击安装，使用桌面或开始菜单快捷方式 | 日常写作、预览和发布 |
-| Full.exe | 与轻量版共用安装目录 | 服务器拉取 Docker 镜像困难时，使用随包附带的 Linux AMD64、ARM64 版 Node 和 Nginx 镜像 |
+| Full.exe | 与轻量版共用安装目录 | 额外内置 Linux AMD64、ARM64 版 Node 和 Nginx 镜像 |
 | Portable.zip | 完整解压到可写的短路径，如 D:\Blog，再运行 InkBlog\InkBlog.exe | 免安装，功能与轻量版一致 |
 
 在下载目录打开 PowerShell，运行以下命令，对照同一发行版中的 Windows 校验清单。分卷文件请先按发布页说明合并。
@@ -30,6 +30,6 @@ Get-FileHash .\Ink-Blog-v1.0.0-Windows-x64-*.exe, .\Ink-Blog-v1.0.0-Windows-x64-
 
 ## 部署
 
-使用系统 OpenSSH 客户端和 SCP。请先在 PowerShell 中连接目标主机，独立核对主机指纹并确认密钥登录成功。加密私钥需先加载到 ssh-agent。创作台的密码栏仅用于远端 sudo。轻量版和便携版在服务器无法拉取镜像时需要本机能连接 Docker Hub。完整版仍需联网连接目标服务器并按需安装服务器软件。详见项目内的 `ops/README.md`。
+使用系统 OpenSSH 客户端和 SCP。请先在 PowerShell 中连接目标主机，独立核对主机指纹并确认密钥登录成功。加密私钥需先加载到 ssh-agent。创作台的密码栏仅用于远端 sudo。轻量版和便携版在服务器无法拉取镜像时需要本机能连接 Docker Hub。完整版可在服务器拉取失败时直接中转随包附带的 Node 镜像。服务器上的 Nginx 仍通过系统软件包安装，部署时需要联网。详见项目内的 `ops/README.md`。
 
 本次补发保留原 v1.0.0 标签。各包根目录的 `WINDOWS-SOURCE.txt` 记录对应的源码提交。

@@ -3,6 +3,11 @@ on:
   push:
     branches: ['windows/**']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: '验证通过后，将 Windows 三个包和校验清单追加至 v1.0.0（仅限 main）'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -40,7 +45,6 @@ jobs:
             throw
           }
       - name: Windows native tests
-        if: ${{ !cancelled() }}
         run: |
           node --test --test-reporter=spec tests/content.test.mjs tests/windows-*.test.mjs tests/profile.test.mjs tests/studio-publishing.test.mjs tests/deployment-log.test.mjs tests/pixel-wall.test.mjs tests/preview-images.test.mjs tests/ai.test.mjs tests/ai-usage.test.mjs tests/image-archive.test.mjs 2>&1 | Tee-Object -Variable results
           if ($LASTEXITCODE) {
@@ -49,11 +53,8 @@ jobs:
             exit 1
           }
       - run: npm run typecheck
-        if: ${{ !cancelled() }}
       - run: npm run build
-        if: ${{ !cancelled() }}
       - name: Build Windows distributions
-        if: ${{ !cancelled() }}
         run: |
           try {
             ./tools/windows/pack.ps1 -Work "$env:RUNNER_TEMP/ink-pack"
@@ -76,3 +77,49 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: ink-windows-x64
+          path: out
+      - name: Append verified Windows assets to v1.0.0
+        working-directory: out
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          prefix=Ink-Blog-v1.0.0-Windows-x64
+          sha256sum --check --strict "$prefix-SHA256SUMS.txt"
+          files=("$prefix-Lite.exe" "$prefix-Full.exe" "$prefix-Portable.zip" "$prefix-SHA256SUMS.txt")
+          gh api "repos/$GH_REPO/releases/tags/v1.0.0" > ../release.json
+          jq -e '.draft == false and (.assets | all(.name | startswith("Ink-Blog-v1.0.0-Windows-x64-") | not))' ../release.json >/dev/null
+          gh release upload v1.0.0 "${files[@]}"
+          gh api "repos/$GH_REPO/releases/tags/v1.0.0" > ../updated.json
+          for file in "${files[@]}"; do
+            digest=$(sha256sum "$file" | cut -d ' ' -f1)
+            jq -e --arg name "$file" --arg sha "sha256:$digest" '.assets | any(.name == $name and .digest == $sha)' ../updated.json >/dev/null
+          done
+          jq -r '.body' ../updated.json > ../notes.md
+          cat >> ../notes.md <<'NOTES'
+
+          ## Windows 10 / 11 x64 补充发行
+
+          三个版本自带 Node.js 24 和运行依赖，启动器会打开默认浏览器。上面的安装步骤和 SHA256SUMS.txt 适用于 macOS。
+
+          - **Lite.exe 轻量版** 适合日常写作和发布，双击安装。
+          - **Full.exe 完整版** 另含 Linux AMD64、ARM64 的 Node.js 和 Nginx 部署镜像。
+          - **Portable.zip 便携版** 功能与轻量版相同，完整解压到可写目录后运行 `InkBlog.exe`。
+
+          Windows 程序未签名。请用 PowerShell 的 `Get-FileHash` 对照 **Ink-Blog-v1.0.0-Windows-x64-SHA256SUMS.txt** 校验。部署使用系统 OpenSSH 和密钥登录。切换版本前请保存稿件、退出启动器并备份项目。
+          NOTES
+          echo >> ../notes.md
+          echo "原标签保持不变。[Windows 构建源码](https://github.com/$GH_REPO/tree/$GITHUB_SHA) · [安装和迁移说明](https://github.com/$GH_REPO/blob/$GITHUB_SHA/docs/windows.md) · [测试记录](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID)" >> ../notes.md
+          gh release edit v1.0.0 --notes-file ../notes.md

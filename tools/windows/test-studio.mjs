@@ -32,6 +32,27 @@ async function api(action, data = {}) {
   return response.json();
 }
 
+// 在构建机的 Edge 中使用真实创作台，核对 Windows 快捷键确实写进解压目录。
+async function checkBrowser() {
+  const { chromium } = await import('playwright');
+  const browser = await chromium.launch({ channel: 'msedge' });
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(15000);
+    await page.goto(studio);
+    await page.locator('.title[data-edit="' + slug + '"]').click();
+    const body = page.locator('#body');
+    await body.waitFor();
+    const updated = (await body.inputValue()).trimEnd() + '\n\n从 Edge 保存';
+    await body.fill(updated);
+    const saved = page.waitForResponse(studio + '/api/save');
+    await body.press('Control+s');
+    assert.equal((await saved).status(), 200);
+    assert.equal((await api('read', { slug })).body.trimEnd(), updated);
+    console.log('PASS: Edge Ctrl+S');
+  } finally { await browser.close(); }
+}
+
 async function check(pid) {
   const health = await (await get(studio + '/api/health')).json();
   const dir = await lstat(root, { bigint: true });
@@ -90,6 +111,7 @@ try {
   const [line] = await Promise.race([once(lines, 'line', { signal: AbortSignal.timeout(145000) }), closed.then(() => [''])]);
   assert.match(line, /^INK_BLOG_READY \d+$/, '启动器未返回服务进程号');
   await check(Number(line.split(' ')[1]));
+  if (process.argv.includes('--edge')) await checkBrowser();
 } finally {
   if (!app.stdin.destroyed) app.stdin.end('stop\n');
   const code = await closed;

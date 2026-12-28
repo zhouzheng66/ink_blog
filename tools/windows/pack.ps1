@@ -8,7 +8,12 @@ $work = (New-Item -ItemType Directory -Path $Work).FullName
 $stage = (New-Item -ItemType Directory -Path "$work/InkBlog").FullName
 $out = (New-Item -ItemType Directory -Path "$work/out").FullName
 # 只导出 Git 提交中的运行文件，不复制本机工作区、草稿、测试输出或 SSH 配置。
-git archive --format=tar --output="$work/source.tar" HEAD -- src public tools ops package.json package-lock.json astro.config.mjs tsconfig.json README.md docs/windows.md .gitignore
+$files = @(
+    'src', 'public', 'ops', 'package.json', 'package-lock.json', 'astro.config.mjs', 'tsconfig.json',
+    'tools/ai', 'tools/build.mjs', 'tools/content.mjs', 'tools/release', 'tools/start.mjs',
+    'tools/studio', 'tools/ui', 'tools/wall', 'README.md', 'docs/windows.md', '.gitignore'
+)
+git archive --format=tar --output="$work/source.tar" HEAD -- $files
 tar.exe -xf "$work/source.tar" -C $stage
 & "$PSScriptRoot/compile.ps1" -Root $stage
 git rev-parse HEAD | Set-Content "$stage/WINDOWS-SOURCE.txt" -Encoding ascii

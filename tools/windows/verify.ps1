@@ -37,18 +37,23 @@ function Test-InkPackage([string]$Root, [string]$Edition) {
 }
 
 # 便携版在真实解压目录运行，避免使用打包机的 node_modules 和本地稿件。
-7z.exe x -y -bso0 "-o$sandbox" "$out/$prefix-Portable.zip"
-$portable = Join-Path $sandbox 'InkBlog'
-Test-InkPackage $portable 'Portable'
+# 仅保留系统工具，避免全局的 Node.js 或 npm 掩盖缺少的依赖。
+$zipTool = (Get-Command 7z.exe -CommandType Application | Select-Object -First 1).Source
+$oldPath = $env:PATH
 try {
-    node "$PSScriptRoot/test-studio.mjs" $portable
-} catch {
-    Get-Content -LiteralPath "$portable/.ink/windows-launcher.log" -Tail 30
-    throw
-}
-Push-Location -LiteralPath $portable
-try {
-    $check = @'
+    $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+    & $zipTool x -y -bso0 "-o$sandbox" "$out/$prefix-Portable.zip"
+    $portable = Join-Path $sandbox 'InkBlog'
+    Test-InkPackage $portable 'Portable'
+    try {
+        & "$portable/runtime/node.exe" "$PSScriptRoot/test-studio.mjs" $portable --edge
+    } catch {
+        Get-Content -LiteralPath "$portable/.ink/windows-launcher.log" -Tail 30
+        throw
+    }
+    Push-Location -LiteralPath $portable
+    try {
+        $check = @'
 import { resolve } from 'node:path';
 import { createPublisher } from './tools/release/index.mjs';
 const { nextCount, skipped, warnings, files } = await createPublisher({
@@ -57,43 +62,44 @@ const { nextCount, skipped, warnings, files } = await createPublisher({
 console.log({ nextCount, skipped, warnings, files });
 if (nextCount !== 87 || skipped !== 0 || warnings.length) throw Error('Unexpected site validation result');
 '@
-    & './runtime/node.exe' --input-type=module -e $check
-} finally { Pop-Location }
+        & './runtime/node.exe' --input-type=module -e $check
+    } finally { Pop-Location }
 
-# 两个安装包共用 AppId。逐一安装和卸载，拒绝覆盖机器上已有的安装。
-foreach ($edition in 'Lite', 'Full') {
-    if (Test-Path -LiteralPath $uninstallKey) { throw 'Ink Blog is already installed. Use a clean Windows runner.' }
-    $target = Join-Path $sandbox $edition
-    $setupFile = Join-Path $out "$prefix-$edition.exe"
-    $uninstaller = Join-Path $target 'unins000.exe'
-    Invoke-InkSetup $setupFile "$edition-install" $target
-    try {
-        Test-InkPackage $target $edition
-        $preserve = @{}
-        foreach ($relative in 'src/content/posts/bitcoin-ordinals/index.md', 'src/config/profile.json', 'public/mark.svg') {
-            $file = Join-Path $target $relative
-            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing seed file: $file" }
-            Add-Content -LiteralPath $file -Value '   ' -Encoding utf8
-            $preserve[$file] = (Get-FileHash -LiteralPath $file).Hash
+    # 两个安装包共用 AppId。逐一安装和卸载，拒绝覆盖机器上已有的安装。
+    foreach ($edition in 'Lite', 'Full') {
+        if (Test-Path -LiteralPath $uninstallKey) { throw 'Ink Blog is already installed. Use a clean Windows runner.' }
+        $target = Join-Path $sandbox $edition
+        $setupFile = Join-Path $out "$prefix-$edition.exe"
+        $uninstaller = Join-Path $target 'unins000.exe'
+        Invoke-InkSetup $setupFile "$edition-install" $target
+        try {
+            Test-InkPackage $target $edition
+            $preserve = @{}
+            foreach ($relative in 'src/content/posts/bitcoin-ordinals/index.md', 'src/config/profile.json', 'public/mark.svg') {
+                $file = Join-Path $target $relative
+                if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing seed file: $file" }
+                Add-Content -LiteralPath $file -Value '   ' -Encoding utf8
+                $preserve[$file] = (Get-FileHash -LiteralPath $file).Hash
+            }
+            $custom = Join-Path $target 'public/my-resource.txt'
+            Set-Content -LiteralPath $custom -Value '用户自定义文件' -Encoding utf8
+            $preserve[$custom] = (Get-FileHash -LiteralPath $custom).Hash
+            $removed = Join-Path $target 'src/content/posts/chai-assertions'
+            Move-Item -LiteralPath $removed -Destination (Join-Path $sandbox "$edition-removed")
+            Invoke-InkSetup $setupFile "$edition-reinstall" $target
+            if (Test-Path -LiteralPath "$removed/index.md") { throw "$edition restored a removed article" }
+            foreach ($file in $preserve.Keys) {
+                if ((Get-FileHash -LiteralPath $file).Hash -ne $preserve[$file]) { throw "Reinstall changed $file" }
+            }
+        } finally {
+            if (Test-Path -LiteralPath $uninstaller) { Invoke-InkSetup $uninstaller "$edition-uninstall" }
         }
-        $custom = Join-Path $target 'public/my-resource.txt'
-        Set-Content -LiteralPath $custom -Value '用户自定义文件' -Encoding utf8
-        $preserve[$custom] = (Get-FileHash -LiteralPath $custom).Hash
-        $removed = Join-Path $target 'src/content/posts/chai-assertions'
-        Move-Item -LiteralPath $removed -Destination (Join-Path $sandbox "$edition-removed")
-        Invoke-InkSetup $setupFile "$edition-reinstall" $target
-        if (Test-Path -LiteralPath "$removed/index.md") { throw "$edition restored a removed article" }
+        if (Test-Path -LiteralPath "$target/InkBlog.exe") { throw "$edition did not uninstall" }
         foreach ($file in $preserve.Keys) {
-            if ((Get-FileHash -LiteralPath $file).Hash -ne $preserve[$file]) { throw "Reinstall changed $file" }
+            if ((Get-FileHash -LiteralPath $file).Hash -ne $preserve[$file]) { throw "Uninstall changed $file" }
         }
-    } finally {
-        if (Test-Path -LiteralPath $uninstaller) { Invoke-InkSetup $uninstaller "$edition-uninstall" }
     }
-    if (Test-Path -LiteralPath "$target/InkBlog.exe") { throw "$edition did not uninstall" }
-    foreach ($file in $preserve.Keys) {
-        if ((Get-FileHash -LiteralPath $file).Hash -ne $preserve[$file]) { throw "Uninstall changed $file" }
-    }
-}
+} finally { $env:PATH = $oldPath }
 
 $checksums = foreach ($suffix in 'Lite.exe', 'Full.exe', 'Portable.zip') {
     $name = "$prefix-$suffix"
