@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import { digest } from '../tools/release/files.mjs';
 import { listSshHosts } from './ssh-hosts.mjs';
 import { usableIPv4 } from './remote-config.mjs';
+import { systemTool } from './windows.mjs';
 
 const execute = promisify(execFile);
 const changed = '本机 SSH 配置已变化，请刷新主机列表并核对后重新保存。';
@@ -16,7 +17,8 @@ const changed = '本机 SSH 配置已变化，请刷新主机列表并核对后�
 async function effective(alias, configPath) {
   const args = ['-G', ...(configPath ? ['-F', configPath] : []), '--', alias];
   try {
-    const { stdout } = await execute('ssh', args, { timeout: 6000, maxBuffer: 1024 * 1024 });
+    const { stdout } = await execute(systemTool('ssh'), args,
+      { timeout: 6000, maxBuffer: 1024 * 1024, windowsHide: true });
     const lines = stdout.split(/\r?\n/);
     const field = name => lines.find(line => line.startsWith(name + ' '))?.slice(name.length + 1);
     const hostname = field('hostname');
@@ -48,7 +50,7 @@ async function hostIP(hostname, resolve) {
 async function identityPaths(files) {
   const paths = [...new Set(files.filter(path => path && path.toLowerCase() !== 'none'))];
   // 未指定 IdentityFile 时 ssh -G 返回所有默认候选。只用文件元数据排除不存在的默认项。
-  if (paths.length < 3 || !paths.every(path => /^~\/\.ssh\/id_[a-z0-9_]+$/i.test(path))) return paths;
+  if (paths.length < 3 || !paths.every(path => /^~[\\/]\.ssh[\\/]id_[a-z0-9_]+$/i.test(path))) return paths;
   const exists = await Promise.all(paths.map(path =>
     stat(join(homedir(), path.slice(2))).then(info => info.isFile(), () => false)));
   return paths.filter((_, index) => exists[index]);

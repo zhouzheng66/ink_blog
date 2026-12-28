@@ -21,7 +21,9 @@ test('密钥不回显、不跨地址复用，拒绝远端明文服务', async t 
   const safe = await configure(input, file);
   assert.equal(safe.hasKey, true);
   assert.equal(safe.key, undefined);
-  assert.equal((await stat(file)).mode & 0o777, 0o600);
+  const info = await stat(file);
+  assert.ok(info.isFile());
+  if (process.platform !== 'win32') assert.equal(info.mode & 0o777, 0o600);
   await configure(safe, file);
   assert.equal((await settings(file)).key, 'dummy');
   await assert.rejects(configure({ ...safe, base: 'http://provider.test/v1' }, file));

@@ -15,7 +15,7 @@ const steps = {
   install: ['安装或启动服务器依赖', 20],
   recheck: ['复查 Docker、Compose 和 rsync', 40],
   prepare: ['准备运行文件和暂存目录', 48],
-  upload: ['通过 rsync 上传运行文件', 55],
+  upload: ['上传运行文件', 55],
   activate: ['启用本次部署配置', 65],
   compose: ['检查服务器镜像并启动后端', 68],
   imagePlatform: ['检测服务器 Docker 架构', 70],

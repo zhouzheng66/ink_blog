@@ -1,6 +1,7 @@
 import { createDeploymentLog } from './deployment-log.mjs';
 import { sshProfiles } from './ssh-profile.mjs';
 import { ssh } from './transport.mjs';
+import { systemTool, windowsTransfer } from './windows.mjs';
 import { execFile } from 'node:child_process';
 import { createServer } from 'node:net';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -75,27 +76,34 @@ async function withPrompts(password, trusted, run) {
   }
 }
 
+function promptArguments(bin, args, password, ask) {
+  const flags = ['-o', 'BatchMode=no', '-o', 'NumberOfPasswordPrompts=1',
+    '-o', 'PreferredAuthentications=' + (password ? 'publickey,password' : 'publickey'),
+    '-o', 'FingerprintHash=sha256', '-o', 'StrictHostKeyChecking=' + (ask ? 'ask' : 'yes'),
+    '-o', 'ConnectTimeout=10'];
+  if (bin === 'ssh') return [...flags, ...args.slice(ssh.length)];
+  const argv = [...args];
+  const index = argv.indexOf('-e') + 1;
+  argv[index] = argv[index].replace(ssh.join(' '), flags.join(' '));
+  return argv;
+}
+
 export function connection(config, trusted, profiles = sshProfiles) {
   const password = hasPassword(config) ? session.password : '';
   let first = trusted !== undefined;
   return async (bin, args, options) => {
     // 复核别名，防止目标变化后把旧会话的密码或站点内容传给另一台服务器。
     if (config.sshAlias) await profiles.verify(config);
+    if (bin !== 'ssh' && bin !== 'rsync') throw Error('不支持的传输方式');
+    const windows = process.platform === 'win32';
     const ask = first && bin === 'ssh';
-    const method = password ? 'publickey,password' : 'publickey';
-    const flags = ['-o', 'BatchMode=no', '-o', 'NumberOfPasswordPrompts=1',
-      '-o', 'PreferredAuthentications=' + method, '-o', 'FingerprintHash=sha256',
-      '-o', 'StrictHostKeyChecking=' + (ask ? 'ask' : 'yes'), '-o', 'ConnectTimeout=10'];
-    const argv = [...args];
-    if (bin === 'ssh') argv.splice(0, ssh.length, ...flags);
-    else if (bin === 'rsync') {
-      const index = argv.indexOf('-e') + 1;
-      argv[index] = argv[index].replace(ssh.join(' '), flags.join(' '));
-    }
-    else throw Error('不支持的传输方式');
+    // 系统 OpenSSH 只使用已信任主机和密钥。Windows 密码仅通过 stdin 提供给 sudo。
+    const transport = windows ? await windowsTransfer(bin, args) : { bin, args };
     const run = async env => {
       const { onOutput, sensitive, ...limits } = options || {};
-      const task = execute(bin, env ? argv : args, { ...limits, env });
+      const argv = env ? promptArguments(bin, args, password, ask) : transport.args;
+      const task = execute(systemTool(transport.bin), argv,
+        { ...limits, env, cwd: transport.cwd, windowsHide: true });
       if (onOutput && !sensitive) {
         for (const stream of ['stdout', 'stderr']) {
           task.child[stream]?.setEncoding('utf8').on('data', chunk => onOutput(chunk, stream));
@@ -107,14 +115,20 @@ export function connection(config, trusted, profiles = sshProfiles) {
       return task;
     };
     try {
-      if (!password && !ask) return await run(undefined);
+      if (windows || (!password && !ask)) return await run(undefined);
       const result = await withPrompts(password, trusted, run);
       first = false;
       return result;
     } catch (error) {
       if (error.fingerprint) throw error;
       const detail = error.stderr || (!options?.sensitive && error.stdout) || '';
+      if (windows && error.code === 'ENOENT')
+        throw Error('找不到系统 OpenSSH 工具，请检查 Windows 可选功能中的 OpenSSH 客户端。');
       if (error.code === 'ENOENT') throw Error('本机未找到 ' + bin + '，请先检查安装路径。');
+      if (windows && /Host key verification failed/i.test(detail) && !/HOST IDENTIFICATION HAS CHANGED/i.test(detail))
+        throw Error('请先在 PowerShell 中用系统 ssh 连接此主机，独立核对并确认主机指纹后重试。');
+      if (windows && /Permission denied .*publickey|Permission denied .*password/i.test(detail))
+        throw Error('SSH 登录失败，请检查用户名和系统 OpenSSH 私钥或 ssh-agent。Windows 密码栏仅用于 sudo。');
       if (/Permission denied .*publickey|Permission denied .*password/i.test(detail))
         throw Error('SSH 登录失败，请检查用户名、本机私钥或重新填写服务器密码。');
       if (/sudo:|sudo password/i.test(detail))
@@ -123,7 +137,7 @@ export function connection(config, trusted, profiles = sshProfiles) {
         throw Error('SSH 主机指纹已变更，已停止连接。请先独立核对服务器身份。');
       const message = createDeploymentLog(config, [password]).redact(detail).slice(-700);
       if (error.killed) throw Error('连接或安装超时。' + message);
-      throw Error(message || '无法连接服务器，请检查 SSH 和 rsync。');
+      throw Error(message || (windows ? '无法连接服务器，请检查 Windows OpenSSH 和 SCP。' : '无法连接服务器，请检查 SSH 和 rsync。'));
     }
   };
 }

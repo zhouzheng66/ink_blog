@@ -77,5 +77,8 @@ test('读者来源可画一格，没有管理权限，外部来源不能访问�
     assert.equal((await post('/place', dot)).status, 200);
     assert.equal((await post('/manage', { version: 1, target: 0 })).status, 403);
     assert.equal((await fetch(base + '/state', { headers: { origin: 'https://example.org' } })).status, 403);
-  } finally { service.close(); }
+  } finally {
+    // 等待 SQLite 句柄释放后再由测试清理目录，Windows 不允许删除打开的文件。
+    await new Promise(resolve => service.close(resolve));
+  }
 });

@@ -75,7 +75,7 @@ async function studio(req, res, path) {
     "default-src 'self'; object-src 'none'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",
   );
   if (req.method === 'GET') {
-    if (path === '/api/health') return json(res, { ok: true, project });
+    if (path === '/api/health') return json(res, { ok: true, project, pid: process.pid });
     if (path === '/mark.svg') return send(res, 'public/mark.svg');
     if (profileAssets.has(path)) return send(res, profileAssets.get(path));
     if (/^\/[a-z-]+\.(css|js)$/.test(path)) return send(res, safePath('tools/ui', path));

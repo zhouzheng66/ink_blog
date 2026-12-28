@@ -36,6 +36,7 @@ function cleaner({ host = '', origin = '', dir, username, password }, secrets) {
       .replace(/[a-zA-Z0-9_+\/-]{40,}={0,2}/g, hidden)
       .replace(/(?<!\S)[^\s@]+@[^\s@]+/g, '[账户]')
       .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b|(?:[a-f\d]{0,4}:){3,7}[a-f\d]{0,4}/gi, '[地址]')
+      .replace(/\b[a-z]:[\\/].*/gi, '[路径]')
       .replace(/\/(?:Users|home|root|private\/var|tmp)\/[^\s]+/g, '[路径]');
     if (target) line = line.replace(target, hidden);
     return line.length > maxWidth ? line.slice(0, maxWidth - 1) + '…' : line;

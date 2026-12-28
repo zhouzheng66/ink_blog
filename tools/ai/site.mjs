@@ -35,7 +35,7 @@ export function siteHandlers(profile = 'src/config/profile.json', remote = '.ink
   return {
     profileInfo: async () => ({ profile: await read() }),
     profileSave: data => save(data, true),
-    siteInfo: async () => ({ profile: await read(), remote: await savedServer(remote) }),
+    siteInfo: async () => ({ profile: await read(), remote: await savedServer(remote), platform: process.platform }),
     siteSave: data => save(data, false),
     ...remoteHandlers(remote),
   };

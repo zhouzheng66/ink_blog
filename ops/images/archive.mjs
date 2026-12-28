@@ -7,9 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { archiveName } from './catalog.mjs';
 import { fetchLayers } from './registry.mjs';
+import { systemTool } from '../windows.mjs';
 
 const execute = promisify(execFile);
-const resources = fileURLToPath(new URL('../../博客创作台.app/Contents/Resources/images/', import.meta.url));
+const resources = fileURLToPath(new URL(process.platform === 'win32'
+  ? '../../runtime/images/' : '../../博客创作台.app/Contents/Resources/images/', import.meta.url));
 
 async function checksum(path) {
   const hash = createHash('sha256');
@@ -32,8 +34,8 @@ export async function createArchive(output, image, arch, log, request) {
     await writeFile(join(work, 'index.json'), JSON.stringify(index));
     await writeFile(join(work, 'oci-layout'), JSON.stringify({ imageLayoutVersion: '1.0.0' }));
     await writeFile(join(work, 'manifest.json'), JSON.stringify([entry]));
-    await execute('tar', ['-cf', path, '-C', work, 'oci-layout', 'index.json', 'manifest.json', 'blobs'],
-      { env: { ...process.env, COPYFILE_DISABLE: '1' }, timeout: 120000 });
+    await execute(systemTool('tar'), ['-cf', '../' + archiveName(image, arch), 'oci-layout', 'index.json', 'manifest.json', 'blobs'],
+      { cwd: work, env: { ...process.env, COPYFILE_DISABLE: '1' }, timeout: 120000, windowsHide: true });
     const info = { image, arch, id, manifest: descriptor.digest, sha256: await checksum(path) };
     await writeFile(path + '.json', JSON.stringify(info) + '\n');
     return { path, ...info };

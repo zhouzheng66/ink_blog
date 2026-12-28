@@ -3,7 +3,9 @@ import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
 
-const file = join(homedir(), 'Library/Application Support/ZhouBlog/ai.json');
+const file = process.platform === 'win32'
+  ? join(process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'), 'InkBlog', 'ai.json')
+  : join(homedir(), 'Library/Application Support/ZhouBlog/ai.json');
 const defaults = {
   base: 'https://api.openai.com/v1', text: 'gpt-4.1-mini', image: 'gpt-image-1.5', key: '',
   inlineEnabled: false,
@@ -40,7 +42,7 @@ export async function settings(path = file) {
   try { return validate(JSON.parse(await readFile(path, 'utf8'))); }
   catch (e) {
     if (e.code === 'ENOENT') return defaults;
-    throw Error('无法读取本机 AI 配置，请检查资源库中的 ZhouBlog/ai.json');
+    throw Error('无法读取本机 AI 配置，请检查 ai.json 文件的格式和读取权限。');
   }
 }
 

@@ -18,7 +18,7 @@ async function command(stage, scripts, args) {
 }
 
 function inventory(output) {
-  const [flags, ...lines] = output.split('\n');
+  const [flags, ...lines] = output.split(/\r?\n/);
   if (!/^(yes|no)( (yes|no)){3}$/.test(flags)) throw Error('Nginx 环境检测返回异常，请检查登录脚本。');
   const [installed, certbot, curl, ipv6] = flags.split(' ').map(flag => flag === 'yes');
   const dump = lines.join('\n');

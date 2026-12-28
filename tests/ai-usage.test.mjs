@@ -37,7 +37,9 @@ test('并发写作按草稿区分，保存改名与迟到的调用归入正式�
   assert.deepEqual(article.manual, { calls: 2, tokens: 65, unknown: 0 });
   assert.deepEqual(article.cover, { calls: 1, tokens: 0, unknown: 1 });
   assert.equal(articles.find(row => row.id === 'draft:2').manual.tokens, 10);
-  assert.equal((await stat(path)).mode & 0o777, 0o600);
+  const info = await stat(path);
+  assert.ok(info.isFile());
+  if (process.platform !== 'win32') assert.equal(info.mode & 0o777, 0o600);
   assert.doesNotMatch(await readFile(path, 'utf8'), /不可记录的正文/);
   assert.equal(report('post:new-address', 'test'), undefined);
   assert.equal(report('post:new-address', 'site'), undefined);

@@ -46,7 +46,7 @@ $('#ai-settings').onclick = async () => {
         <input type="checkbox" id="inline-enabled" ${config.inlineEnabled ? 'checked' : ''}>
         <span>行内自动补全<small>新增 12 字后在标点或换行处停笔 2.5 秒，或新增 24 字后停笔 4 秒才请求。仅发送标题和附近正文，每次至少间隔 20 秒，可能计费。Tab 采纳，Esc 暂停一分钟。</small></span>
       </label>
-      <p>密钥仅存于本机资源库。变更地址需重填密钥。图片接口需支持 1536 × 1024 和 b64_json。</p>
+      <p>密钥仅保存在当前用户的本机配置中。变更地址需重填密钥。图片接口需支持 1536 × 1024 和 b64_json。</p>
       <footer><button id="forget" class="quiet danger">清除密钥</button><button id="test-model">测试已保存的文本模型</button><button id="configure" class="primary">保存设置</button></footer>
       </section>`);
     setupUsage();

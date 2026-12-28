@@ -6,19 +6,23 @@ import { sshFields, sshHosts } from './ssh-hosts.js';
 import { deploymentProgress, progressMarkup } from './deploy-progress.js';
 
 $('#configure-server').onclick = $('#server-settings').onclick = async () => {
-  try { serverPanel((await request('siteInfo')).remote); }
+  try {
+    const { remote, platform } = await request('siteInfo');
+    serverPanel(remote, platform);
+  }
   catch (error) { problem(error); }
 };
 
-function form(saved) {
+function form(saved, windows) {
   const address = saved?.ip || saved?.host.split('@').at(-1);
   const inferred = address && saved.origin === 'http://' + address;
   return `
     ${readyMarkup}
     <fieldset id="server-options">
       ${sshFields(saved)}
-      <label>密码（可选）<input type="password" id="password" maxlength="1024" autocomplete="off"></label>
-      <p>密码可用于 sudo，仅在本机内存中保留 30 分钟，不发送给 AI。</p>
+      ${windows ? '<p>请先在 Windows OpenSSH 中核对主机指纹，并配置私钥或 ssh-agent 登录。文件通过 SCP 上传。</p>' : ''}
+      <label>${windows ? 'sudo 密码' : '密码'}（可选）<input type="password" id="password" maxlength="1024" autocomplete="off"></label>
+      <p>密码${windows ? '仅' : '可'}用于 sudo，仅在本机内存中保留 30 分钟，不发送给 AI。</p>
       <button class="quiet" id="forget-password" hidden>清除临时密码</button>
       ${field('domain', '域名（可选）', inferred ? '' : saved?.origin || '', 260)}
       <details><summary>高级设置</summary>${field('dir', '服务器专用目录', saved?.dir || '/srv/blog')}</details>
@@ -44,9 +48,10 @@ function form(saved) {
     </footer>`;
 }
 
-export function serverPanel(saved) {
+export function serverPanel(saved, platform) {
+  const windows = platform === 'win32';
   configureRemote(saved?.origin);
-  const run = panel('服务器设置', form(saved));
+  const run = panel('服务器设置', form(saved, windows));
   const progress = deploymentProgress(() => saved.origin, (report, restored) => showReport('deploy', report, restored));
   const password = $('#password');
   dialog.addEventListener('close', () => { password.value = ''; }, { once: true });
@@ -62,7 +67,8 @@ export function serverPanel(saved) {
   reflectAccess();
   function reflectAuth() {
     $('#forget-password').hidden = !saved?.hasPassword;
-    password.placeholder = saved?.hasPassword ? '本机会话已有密码，输入可替换' : '已配置本机私钥时留空';
+    password.placeholder = saved?.hasPassword ? '本机会话已有密码，输入可替换'
+      : windows ? '无需 sudo 密码时留空' : '已配置本机私钥时留空';
   }
   function reset() {
     progress.reset();

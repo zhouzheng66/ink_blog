@@ -22,7 +22,7 @@ $('#ai-site').onclick = async () => {
       <footer><button data-close>关闭</button><button id="server">服务器设置与部署</button>
         <button id="site-check" ${remote ? '' : 'hidden'}>检查整站</button></footer>`);
     const profile = () => ({ name: value('site-name'), bio: value('bio'), now: value('now') });
-    $('#server').onclick = () => serverPanel(remote);
+    $('#server').onclick = () => serverPanel(remote, data.platform);
     $('#plan-site').onclick = () => run('正在规划站点…', () => request('aiGenerate', {
       action: 'site', prompt: value('brief'), profile: profile(),
     }), result => {

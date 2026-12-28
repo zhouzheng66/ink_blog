@@ -30,7 +30,20 @@ jobs:
           Get-Command 7z.exe
           node -p "process.version + ' ' + process.platform + '-' + process.arch"
       - run: npm ci --no-audit --no-fund
+      - name: Compile and exercise launcher
+        run: |
+          ./tools/windows/compile.ps1 -Root .
+          ./tools/windows/launcher-test.ps1 -Root .
       - name: Windows native tests
-        run: node --test tests/content.test.mjs tests/windows-*.test.mjs tests/profile.test.mjs tests/studio-publishing.test.mjs tests/deployment-log.test.mjs tests/pixel-wall.test.mjs tests/preview-images.test.mjs
+        if: ${{ !cancelled() }}
+        run: |
+          node --test --test-reporter=spec tests/content.test.mjs tests/windows-*.test.mjs tests/profile.test.mjs tests/studio-publishing.test.mjs tests/deployment-log.test.mjs tests/pixel-wall.test.mjs tests/preview-images.test.mjs tests/ai.test.mjs tests/ai-usage.test.mjs tests/image-archive.test.mjs 2>&1 | Tee-Object -Variable results
+          if ($LASTEXITCODE) {
+            $details = ($results | Select-Object -Last 45) -join '%0A'
+            Write-Output "::error title=Windows tests::$details"
+            exit 1
+          }
       - run: npm run typecheck
+        if: ${{ !cancelled() }}
       - run: npm run build
+        if: ${{ !cancelled() }}

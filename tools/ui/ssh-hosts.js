@@ -47,7 +47,7 @@ export function sshHosts(saved, onChange) {
     }));
     $('#ssh-method').textContent = files.length
       ? '连接时由 OpenSSH 按别名使用本机配置。这里只显示候选路径。'
-      : '未找到私钥路径。OpenSSH 仍可使用本机 SSH Agent 或已填写的密码。';
+      : '未找到私钥路径。OpenSSH 仍可使用本机 SSH Agent。';
     keys.parentElement.hidden = !files.length;
     keys.parentElement.open = files.length === 1;
     keys.previousElementSibling.textContent = '私钥路径（' + files.length + '）';
