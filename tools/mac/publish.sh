@@ -13,7 +13,10 @@ cd "$work"
 gh run download "$VERIFIED_RUN" -n ink-macos-arm64
 prefix=Ink-Blog-v1.0.0-macOS-arm64-Bundled
 files=("$prefix-Lite.zip" "$prefix-Full.zip" "$prefix-SHA256SUMS.txt")
-sha256sum "${files[0]}" "${files[1]}" | cmp - "${files[2]}"
+# macOS 通配符按文件名排列，上传列表先列轻量版。逐行比对完整的摘要和文件名。
+export LC_ALL=C
+sha256sum "${files[0]}" "${files[1]}" | sort > computed.txt
+sort "${files[2]}" | cmp - computed.txt
 release="repos/$GH_REPO/releases/tags/v1.0.0"
 gh api "$release" > before.json
 jq -e '.draft == false and (.body | contains("## 下载与使用"))' before.json >/dev/null
