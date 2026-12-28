@@ -1,0 +1,12 @@
+#!/bin/zsh -f
+# 在独立的 CI 账户运行带测试入口的同一套 AppKit、WebKit 代码。
+set -euo pipefail
+[[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_OS:-} == macOS && $# == 1 ]] || exit 1
+cd "${0:A:h:h:h:h}"
+work=$(mktemp -d "$RUNNER_TEMP/InkSmoke.XXXXXXXX")
+app="$work/博客创作台.app"
+ditto -x -k "$1/Ink-Blog-v1.0.0-macOS-arm64-Bundled-Lite.zip" "$work"
+swiftc -swift-version 6 -target arm64-apple-macos13.5 -D SMOKE tools/mac/*.swift \
+  tools/mac/tests/Smoke.swift -o "$app/Contents/MacOS/Ink"
+codesign --force --sign - "$app"
+PATH=/usr/bin:/bin:/usr/sbin:/sbin "$app/Contents/MacOS/Ink"

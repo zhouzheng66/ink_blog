@@ -2,7 +2,7 @@ import AppKit
 import WebKit
 
 let studioURL = URL(string: "http://127.0.0.1:4322/")!
-let project = Bundle.main.bundleURL.deletingLastPathComponent()
+let project = Installation.project
 
 @MainActor
 final class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate {
@@ -11,6 +11,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate {
                           backing: .buffered, defer: false)
     let editor = WKWebView()
     var preview: NSWindow?
+    private var service: BundledService?
     var checking = false
     var ready = false
 
@@ -41,26 +42,48 @@ final class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate {
         window.contentView = stack
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/bin/zsh")
-        task.arguments = ["-f", project.appendingPathComponent("tools/launcher/open.zsh").path]
+        if Installation.bundled {
+            label.stringValue = "正在准备创作台，首次打开需要解压运行环境…"
+            task.arguments = ["-f", Installation.resources.appendingPathComponent("prepare.zsh").path, project.path]
+        } else {
+            task.arguments = ["-f", project.appendingPathComponent("tools/launcher/open.zsh").path]
+        }
         let pipe = Pipe()
         task.standardError = pipe
         task.terminationHandler = { process in
             let message = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             DispatchQueue.main.async {
-                if process.terminationStatus == 0 {
-                    self.editor.load(URLRequest(url: studioURL))
-                } else {
-                    self.failed(message)
-                }
+                if process.terminationStatus != 0 { self.failed(message) }
+                else if Installation.bundled { self.startBundled() }
+                else { self.editor.load(URLRequest(url: studioURL)) }
             }
         }
         do { try task.run() } catch { failed(error.localizedDescription) }
     }
 
+    private func startBundled() {
+        let instance = BundledService()
+        service = instance
+        Task { @MainActor in
+            do {
+                try instance.start()
+                try await instance.waitUntilReady()
+                guard service === instance else { return }
+                editor.load(URLRequest(url: studioURL))
+            } catch {
+                if service === instance { failed(error.localizedDescription) }
+            }
+        }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) { service?.stop() }
+
     func failed(_ message: String) {
+        service?.stop()
+        service = nil
         let alert = NSAlert()
         alert.messageText = "无法打开创作台"
-        alert.informativeText = message + "\n请确认应用位于博客项目根目录，且已允许访问文稿。"
+        alert.informativeText = Installation.bundled ? message : message + "\n请确认应用位于博客项目根目录，且已允许访问文稿。"
         alert.addButton(withTitle: "重试")
         alert.addButton(withTitle: "退出")
         if alert.runModal() == .alertFirstButtonReturn { start() }

@@ -1,0 +1,51 @@
+name: macOS arm64
+on:
+  push:
+    branches: ['macos/**']
+  workflow_dispatch:
+    inputs:
+      verified_run:
+        description: '发布当前 main 提交已通过测试的构建，填写运行编号 ID。留空只构建和测试。'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'push' || !inputs.verified_run
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      ASTRO_DISABLE_UPDATE_CHECK: 'true'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.24.0'
+          architecture: arm64
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - name: Build standalone Lite and Full apps
+        run: /bin/zsh -f tools/mac/pack.zsh "$RUNNER_TEMP/ink-build"
+      - name: Launch both editions without system Node
+        run: /bin/zsh -f tools/mac/tests/packages.zsh "$RUNNER_TEMP/ink-build/out"
+      - name: Exercise the native editor and WebKit preview
+        timeout-minutes: 4
+        run: /bin/zsh -f tools/mac/tests/client.zsh "$RUNNER_TEMP/ink-build/out"
+      - name: Record tested checksums
+        run: |
+          cd "$RUNNER_TEMP/ink-build/out"
+          shasum -a 256 *.zip > Ink-Blog-v1.0.0-macOS-arm64-Bundled-SHA256SUMS.txt
+          cat *.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ink-macos-arm64
+          path: ${{ runner.temp }}/ink-build/out/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5

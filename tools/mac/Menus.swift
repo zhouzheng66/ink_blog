@@ -22,6 +22,7 @@ extension Studio {
         }
         file.addItem(.separator())
         file.addItem(withTitle: "在访达中显示文章目录", action: #selector(revealPosts), keyEquivalent: "").target = self
+        file.addItem(withTitle: "在访达中显示项目", action: #selector(revealProject), keyEquivalent: "").target = self
         file.addItem(withTitle: "关闭窗口", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         let edit = group("编辑")
         for (title, key, action) in [("撤销","z","undo:"), ("重做","Z","redo:"), ("剪切","x","cut:"),
@@ -36,6 +37,8 @@ extension Studio {
     }
 
     @objc func home() { showPreview(URL(string: "http://127.0.0.1:4321/")!) }
+
+    @objc func revealProject() { NSWorkspace.shared.open(project) }
 
     @objc func revealPosts() {
         NSWorkspace.shared.open(project.appendingPathComponent("src/content/posts"))

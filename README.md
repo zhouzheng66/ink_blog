@@ -4,7 +4,11 @@
 
 [GitHub 发行版](https://github.com/zhouzheng66/ink_blog/releases/tag/v1.0.0) 和 [Gitee 发行版](https://gitee.com/zhou-zheng20040102/ink_blog/releases/tag/v1.0.0) 提供 Windows x64 轻量安装版、含部署镜像的完整安装版和便携版。安装后使用桌面快捷方式，或完整解压便携版并双击 `InkBlog.exe`。启动器会自动打开浏览器创作台。三个版本都已包含 Node.js 和运行依赖。详见 [Windows 使用说明](docs/windows.md)。
 
-## Mac 和源码版本的首次安装与升级
+## Mac 快速开始
+
+使用 Apple 芯片和 macOS 13.5 或更新版本时，在 [GitHub](https://github.com/zhouzheng66/ink_blog/releases/tag/v1.0.0) 或 [Gitee](https://gitee.com/zhou-zheng20040102/ink_blog/releases/tag/v1.0.0) 选择文件名含 **macOS-arm64-Bundled** 的轻量版或完整版。解压后双击「博客创作台.app」，首次打开时应用会自动准备内置的 Node.js 24 和运行依赖。两个版本共用本机项目，详见 [Mac 安装和迁移说明](docs/mac.md)。
+
+## 源码与旧版 Mac 项目包的首次安装与升级
 
 1. 在 [GitHub Releases](https://github.com/zhouzheng66/ink_blog/releases) 或 [Gitee 发行版](https://gitee.com/zhou-zheng20040102/ink_blog/releases) 下载并解压整个项目。轻量包和完整版都包含写作、预览和发布功能。完整版额外内置部署镜像，轻量包在服务器无法拉取镜像时需要本机能访问 Docker Hub。
 2. 安装 Node.js 22.12 或更新版本和 npm。在解压后的项目根目录运行 `npm ci`。在 Apple 芯片 Mac 上可以使用下方客户端，也可以在终端运行 `npm start` 使用浏览器。随包应用采用本机临时签名，未经 Apple 公证。
@@ -16,14 +20,14 @@
 
 ## 在 Mac 客户端写作
 
-双击项目根目录中的 **博客创作台.app**。客户端会自动启动或复用本地服务，直接进入「我的文章」。首次运行若系统询问访问「文稿」文件夹，请允许访问。应用需要和项目放在一起，可拖到程序坞或在桌面创建替身。
+双击 **博客创作台.app**。客户端会自动启动或复用本地服务，直接进入「我的文章」。首次运行若系统询问访问「文稿」文件夹，请允许访问。独立版可放入「应用程序」，旧版客户端则需和原项目放在一起。
 
 - 在文章列表按 ⌘N 新建，⌘K 搜索。写作时按 ⌘S 保存并继续编辑，⌘P 保存后在独立窗口预览，⌘1 返回列表。
 - 按 ⌘2 预览博客首页。通过菜单「文章 → 在访达中显示文章目录」查看 Markdown 源文件。
-- 默认新建草稿。保存只写入本机，发布、检查和恢复仍在文章列表操作。退出时如有未保存修改，会提示继续编辑或放弃。退出客户端后共享服务继续在本机运行。
+- 默认新建草稿。保存只写入本机，发布、检查和恢复仍在文章列表操作。退出时如有未保存修改，会提示继续编辑或放弃。独立版退出时会关闭自己的服务，源码客户端退出后共享服务继续运行。
 - 客户端使用 Swift、AppKit 和系统 WebKit。文章、图片、发布记录与浏览器创作台共用，外观偏好单独保存。打开外部网站链接会调用默认浏览器。
 
-当前构建适用于 Apple 芯片 Mac，最低 macOS 13，依赖本项目的 Node.js 和 npm 依赖。安装支持 Swift 6 的 Xcode 命令行工具后，在项目根目录运行 `/bin/zsh tools/mac/build.zsh` 可重新构建。运行 `/bin/zsh tools/mac/tests/run.zsh` 可在本机用临时草稿验证保存、重新打开与预览。
+从源码构建的客户端适用于 Apple 芯片 Mac，最低 macOS 13，需先在项目中安装运行依赖。安装支持 Swift 6 的 Xcode 命令行工具后，在项目根目录运行 `/bin/zsh tools/mac/build.zsh` 可重新构建。运行 `/bin/zsh tools/mac/tests/run.zsh` 可在本机用临时草稿验证保存、重新打开与预览。
 
 ## 设置个人资料
 

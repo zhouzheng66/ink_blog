@@ -10,8 +10,10 @@ import { fetchLayers } from './registry.mjs';
 import { systemTool } from '../windows.mjs';
 
 const execute = promisify(execFile);
-const resources = fileURLToPath(new URL(process.platform === 'win32'
-  ? '../../runtime/images/' : '../../博客创作台.app/Contents/Resources/images/', import.meta.url));
+const resources = process.platform === 'darwin' && process.env.INK_BUNDLED_IMAGES
+  ? process.env.INK_BUNDLED_IMAGES
+  : fileURLToPath(new URL(process.platform === 'win32'
+      ? '../../runtime/images/' : '../../博客创作台.app/Contents/Resources/images/', import.meta.url));
 
 async function checksum(path) {
   const hash = createHash('sha256');
