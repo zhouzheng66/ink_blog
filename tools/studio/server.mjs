@@ -1,3 +1,4 @@
+import { local } from '../../src/lib/local-ports.mjs';
 import { studioPublishing } from './publishing.mjs';
 import { aiHandlers } from '../ai/actions.mjs';
 import { articleUsage } from '../ai/usage.mjs';
@@ -83,7 +84,7 @@ async function studio(req, res, path) {
     return json(res, { error: '页面不存在' }, 404);
   }
   if (
-    req.headers.origin !== 'http://127.0.0.1:4322' ||
+    req.headers.origin !== local.studio.origin ||
     req.headers['x-ink'] !== 'studio' ||
     req.headers['content-type'] !== 'application/json'
   )
@@ -132,7 +133,7 @@ function serve(port, handler) {
     res.setHeader('X-Robots-Tag', 'noindex');
     if (
       req.headers.host !== host ||
-      (req.method !== 'GET' && !(port === 4322 && req.method === 'POST'))
+      (req.method !== 'GET' && !(port === local.studio.port && req.method === 'POST'))
     ) {
       res.writeHead(403);
       return res.end();
@@ -150,7 +151,7 @@ function serve(port, handler) {
 
 export async function studioServers() {
   return await Promise.all([
-    serve(4322, studio),
-    serve(4334, staticSite(publishing.preview)),
+    serve(local.studio.port, studio),
+    serve(local.preview.port, staticSite(publishing.preview)),
   ]);
 }

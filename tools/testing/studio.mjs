@@ -4,10 +4,11 @@ import { lstat, readFile, realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { load } from 'cheerio';
+import { local } from '../../src/lib/local-ports.mjs';
 
-export const studio = 'http://127.0.0.1:4322';
-const blog = 'http://127.0.0.1:4321';
-const wall = 'http://127.0.0.1:4335';
+export const studio = local.studio.origin;
+const blog = local.blog.origin;
+const wall = local.wall.origin;
 
 async function get(url, options) {
   const res = await fetch(url, { ...options, redirect: 'error', signal: AbortSignal.timeout(20000) });
@@ -67,7 +68,11 @@ export function studioCheck(root, platform) {
     const { posts } = await api('list');
     assert.equal(posts.length, 87);
     assert.ok(posts.every(post => post.visible));
-    assert.match(await (await get(blog + '/')).text(), /ink-version/);
+    const home = await (await get(blog + '/')).text();
+    assert.match(home, /ink-version/);
+    assert.equal(load(home)('.studio-link').attr('href'), studio + '/');
+    await get(wall + '/local-url.js');
+    await get(wall + '/state', { headers: { Origin: blog } });
     assert.equal((await (await get(wall + '/health')).json()).wall, true);
     assert.match(await (await get(wall + '/manage/')).text(), /像素墙管理/);
 

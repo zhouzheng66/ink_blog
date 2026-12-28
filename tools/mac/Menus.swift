@@ -36,7 +36,7 @@ extension Studio {
         NSApp.mainMenu = bar
     }
 
-    @objc func home() { showPreview(URL(string: "http://127.0.0.1:4321/")!) }
+    @objc func home() { showPreview(URL(string: "http://127.0.0.1:\(Installation.blog)/")!) }
 
     @objc func revealProject() { NSWorkspace.shared.open(project) }
 

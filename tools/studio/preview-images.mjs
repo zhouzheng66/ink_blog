@@ -1,3 +1,4 @@
+import { local } from '../../src/lib/local-ports.mjs';
 import { relative, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
@@ -7,7 +8,7 @@ const imageFile = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
 // 刚保存时路由可能尚未注册，重建图片索引时预览端口也会短暂关闭。
 export async function waitForPage(slug, request = fetch) {
   const signal = AbortSignal.timeout(10000);
-  const url = 'http://127.0.0.1:4321/posts/' + slug + '/';
+  const url = local.blog.origin + '/posts/' + slug + '/';
   while (!signal.aborted) {
     await delay(160);
     const response = await request(url, { signal }).catch(() => null);

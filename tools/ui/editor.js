@@ -3,6 +3,7 @@ import { setupWriting, cancelWriting, resetWriting } from './writing.js';
 import { setupSlug } from './slug.js';
 import { setupMetadata } from './metadata.js';
 import { $, all, request, toast, problem, modal, dialog } from './common.js';
+import { articleURL } from './local-url.js';
 const form = $('#editor'),
   text = $('#body'),
   state = $('#state');
@@ -192,7 +193,7 @@ $('#preview').onclick = async () => {
     problem(e);
     return;
   }
-  const url = 'http://127.0.0.1:4321/posts/' + post.slug + '/';
+  const url = articleURL(post.slug);
   if (desktop) desktop.postMessage(url);
   else if (tab) tab.location = url;
   else

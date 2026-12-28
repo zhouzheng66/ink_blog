@@ -1,13 +1,17 @@
 import { $, all, icon, request, escape, formatDate, problem } from './common.js';
+import { articleURL, localURL } from './local-url.js';
 import { edit } from './editor.js';
 import { indexArticles } from './ai-usage.js';
 import { review, history } from './publish.js';
 import { prepareTargetRefresh } from './publish-target.js';
 
+$('.brand').href = $('#home').href = localURL(4321);
+$('#wall').href = localURL(4335, '/manage/');
+
 let tab = 'all',
   posts = [];
 function articleRow(post) {
-  const url = 'http://127.0.0.1:4321/posts/' + post.slug + '/';
+  const url = articleURL(post.slug);
   const label = post.visible ? '公开' : post.status === 'draft' ? '草稿' : '未到期';
   const title = escape(post.title);
   const tags = post.tags

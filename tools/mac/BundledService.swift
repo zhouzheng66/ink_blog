@@ -3,6 +3,11 @@ import Foundation
 // 独立版的只读资源随应用移动。项目与稿件留在用户目录，两个版本共用。
 enum Installation {
     static let bundled = Bundle.main.object(forInfoDictionaryKey: "InkBundled") as? Bool == true
+    static let offset = bundled ? 10000 : 0
+    static let blog = 4321 + offset
+    static let studio = 4322 + offset
+    static let preview = 4334 + offset
+    static let wall = 4335 + offset
     static let resources = Bundle.main.resourceURL ?? Bundle.main.bundleURL
     static let project: URL = {
         if !bundled { return Bundle.main.bundleURL.deletingLastPathComponent() }
@@ -24,6 +29,7 @@ final class BundledService {
         let node = root.appendingPathComponent("runtime/bin/node")
         var environment = ProcessInfo.processInfo.environment
         for key in ["NODE_OPTIONS", "NODE_PATH", "INK_BUNDLED_IMAGES"] { environment.removeValue(forKey: key) }
+        environment["INK_MAC_STANDALONE"] = "1"
         environment["PATH"] = node.deletingLastPathComponent().path + ":/usr/bin:/bin:/usr/sbin:/sbin"
         let images = Installation.resources.appendingPathComponent("images")
         if FileManager.default.fileExists(atPath: images.path) {

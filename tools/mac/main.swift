@@ -1,7 +1,7 @@
 import AppKit
 import WebKit
 
-let studioURL = URL(string: "http://127.0.0.1:4322/")!
+let studioURL = URL(string: "http://127.0.0.1:\(Installation.studio)/")!
 let project = Installation.project
 
 @MainActor

@@ -1,15 +1,16 @@
+import { local } from './src/lib/local-ports.mjs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { rehypeReader } from './src/components/reader/markdown.mjs';
 
 export default defineConfig({
-  site: process.env.INK_SITE || 'http://127.0.0.1:4321',
+  site: process.env.INK_SITE || local.blog.origin,
   output: 'static',
   cacheDir: './.astro/cache/',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   integrations: [sitemap({ filter: (path) => !path.endsWith('/404/') })],
-  server: { host: '127.0.0.1', port: 4321 },
+  server: { host: '127.0.0.1', port: local.blog.port },
   vite: {
     server: {
       strictPort: true,

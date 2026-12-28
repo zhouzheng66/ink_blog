@@ -10,10 +10,10 @@ project="$HOME/Library/Application Support/InkBlog/Project-1.0.0"
 work=$(mktemp -d "${RUNNER_TEMP:?}/ink-macos.XXXXXXXX")
 node="$project/runtime/bin/node"
 clean=(/usr/bin/env -i HOME="$HOME" USER="$USER" LOGNAME="$USER" TMPDIR="${TMPDIR:-/tmp}"
-       LANG=en_US.UTF-8 PATH=/usr/bin:/bin:/usr/sbin:/sbin ASTRO_TELEMETRY_DISABLED=1 ASTRO_DISABLE_UPDATE_CHECK=true)
+       LANG=en_US.UTF-8 PATH=/usr/bin:/bin:/usr/sbin:/sbin INK_MAC_STANDALONE=1 ASTRO_TELEMETRY_DISABLED=1 ASTRO_DISABLE_UPDATE_CHECK=true)
 app_pid='' server_pid='' task_pid='' edition=''
 alive() { [[ -n $1 ]] && kill -0 "$1" 2>/dev/null; }
-listeners() { /usr/sbin/lsof -nP -t -iTCP:4321,4322,4334,4335 -sTCP:LISTEN || true; }
+listeners() { /usr/sbin/lsof -nP -t -iTCP:14321,14322,14334,14335 -sTCP:LISTEN || true; }
 request() { /usr/bin/curl -qfs --noproxy '*' --max-time 3 "http://127.0.0.1:$1"; }
 
 # 失败时仅清理亲自启动的进程。正常验收要求 Node 自行收到 EOF 后退出。
@@ -47,7 +47,7 @@ await_startup() {
   local deadline=$((SECONDS + 120)) health reported parent identity
   while (( SECONDS < deadline )); do
     alive "$app_pid" || fail "$edition 客户端意外退出。"
-    if health=$(request '4322/api/health'); then
+    if health=$(request '14322/api/health'); then
       reported=$(plutil -extract pid raw -o - - <<<"$health")
       [[ $reported == <1-> ]] || fail '服务未报告有效进程号。'
       parent=$(ps -p "$reported" -o ppid= | tr -d ' ')
@@ -55,7 +55,7 @@ await_startup() {
       [[ $parent == "$app_pid" && $identity == "$(stat -f '%d:%i' "$project")" ]] ||
         fail '创作台进程或项目目录与本次启动不符。'
       server_pid=$reported
-      if request '4321/' >/dev/null; then
+      if grep -q 'INK_LAUNCHER_READY' "$project/.ink/launcher.log" && request '14321/' >/dev/null; then
         [[ -f "$project/MACOS-SOURCE.txt" && -x $node && -d "$project/node_modules" ]] ||
           fail '已解包项目缺少内置运行文件。'
         print -- "$edition 已启动，客户端 $app_pid，服务 $server_pid"
@@ -68,12 +68,16 @@ await_startup() {
 }
 
 stop_app() {
+  local id deadline=$((SECONDS + 25))
   alive "$server_pid" || fail "$edition 本地服务提前退出。"
+  # 保留 Node 启动的构建工具进程号，确认客户端退出后没有遗留 esbuild 等子进程。
+  local -a tracked=("$app_pid" "$server_pid" $(pgrep -P "$server_pid" || true))
   kill -TERM "$app_pid"
-  local deadline=$((SECONDS + 25))
-  while alive "$app_pid" || alive "$server_pid"; do
-    (( SECONDS < deadline )) || fail "$edition 退出后仍有客户端或服务进程。"
-    sleep 0.3
+  for id in "${tracked[@]}"; do
+    while alive "$id"; do
+      (( SECONDS < deadline )) || fail "$edition 退出后仍有进程 $id。"
+      sleep 0.3
+    done
   done
   wait "$app_pid" 2>/dev/null || true
   app_pid='' server_pid=''

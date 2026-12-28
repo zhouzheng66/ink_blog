@@ -1,4 +1,5 @@
 import { $, all, escape, icon, modal } from './common.js';
+import { localURL } from './local-url.js';
 
 function changes({ added, updated, removed, siteChanged }) {
   const groups = [[added, '新增'], [updated, '更新'], [removed, '下线']];
@@ -42,7 +43,7 @@ export function reviewPlan(target, plan, action, onApply) {
     : action === 'check' ? '检查通过' : '确认发布整站';
   const intro = restoring ? `将恢复到版本 ${id}。本地 Markdown 文件保持不变。`
     : `已核对 ${files} 个文件，${nextCount} 篇公开文章，跳过 ${skipped} 篇草稿或未到期文章。`;
-  const preview = `<a class="quiet" href="http://127.0.0.1:4334/" target="_blank" rel="noopener">预览网站 ${icon('arrow')}</a>`;
+  const preview = `<a class="quiet" href="${localURL(4334)}" target="_blank" rel="noopener">预览网站 ${icon('arrow')}</a>`;
   modal(title, `
     <div class="sub">服务器 · ${escape(target)}</div>
     <p>${escape(intro)}</p>

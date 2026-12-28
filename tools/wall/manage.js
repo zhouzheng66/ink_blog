@@ -1,6 +1,10 @@
 import { frameAt, colors, width } from './wall.mjs';
+import { localURL } from './local-url.js';
 
 const $ = key => document.querySelector(key);
+$('#studio').href = localURL(4322);
+$('#wall').href = localURL(4321, '/#pixel-wall');
+
 const canvas = $('canvas').getContext('2d');
 const slider = $('#version');
 const dialog = $('dialog');

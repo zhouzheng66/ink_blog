@@ -24,7 +24,7 @@ async function build(output) {
     });
     if (child.status !== 0) throw Error('构建失败，请检查上方提示。');
     const html = await readFile(join(work, 'dist/index.html'), 'utf8');
-    if (html.includes('127.0.0.1:4322') || html.includes('/@vite/client'))
+    if (/127\.0\.0\.1:1?4322\b/.test(html) || html.includes('/@vite/client'))
       throw Error('检测到本地预览入口，已停止发布');
     if (!process.argv[2]) await rm(output, { recursive: true, force: true });
     await cp(join(work, 'dist'), output, { recursive: true, force: false, errorOnExist: true });

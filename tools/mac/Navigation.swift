@@ -10,7 +10,7 @@ extension Studio: WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
 
     func showPreview(_ url: URL) {
         guard url.scheme == "http", url.host == "127.0.0.1",
-              [4321, 4334, 4335].contains(url.port ?? 0) else { return }
+              [Installation.blog, Installation.preview, Installation.wall].contains(url.port ?? 0) else { return }
         if preview == nil {
             let panel = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1040, height: 740),
                                  styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -24,7 +24,7 @@ extension Studio: WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
             panel.contentView = view
             preview = panel
         }
-        preview?.title = url.port == 4335 ? "像素墙" : "博客预览"
+        preview?.title = url.port == Installation.wall ? "像素墙" : "博客预览"
         preview?.makeKeyAndOrderFront(nil)
         (preview?.contentView as? WKWebView)?.load(URLRequest(url: url))
     }
@@ -34,7 +34,7 @@ extension Studio: WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
         guard let url = action.request.url else { return decide(.cancel) }
         if view === editor && !ready && url == studioURL { return decide(.allow) }
         if url.host == "127.0.0.1" && url.scheme == "http" {
-            if url.port == 4322 {
+            if url.port == Installation.studio {
                 window.makeKeyAndOrderFront(nil)
             } else if view !== editor && action.targetFrame != nil {
                 return decide(.allow)

@@ -8,11 +8,12 @@ import { initialPixels } from '../../src/lib/wall.mjs';
 import { cat } from '../../src/lib/pixel-cat.mjs';
 import { wallStore, WallError } from './store.mjs';
 
-const localOrigins = [4321, 4334].map(port => 'http://127.0.0.1:' + port);
+const defaultOrigins = [4321, 4334].map(port => 'http://127.0.0.1:' + port);
 const admin = new Map([
   ['/manage/', 'tools/wall/manage.html'], ['/manage.js', 'tools/wall/manage.js'],
   ['/manage.css', 'tools/wall/manage.css'], ['/base.css', 'tools/ui/base.css'],
-  ['/theme.js', 'tools/ui/theme.js'], ['/wall.mjs', 'src/lib/wall.mjs'], ['/mark.svg', 'public/mark.svg'],
+  ['/local-url.js', 'tools/ui/local-url.js'], ['/theme.js', 'tools/ui/theme.js'],
+  ['/wall.mjs', 'src/lib/wall.mjs'], ['/mark.svg', 'public/mark.svg'],
 ]);
 
 function reply(res, value, code = 200) {
@@ -37,7 +38,7 @@ async function body(req) {
 
 export function serveWall({
   directory = '.ink/pixel-wall', port = 4335, bind = '127.0.0.1', publicOrigins,
-  reader = false, readerRoot = '.',
+  reader = false, readerRoot = '.', localOrigins = defaultOrigins,
 } = {}) {
   if (reader && !publicOrigins?.length) throw Error('读者站需要配置公开访问地址');
   const allowed = new Set(publicOrigins || localOrigins);

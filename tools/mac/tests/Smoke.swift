@@ -24,6 +24,10 @@ extension Studio {
                   throw Error($('dialog').innerText || 'timeout');
                 };
                 await wait(()=> $('list').children.length > 0);
+                const offset = location.port === '14322' ? 10000 : 0;
+                const origin = port => 'http://127.0.0.1:' + (port + offset);
+                if ($('home').href !== origin(4321) + '/' || $('wall').href !== origin(4335) + '/manage/')
+                  throw Error('local navigation');
                 const realFetch = window.fetch;
                 window.fetch = async (url, options) => {
                   if (url !== '/api/aiGenerate') return realFetch(url, options);
@@ -101,7 +105,7 @@ extension Studio {
                        body.contains("测试中文 Markdown") {
                         await cleanup()
                         // 删除临时封面会重启预览服务。等待首页真正恢复，避免读到缓存。
-                        let home = URLRequest(url: URL(string: "http://127.0.0.1:4321/")!,
+                        let home = URLRequest(url: URL(string: "http://127.0.0.1:\(Installation.blog)/")!,
                                               cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 3)
                         try await Task.sleep(for: .seconds(1))
                         for _ in 0..<30 {

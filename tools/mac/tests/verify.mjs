@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { studioCheck } from '../../testing/studio.mjs';
 
 if (!process.argv[2]) throw Error('请指定已启动的 macOS 发布包解压目录。');
+assert.equal(process.env.INK_MAC_STANDALONE, '1', '请使用 Mac 独立版端口');
 const root = await realpath(process.argv[2]);
 assert.notEqual(root, await realpath('.'), '请使用独立解压目录');
 assert.notEqual(root, await realpath(new URL('../../../', import.meta.url)), '不可使用项目源码目录');
