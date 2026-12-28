@@ -1,6 +1,10 @@
 # Zhou 的个人博客
 
-## 首次安装和升级
+## Windows 快速开始
+
+[GitHub 发行版](https://github.com/zhouzheng66/ink_blog/releases/tag/v1.0.0) 和 [Gitee 发行版](https://gitee.com/zhou-zheng20040102/ink_blog/releases/tag/v1.0.0) 提供 Windows x64 轻量安装版、含部署镜像的完整安装版和便携版。安装后使用桌面快捷方式，或完整解压便携版并双击 `InkBlog.exe`。启动器会自动打开浏览器创作台。三个版本都已包含 Node.js 和运行依赖。详见 [Windows 使用说明](docs/windows.md)。
+
+## Mac 和源码版本的首次安装与升级
 
 1. 在 [GitHub Releases](https://github.com/zhouzheng66/ink_blog/releases) 或 [Gitee 发行版](https://gitee.com/zhou-zheng20040102/ink_blog/releases) 下载并解压整个项目。轻量包和完整版都包含写作、预览和发布功能。完整版额外内置部署镜像，轻量包在服务器无法拉取镜像时需要本机能访问 Docker Hub。
 2. 安装 Node.js 22.12 或更新版本和 npm。在解压后的项目根目录运行 `npm ci`。在 Apple 芯片 Mac 上可以使用下方客户端，也可以在终端运行 `npm start` 使用浏览器。随包应用采用本机临时签名，未经 Apple 公证。

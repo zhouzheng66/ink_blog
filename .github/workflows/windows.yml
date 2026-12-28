@@ -32,8 +32,13 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Compile and exercise launcher
         run: |
-          ./tools/windows/compile.ps1 -Root .
-          ./tools/windows/launcher-test.ps1 -Root .
+          try {
+            ./tools/windows/compile.ps1 -Root .
+            ./tools/windows/launcher-test.ps1 -Root .
+          } catch {
+            Write-Output "::error title=Launcher::$_ $($_.ScriptStackTrace)"
+            throw
+          }
       - name: Windows native tests
         if: ${{ !cancelled() }}
         run: |
@@ -47,3 +52,12 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run build
         if: ${{ !cancelled() }}
+      - name: Build Windows distributions
+        if: ${{ !cancelled() }}
+        run: |
+          try {
+            ./tools/windows/pack.ps1 -Work "$env:RUNNER_TEMP/ink-pack"
+          } catch {
+            Write-Output "::error title=Packaging::$_ $($_.ScriptStackTrace)"
+            throw
+          }

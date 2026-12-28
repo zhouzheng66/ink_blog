@@ -7,3 +7,5 @@ dist/
 .DS_Store
 *.log
 /博客创作台.app/Contents/Resources/images/
+/InkBlog.exe
+/runtime/

@@ -12,8 +12,13 @@ export async function waitForPage(slug, request = fetch) {
     await delay(160);
     const response = await request(url, { signal }).catch(() => null);
     if (!response) continue;
+    if (response.ok) {
+      // 内容索引可能比图片索引先刷新，不能把未生成 src 的占位标签当作成功。
+      const html = await response.text().catch(() => null);
+      if (html !== null && !/<img\s[^>]*\b__astro_image_=/i.test(html)) return;
+      continue;
+    }
     await response.body?.cancel();
-    if (response.ok) return;
     if (response.status !== 404) break;
   }
   throw Error('文件已经保存，预览暂时无法加载。请核对图片与正文，稍后再试。');
@@ -26,8 +31,16 @@ export const previewImages = {
   hooks: {
     'astro:server:setup'({ server, logger }) {
       let timer;
-      server.watcher.on('unlink', (file) => {
+      server.watcher.on('all', (event, file) => {
         const path = relative(server.config.root, file).split(sep).join('/');
+        // 首次启动时 Astro 5 可能在图片索引落盘前加载虚拟模块。它没有对应的
+        // 文件依赖，索引更新时需通知 Vite 在下一次渲染时重新加载。
+        if (path === '.astro/content-assets.mjs' && (event === 'change' || event === 'add')) {
+          const graph = server.environments.ssr.moduleGraph;
+          const cached = graph.getModuleById('\0astro:asset-imports');
+          if (cached) graph.invalidateModule(cached);
+        }
+        if (event !== 'unlink') return;
         const name = postFile.exec(path)?.[1];
         if (!name || (name !== 'index.md' && !imageFile.test(name))) return;
         clearTimeout(timer);

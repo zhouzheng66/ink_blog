@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $folder = (Resolve-Path -LiteralPath $Root).Path
 $runtime = Join-Path $folder 'runtime'
 $null = New-Item -ItemType Directory -Force -Path $runtime
-$node = (Get-Command node.exe -CommandType Application).Source
+$node = node.exe -p "process.execPath"
 if ((& $node -p "process.arch") -ne 'x64') { throw 'Expected Node.js x64' }
 Copy-Item -LiteralPath $node -Destination $runtime
 Copy-Item -LiteralPath (Join-Path (Split-Path $node) 'LICENSE') -Destination "$runtime/node-LICENSE.txt"
