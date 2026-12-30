@@ -1,8 +1,9 @@
 import { local } from '../../src/lib/local-ports.mjs';
+import { existsSync } from 'node:fs';
 import { relative, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const postFile = /^src\/content\/posts\/[^/]+\/(.+)$/;
+const postFile = /^src\/content\/posts\/(?!\.)[^/]+\/(.+)$/;
 const imageFile = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
 
 // 刚保存时路由可能尚未注册，重建图片索引时预览端口也会短暂关闭。
@@ -32,6 +33,7 @@ export const previewImages = {
   hooks: {
     'astro:server:setup'({ server, logger }) {
       let timer;
+      const removed = new Set();
       server.watcher.on('all', (event, file) => {
         const path = relative(server.config.root, file).split(sep).join('/');
         // 首次启动时 Astro 5 可能在图片索引落盘前加载虚拟模块。它没有对应的
@@ -44,8 +46,13 @@ export const previewImages = {
         if (event !== 'unlink') return;
         const name = postFile.exec(path)?.[1];
         if (!name || (name !== 'index.md' && !imageFile.test(name))) return;
+        removed.add(file);
         clearTimeout(timer);
         timer = setTimeout(() => {
+          // 原子保存会短暂移走旧文件。仅当文件确实被删除时才重启，避免打断首稿的图片请求。
+          const missing = [...removed].some(path => !existsSync(path));
+          removed.clear();
+          if (!missing) return;
           server.restart().catch((error) => logger.error('重建预览图片索引失败：' + error.message));
         }, 700); // Astro 5 将内容索引的写入延迟了 500 ms。
       });
