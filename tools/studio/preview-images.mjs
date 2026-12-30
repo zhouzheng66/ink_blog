@@ -1,14 +1,28 @@
 import { local } from '../../src/lib/local-ports.mjs';
+import { slugRule } from '../../src/lib/schema.mjs';
 import { existsSync } from 'node:fs';
 import { relative, sep } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const postFile = /^src\/content\/posts\/(?!\.)[^/]+\/(.+)$/;
 const imageFile = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
+let rebuild;
+let restarting;
+
+function restart(server, logger) {
+  if (!restarting) {
+    restarting = server.restart()
+      .catch(error => logger.error('重建预览图片索引失败：' + error.message))
+      .finally(() => { restarting = undefined; });
+  }
+}
 
 // 刚保存时路由可能尚未注册，重建图片索引时预览端口也会短暂关闭。
 export async function waitForPage(slug, request = fetch) {
-  const signal = AbortSignal.timeout(10000);
+  if (typeof slug !== 'string' || !slugRule.test(slug)) throw Error('无效的文章网址');
+  const signal = AbortSignal.timeout(18000);
+  const retryAt = Date.now() + 2000;
+  let retried = false;
   const url = local.blog.origin + '/posts/' + slug + '/';
   while (!signal.aborted) {
     await delay(160);
@@ -18,10 +32,17 @@ export async function waitForPage(slug, request = fetch) {
       // 内容索引可能比图片索引先刷新，不能把未生成 src 的占位标签当作成功。
       const html = await response.text().catch(() => null);
       if (html !== null && !/<img\s[^>]*\b__astro_image_=/i.test(html)) return;
-      continue;
+    } else {
+      await response.body?.cancel();
+      if (response.status !== 404 && response.status < 500) break;
     }
-    await response.body?.cancel();
-    if (response.status !== 404) break;
+    // 文件监听偶尔会漏掉一次目录移动。只对确实存在的本机稿件尝试一次完整重建。
+    if (!rebuild || !existsSync('src/content/posts/' + slug + '/index.md')) {
+      if (response.status >= 500) break;
+    } else if (!retried && Date.now() >= retryAt) {
+      retried = true;
+      rebuild();
+    }
   }
   throw Error('文件已经保存，预览暂时无法加载。请核对图片与正文，稍后再试。');
 }
@@ -32,6 +53,8 @@ export const previewImages = {
   name: 'ink:preview-images',
   hooks: {
     'astro:server:setup'({ server, logger }) {
+      const refresh = () => restart(server, logger);
+      rebuild = refresh;
       let timer;
       const removed = new Set();
       server.watcher.on('all', (event, file) => {
@@ -53,10 +76,13 @@ export const previewImages = {
           const missing = [...removed].some(path => !existsSync(path));
           removed.clear();
           if (!missing) return;
-          server.restart().catch((error) => logger.error('重建预览图片索引失败：' + error.message));
+          refresh();
         }, 700); // Astro 5 将内容索引的写入延迟了 500 ms。
       });
-      server.httpServer?.once('close', () => clearTimeout(timer));
+      server.httpServer?.once('close', () => {
+        clearTimeout(timer);
+        if (rebuild === refresh) rebuild = undefined;
+      });
     },
   },
 };

@@ -1,6 +1,7 @@
 import { defineCollection, z } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
-import { relative, sep } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articleSchema } from './lib/schema.mjs';
 import { projectSchema } from './lib/projects.mjs';
@@ -16,10 +17,15 @@ const articles = glob({
 const articleLoader: Loader = {
   name: articles.name,
   async load(context) {
-    await articles.load(context);
     const { watcher, store } = context;
-    if (!watcher || store.entries().length) return;
     const dir = fileURLToPath(new URL(base, context.config.root));
+    // 上次删除最后一篇后立即退出，Astro 延迟写入的索引可能仍有记录。
+    // 必须按磁盘判断是否为空，否则旧缓存会阻止注册首稿监听。
+    const populated = existsSync(dir) && readdirSync(dir).some(name =>
+      !name.startsWith('.') && existsSync(join(dir, name, 'index.md')));
+    if (populated) return articles.load(context);
+    if (store.entries().length) store.clear();
+    if (!watcher) return;
     const first = async (path: string) => {
       const file = relative(dir, path).split(sep).join('/');
       if (!/^[^.\/][^/]*\/index\.md$/.test(file)) return;
