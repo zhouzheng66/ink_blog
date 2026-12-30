@@ -24,7 +24,8 @@ enum UpdateHost {
         guard !FileManager.default.fileExists(atPath: root.appendingPathComponent(".ink/client-updates/pending.json").path),
               FileManager.default.isExecutableFile(atPath: binary) else { return }
         // 不完整的升级由旧入口先恢复项目。若系统拒绝执行新版也能继续用随包窗口。
-        let args: [UnsafeMutablePointer<CChar>?] = [binary, "--desktop-host", resources.path].map { strdup($0) } + [nil]
+        let arguments: [String] = [binary, "--desktop-host", resources.path(percentEncoded: false)]
+        let args: [UnsafeMutablePointer<CChar>?] = arguments.map { strdup($0) } + [nil]
         defer { args.forEach { free($0) } }
         args.withUnsafeBufferPointer { buffer in
             _ = execv(binary, buffer.baseAddress!)
