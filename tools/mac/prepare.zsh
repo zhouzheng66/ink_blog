@@ -16,20 +16,26 @@ check_project() {
   [[ ! -L "$dir" && -d "$dir" ]] || fail "项目路径已被文件或链接占用：$target"
   [[ ! -L "$dir/$marker" && -f "$dir/$marker" ]] ||
     fail "项目缺少有效的版本标记，请先备份并检查目录：$target"
-  /usr/bin/cmp -s "$resources/$marker" "$dir/$marker" ||
-    fail "项目版本与应用不符，未覆盖原目录。请先备份，再使用匹配的版本：$target"
-
   # 按父目录在前的顺序检查，避免沿链接进入其他目录。
-  for item in . runtime runtime/bin tools ops public node_modules node_modules/astro \
+  for item in . runtime runtime/bin tools tools/client-update public \
       src src/config src/content src/content/posts; do
     [[ ! -L "$dir/$item" && -d "$dir/$item" && -r "$dir/$item" && -x "$dir/$item" ]] ||
       fail "项目目录缺失、不可访问或是链接：$item。请先备份并检查 $target"
   done
-  for item in runtime/bin/node runtime/node-LICENSE.txt tools/start.mjs node_modules/astro/astro.js \
-      package.json astro.config.mjs src/config/site.ts src/config/profile.json; do
+  # 上次可能停在两次重命名之间。先检查引导器和用户区，由引导器恢复程序区。
+  for item in runtime/bin/node runtime/node-LICENSE.txt tools/client-update/launch.mjs \
+      tools/client-update/release.pub src/config/site.ts src/config/profile.json; do
     [[ ! -L "$dir/$item" && -f "$dir/$item" && -r "$dir/$item" && -s "$dir/$item" ]] ||
       fail "项目文件损坏、缺失或是链接：$item。请先备份并检查 $target"
   done
+  # 已完成首次安装后，程序版本由更新器管理。相同发行公钥的新版入口可以继续使用旧项目。
+  if [[ -f "$resources/release.pub" ]]; then
+    /usr/bin/cmp -s "$resources/release.pub" "$dir/tools/client-update/release.pub" ||
+      fail "项目更新公钥与应用不符，未覆盖原目录。请先备份并检查：$target"
+  else
+    /usr/bin/cmp -s "$resources/$marker" "$dir/$marker" ||
+      fail "项目版本与应用不符，未覆盖原目录。请先备份并检查：$target"
+  fi
   [[ -x "$dir/runtime/bin/node" ]] || fail "项目内的 Node.js 不可执行，请检查权限：$target"
   for item in . src/config src/content src/content/posts node_modules .ink .astro node_modules/.vite; do
     [[ ! -L "$dir/$item" ]] || fail "项目写入位置不能是链接：$target/$item"
@@ -67,6 +73,12 @@ work="$temp/$name"
 # 磁盘不足时 tar 可能逐条输出错误，避免阻塞等待脚本结束的应用管道。
 /usr/bin/tar -xf "$archive" -C "$work" 2>/dev/null || fail '解包项目失败，请检查磁盘空间和应用完整性。'
 check_project "$work"
+legacy="$PWD/Project-1.0.0"
+if [[ "$name" == Desktop && ( -e "$legacy" || -L "$legacy" ) ]]; then
+  (cd "$work" && ./runtime/bin/node --input-type=module -e \
+    'import { importLegacy } from "./tools/client-update/migrate.mjs"; await importLegacy(process.argv[1], process.cwd())' "$legacy")
+  check_project "$work"
+fi
 # 将同名子目录移入父目录。并发启动时，即使另一份已就位，也不会嵌套或覆盖。
 /bin/mv -n "$work" . || fail "无法移动项目到目标目录：$target"
 check_project "./$name"

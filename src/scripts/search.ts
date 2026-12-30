@@ -1,4 +1,4 @@
-type Post = { title: string; slug: string; summary: string; category?: string; tags: string[]; date: string };
+import { searchIndex, type SearchPost } from './search-index';
 
 const normalize = (value: string) => value.normalize('NFKC').trim().toLowerCase();
 
@@ -10,7 +10,7 @@ function setupSearch(dialog: HTMLDialogElement) {
   const label = list.querySelector<HTMLElement>('#search-label')!;
   const template = dialog.querySelector('template')!.content.firstElementChild!;
   const triggers = document.querySelectorAll<HTMLButtonElement>('[data-search-open]');
-  let index: (Post & { text: string })[];
+  let index: (SearchPost & { text: string })[] | undefined;
   let options: HTMLAnchorElement[] = [];
   let active = -1;
 
@@ -28,6 +28,7 @@ function setupSearch(dialog: HTMLDialogElement) {
   }
 
   function render() {
+    if (!index) return;
     const query = normalize(input.value);
     const terms = query.split(/\s+/);
     const results = query
@@ -53,22 +54,39 @@ function setupSearch(dialog: HTMLDialogElement) {
     list.scrollTop = 0;
   }
 
+  async function load() {
+    label.textContent = '正在读取文章列表…';
+    select(-1, false);
+    options = [];
+    matches.replaceChildren();
+    shortcuts.hidden = true;
+    try {
+      index = (await searchIndex()).map(post => ({
+        ...post,
+        text: normalize([post.title, post.category, ...post.tags, post.summary].join(' ')),
+      }));
+      render();
+    } catch {
+      label.textContent = '暂时无法读取文章列表，请重新打开搜索重试。';
+      shortcuts.hidden = false;
+    }
+  }
+
   function open() {
     if (!dialog.open) {
-      // 仅首次唤起时解析索引，输入与选择都在本机完成。
-      if (!index) {
-        const data: Post[] = JSON.parse(dialog.dataset.articles!);
-        index = data.map((post) => ({
-          ...post,
-          text: normalize([post.title, post.category, ...post.tags, post.summary].join(' ')),
-        }));
-      }
       input.value = '';
-      render();
+      if (index) render();
+      else void load();
       dialog.showModal();
     }
     input.focus({ preventScroll: true });
   }
+
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    index = undefined;
+    if (dialog.open) void load();
+  });
 
   document.addEventListener('keydown', (event) => {
     if (event.isComposing || event.altKey || event.shiftKey || event.defaultPrevented) return;

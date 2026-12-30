@@ -1,9 +1,10 @@
 // 服务器侧仅使用 Node.js 标准库。由 SSH 客户端调用，未监听任何网络端口。
 import { spawn } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { lstat, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { decode, encode } from './remote-config.mjs';
 import { verifyDomain } from './probe.mjs';
+import { reuseFiles } from './reuse.mjs';
 import { createPublisher } from '../tools/release/index.mjs';
 import { createStore, newId, validateId } from '../tools/release/store.mjs';
 import { readJson, writeJson } from '../tools/release/files.mjs';
@@ -13,11 +14,13 @@ const store = createStore(root);
 const jobFile = (key) => join(root, 'state/jobs', validateId(key) + '.json');
 const lastJob = join(root, 'state/last-job.json');
 
-async function run({ command, origin, id, job, action, request }) {
+async function run({ command, origin, id, job, action, request, base, incremental }) {
   const origins = process.env.INK_WALL_ORIGINS?.split(',');
   if (origins && origins[0] !== origin) throw Error('访问地址与服务器部署设置不一致，请先核对服务器配置');
   const publisher = createPublisher({
     root, origin, confirmationHost: new URL(origin).hostname, verifyLive: verifyDomain,
+    prepareCandidate: request?.incremental === 1
+      ? context => reuseFiles(context, store.release(request.base)) : undefined,
   });
   switch (command) {
     case 'baseline': {
@@ -35,10 +38,20 @@ async function run({ command, origin, id, job, action, request }) {
     }
     case 'plan':
       return publisher.planRestore(id);
-    case 'prepare':
-      await mkdir(join(root, 'candidates'), { recursive: true });
+    case 'prepare': {
+      const result = { id };
+      if (incremental === 1 && base) {
+        if (await store.activeId() !== base) throw Error('当前线上版本发生变化，请重新检查');
+        const current = await store.metadata(base);
+        if (current.origin !== origin) throw Error('目标站点与当前版本的域名不符');
+        Object.assign(result, { incremental: 1, base, files: current.files });
+      }
+      const candidates = join(root, 'candidates');
+      await mkdir(candidates, { recursive: true });
+      if (!(await lstat(candidates)).isDirectory()) throw Error('候选目录无效或为符号链接');
       await mkdir(store.candidate(id));
-      return { id };
+      return result;
+    }
     case 'start': {
       if (!['publish', 'restore'].includes(action)) throw new Error('未知发布操作');
       const key = newId();

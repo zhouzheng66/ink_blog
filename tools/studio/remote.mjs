@@ -1,4 +1,5 @@
 import { deploymentJobs } from './deployments.mjs';
+import { sameServer } from './upgrade-confirmation.mjs';
 import { remoteSettings } from '../../ops/adapter.mjs';
 import { remoteConfig, withProfile } from '../../ops/remote-config.mjs';
 import { sshProfiles } from '../../ops/ssh-profile.mjs';
@@ -12,19 +13,25 @@ export const savedServer = async file => display(await remoteSettings(file));
 
 export function remoteHandlers(file, jobs = deploymentJobs, profiles = sshProfiles) {
   function requireIdle() {
-    if (jobs.active()) throw Error('服务器正在部署，请在「服务器」中查看进度。');
+    if (jobs.active()) throw Error('服务器正在部署或升级，请在「服务器」中查看进度。');
   }
-  async function current({ host, origin, dir, sshRevision }) {
+  async function current(data) {
     const saved = await remoteSettings(file);
-    if (!saved || saved.host !== host || saved.origin !== origin || saved.dir !== dir || saved.sshRevision !== sshRevision)
-      throw Error('服务器设置已改变，请先重新保存');
+    if (!sameServer(saved, data)) throw Error('服务器设置已改变，请先重新保存');
     return saved;
   }
   return {
     sshHosts: () => profiles.list(),
-    sshHost: ({ alias }) => profiles.get(alias),
+    sshHost: ({ alias, host, optional }) => profiles.get(alias, { host, optional: optional === true }),
     async deploymentStart(data) {
       return jobs.start(await current(data), data);
+    },
+    async upgradeCheck(data) {
+      requireIdle();
+      return jobs.checkUpgrade(await current(data), data);
+    },
+    async upgradeStart(data) {
+      return jobs.startUpgrade(await current(data), data);
     },
     async deploymentDecision(data) {
       return jobs.decide(await remoteSettings(file), data);
@@ -36,9 +43,8 @@ export function remoteHandlers(file, jobs = deploymentJobs, profiles = sshProfil
       requireIdle();
       let profile = {};
       if (sshAlias !== undefined) {
-        if (host !== sshAlias) throw Error('SSH 别名与连接主机不一致，请重新选择。');
-        const info = await profiles.get(sshAlias);
-        if (sshRevision !== info.revision) throw Error('SSH 配置已变化，请刷新主机列表并核对后再保存。');
+        const info = await profiles.get(sshAlias, { host });
+        if (sshRevision !== info.revision) throw Error('SSH 配置已变化，请重新输入别名，核对后再保存。');
         if (!site && !info.ip) throw Error('没有可用的 IPv4 地址，请填写访问域名或 IPv4。');
         site ||= info.ip;
         profile = { sshAlias, sshRevision: info.revision, ip: info.ip };
@@ -47,10 +53,12 @@ export function remoteHandlers(file, jobs = deploymentJobs, profiles = sshProfil
       if (typeof password !== 'string' || /[\r\n\0]/.test(password) || password.length > 1024)
         throw Error('密码不能包含换行或空字符，长度不超过 1024 个字符。');
       await writeJSON(file, { site: config.origin, host, dir, ...profile });
+      jobs.clearUpgrade();
       if (!reuse || password || !hasPassword(config)) remember(config, password);
       return display(config);
     },
     async remoteForget() {
+      jobs.clearUpgrade();
       remember(null, '');
       return { ok: true };
     },
@@ -58,6 +66,7 @@ export function remoteHandlers(file, jobs = deploymentJobs, profiles = sshProfil
       const { origin, start, advice, fingerprint = '' } = data;
       requireIdle();
       const saved = await current(data);
+      if (start === true && !advice) jobs.clearUpgrade();
       let report;
       try {
         report = await deploy(saved, start === true && !advice, connection(saved, fingerprint), undefined, { acceptTerms: data.acceptTerms });

@@ -23,26 +23,27 @@ extension Studio {
                   }
                   throw Error($('dialog').innerText || 'timeout');
                 };
-                await wait(()=> $('list').children.length > 0);
+                await wait(()=> $('shelf').hasAttribute('data-ready'));
                 const offset = location.port === '14322' ? 10000 : 0;
                 const origin = port => 'http://127.0.0.1:' + (port + offset);
                 if ($('home').href !== origin(4321) + '/' || $('wall').href !== origin(4335) + '/manage/')
                   throw Error('local navigation');
                 const realFetch = window.fetch;
                 window.fetch = async (url, options) => {
+                  if (url === '/api/siteInfo') return Response.json({ remote: null });
                   if (url !== '/api/aiGenerate') return realFetch(url, options);
                   const { action } = JSON.parse(options.body);
                   const bytes = document.createElement('canvas').toDataURL().split(',')[1];
-                  return Response.json({ bytes, text: action === 'summary' ? '测试摘要' : '改写结果',
-                    name: '站名建议', bio: '简介建议', now: '近况建议', steps: '检查部署' });
+                  return Response.json({ bytes, text: action === 'summary' ? '测试摘要' : '改写结果' });
                 };
                 $('ai-settings').click();
                 await wait(()=> $('text-model'));
                 $('dialog').close();
-                $('ai-site').click();
-                await wait(()=> $('plan-site'));
-                $('plan-site').click();
-                await wait(()=> $('site-name').value === '站名建议');
+                $('profile-settings').click();
+                await wait(()=> $('profile-now'));
+                $('dialog').close();
+                $('server-settings').click();
+                await wait(()=> $('host') instanceof HTMLInputElement);
                 $('dialog').close();
                 inkCommand('new');
                 $('slug').value = slug;

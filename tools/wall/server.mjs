@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { send, staticSite } from '../studio/static.mjs';
@@ -111,7 +111,11 @@ export function serveWall({
       }
       if (req.method === 'POST' && pathname === '/place') {
         if (!visitor || !allowed.has(origin)) throw new WallError('请启用本地 Cookie，再重新打开像素墙。', 403);
-        const id = store.place(visitor, await body(req));
+        const input = await body(req);
+        // 新版通过入口检查前可能回滚，不接受会随快照恢复而丢失的落笔。
+        if (reader && existsSync(join(readerRoot, 'state/publishing.lock/upgrade')))
+          throw new WallError('服务器升级中，请稍后再落笔。', 503);
+        const id = store.place(visitor, input);
         broadcast('dot');
         return reply(res, { id });
       }

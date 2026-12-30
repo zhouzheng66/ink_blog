@@ -18,6 +18,5 @@ try {
   await probe.cleanup();
 }
 const { posts } = await probe.api('list');
-assert.equal(posts.length, 87);
-assert.ok(posts.every(post => post.visible));
-console.log('macOS 发布包验证通过，87 篇文章、保存、读回、图片转换、预览、像素墙和测试稿清理均正常。');
+assert.equal(posts.length, 0);
+console.log('macOS 发布包验证通过，首次建站空稿架、保存、读回、图片转换、预览、像素墙和测试稿清理均正常。');

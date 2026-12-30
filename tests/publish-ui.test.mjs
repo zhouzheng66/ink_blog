@@ -1,52 +1,38 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { studioBrowser, studioPage } from './fixtures/studio.mjs';
 
 const origin = 'https://blog.example.com';
 const remote = { host: 'blog', dir: '/srv/blog', origin };
 const ready = { state: 'ready', message: '网站服务已运行', origins: [origin] };
 const success = { id: 'job', status: 'success', progress: 100, stage: '部署完成', report: ready, lines: ['完成'] };
 const plan = {
-  id: 'r1', base: null, files: 12, skipped: 0, nextCount: 1,
+  id: 'r1', base: null, files: 12, skipped: 0, nextCount: 1, build: { rendered: 1, reused: 0 },
   changes: { added: [{ title: '首篇文章', slug: 'hello' }], updated: [], removed: [] },
 };
 
 async function studio(t, browser, { configured = true, failCheck = false } = {}) {
-  const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
-  t.after(() => page.close());
-  page.setDefaultTimeout(5000);
   const calls = [];
   const api = {
     list: configured ? { posts: [], remote: origin } : { posts: [] },
     siteInfo: { remote: configured ? remote : null, profile: { name: '测试博客', author: 'Zhou', bio: '', now: '' } },
-    sshHosts: [],
+    sshHost: null,
     remoteSave: remote, remoteDeploy: ready, deploymentStatus: null, deploymentStart: success,
     history: { current: null, versions: [] }, check: plan, publish: { current: plan.id },
   };
-  // 全部请求在浏览器内拦截，不启动创作台或连接 SSH。
-  await page.route('**/*', route => {
-    const request = route.request();
-    const path = new URL(request.url()).pathname;
-    if (path.startsWith('/api/')) {
-      const action = path.slice(5);
-      if (['history', 'check', 'publish', 'plan', 'restore'].includes(action)) calls.push([action, request.postDataJSON().target]);
-      if (action === 'check' && failCheck) {
-        failCheck = false;
-        return route.fulfill({ status: 503, json: { error: '暂时无法连接' } });
-      }
-      if (action === 'remoteSave') {
-        api.list.remote = api.remoteSave.origin;
-        api.siteInfo.remote = api.remoteSave;
-      }
-      if (action === 'deploymentStart') api.deploymentStatus = success;
-      if (Object.hasOwn(api, action)) return route.fulfill({ json: api[action] });
+  const page = await studioPage(t, browser, (action, data) => {
+    if (['history', 'check', 'publish', 'plan', 'restore'].includes(action)) calls.push([action, data.target]);
+    if (action === 'check' && failCheck) {
+      failCheck = false;
+      return { status: 503, json: { error: '暂时无法连接' } };
     }
-    if (path !== '/' && !/^\/[a-z-]+\.(css|js)$/.test(path)) return route.fulfill({ status: 404 });
-    const file = new URL('../tools/ui/' + (path.slice(1) || 'index.html'), import.meta.url);
-    return route.fulfill({ path: fileURLToPath(file) });
+    if (action === 'remoteSave') {
+      api.list.remote = api.remoteSave.origin;
+      api.siteInfo.remote = api.remoteSave;
+    }
+    if (action === 'deploymentStart') api.deploymentStatus = success;
+    if (Object.hasOwn(api, action)) return { json: api[action] };
   });
-  await page.goto('http://studio.test/');
   await page.locator(configured ? '#publish' : '#configure-server').waitFor();
   assert.equal(await page.locator('#reader').isVisible(), false);
   return { page, api, calls };
@@ -66,21 +52,17 @@ async function assertReady(page) {
 }
 
 test('创作台仅向已配置的服务器发布', async t => {
-  const browser = await chromium.launch().catch(error => {
-    if (!error.message.includes("Executable doesn't exist")) throw error;
-    t.skip('未安装 Playwright Chromium');
-  });
+  const browser = await studioBrowser(t);
   if (!browser) return;
-  t.after(() => browser.close());
 
   await t.test('未配置时仅引导设置，保存后立即显示服务器操作，不主动查询远程版本', async t => {
     const { page, calls } = await studio(t, browser, { configured: false });
     for (const id of ['publish', 'check', 'history']) {
       assert.equal(await page.locator('#' + id).isVisible(), false);
     }
-    await page.locator('#ai-site').click();
-    await page.locator('#server').waitFor();
-    assert.equal(await page.locator('#site-check').isVisible(), false);
+    assert.equal(await page.getByRole('button', { name: '建站与部署' }).count(), 0);
+    await page.locator('#server-settings').click();
+    await page.locator('#host').waitFor();
     assert.equal(await page.locator('#destination, #switch').count(), 0);
     assert.doesNotMatch(await page.locator('body').innerText(), /本地演示站|发布到本地/);
     await page.keyboard.press('Escape');
@@ -121,6 +103,7 @@ test('创作台仅向已配置的服务器发布', async t => {
     await page.locator('#use-server').click();
     await page.locator('#apply').waitFor();
     assert.match(await page.locator('#dialog').innerText(), /blog\.example\.com/);
+    assert.match(await page.locator('#dialog').innerText(), /本次生成 1 篇文章页，复用 0 篇/);
     assert.deepEqual(calls, [['check', origin]]);
     assert.equal(await page.locator('#reader').isVisible(), false);
     await page.locator('#apply').click();
@@ -182,6 +165,7 @@ test('创作台仅向已配置的服务器发布', async t => {
     await page.locator('#deploy').click();
     await assertReady(page);
     await page.locator('#edit-server').click();
+    assert.equal(await page.locator('#host:focus').count(), 1);
     api.remoteSave = { ...remote, origin: 'https://new.example.com' };
     await page.locator('#domain').fill(api.remoteSave.origin);
     assert.equal(await page.locator('#use-server').isVisible(), false);

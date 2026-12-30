@@ -92,6 +92,8 @@
 .ready-site small { display: block; margin-top: 2px; }
 #edit-server { margin-right: auto; padding: 0; }
 @media (max-width: 460px) {
-  #deploy-ready footer { display: grid; grid-template-columns: auto 1fr; }
+  #deploy-ready footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #deploy-ready footer button { padding-inline: 4px; }
+  #edit-server { margin: 0; }
   #use-server { grid-area: 1 / 1 / 2 / -1; }
 }

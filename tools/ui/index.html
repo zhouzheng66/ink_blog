@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>创作台 · Zhou</title>
+  <title>创作台 · Ink Blog</title>
   <link rel="icon" href="/mark.svg">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/base.css">
@@ -11,35 +11,68 @@
   <link rel="stylesheet" href="/dialogs.css">
   <link rel="stylesheet" href="/editor.css">
   <link rel="stylesheet" href="/responsive.css">
+  <link rel="stylesheet" href="/article-settings.css">
+  <link rel="stylesheet" href="/category.css">
   <link rel="stylesheet" href="/ai.css">
   <link rel="stylesheet" href="/writing.css">
   <link rel="stylesheet" href="/profile.css">
+  <link rel="stylesheet" href="/projects.css">
+  <link rel="stylesheet" href="/article-shelf.css">
+  <link rel="stylesheet" href="/article-list.css">
+  <link rel="stylesheet" href="/onboarding.css">
+  <link rel="stylesheet" href="/album.css">
+  <link rel="stylesheet" href="/client-update.css">
 </head>
 <body>
   <header class="top">
     <div class="width">
       <a class="brand">
         <img src="/mark.svg" width="34" height="34" alt="">
-        <span id="studio-author">Zhou</span>
+        <span id="studio-author">Ink Blog</span>
       </a>
       <span class="crumb">创作台</span>
       <button class="quiet" id="server-settings">服务器</button>
       <button class="quiet" id="ai-settings">AI 设置</button>
       <a class="quiet" id="home">返回博客<i data-icon="arrow"></i></a>
+      <button id="client-update" type="button" class="quiet" aria-label="软件更新" title="软件更新" aria-haspopup="dialog" hidden>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/>
+        </svg><span>软件更新</span>
+      </button>
       <button type="button" id="theme" class="quiet" aria-label="切换到深色模式">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
           <path class="sun" d="M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>
           <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
         </svg>
       </button>
-      <button type="button" class="quiet" id="profile-settings" title="个人资料" aria-label="个人资料" aria-haspopup="dialog">
+      <button type="button" class="quiet" id="profile-settings" title="站点资料" aria-label="站点资料" aria-haspopup="dialog">
         <img src="/paper/zhou.webp" width="36" height="36" alt="">
-        <span>个人资料</span>
+        <span>站点资料</span>
       </button>
     </div>
   </header>
   <main class="width">
     <section id="shelf">
+      <section id="welcome" hidden aria-labelledby="welcome-title">
+        <figure><img src="/paper/write.webp" width="880" height="440" alt=""></figure>
+        <div>
+          <h1 id="welcome-title">从<span>第一篇</span>开始</h1>
+          <p>给博客起个名字，或者先写下今天的想法。<br>文章保存在这台电脑上，确认发布后才会公开。</p>
+          <div class="start-actions">
+            <button id="setup-new">创建我的博客</button>
+            <button id="setup-write"><i data-icon="edit"></i>直接写第一篇</button>
+          </div>
+          <div class="start-links">
+            <button id="setup-import" class="quiet"><i data-icon="folder"></i>导入已有博客</button>
+            <button id="setup-demo" class="quiet"><i data-icon="eye"></i>体验示例博客</button>
+          </div>
+        </div>
+      </section>
+      <aside id="finish-setup" hidden>
+        <span>可以继续写作。首次发布前，记得补全站点资料。</span>
+        <button class="quiet" id="continue-setup">继续设置</button>
+      </aside>
+      <p id="migration-notice" role="status" hidden></p>
       <div class="heading">
         <h1>我的文章
           <svg aria-hidden="true" viewBox="0 0 138 13" width="138" height="13">
@@ -47,8 +80,9 @@
             <path d="M5 8C31 3 103 1 133 5" fill="none" stroke="var(--yellow)" stroke-linecap="round" stroke-width="4"/>
           </svg>
         </h1>
-        <button id="ai-site">建站与部署</button>
-        <a id="wall" class="button"><i data-icon="picture"></i>像素墙</a>
+        <button type="button" id="projects" aria-haspopup="dialog"><i data-icon="portfolio"></i>我的作品</button>
+        <button id="album-settings" type="button" aria-haspopup="dialog"><i data-icon="picture"></i>相册</button>
+        <a id="wall" class="button" title="像素墙"><i data-icon="grid"></i>像素墙</a>
         <button id="new" class="primary"><i data-icon="plus"></i>新建文章</button>
       </div>
       <section class="target" aria-label="发布控制">
@@ -82,15 +116,67 @@
           <button id="publish" class="ink"><i data-icon="send"></i>发布到服务器</button>
         </div>
       </section>
-      <div class="browse">
-        <div class="filters">
-          <button data-filter="all" aria-pressed="true">全部 <small></small></button>
-          <button data-filter="public">公开 <small></small></button>
-          <button data-filter="draft">草稿 <small></small></button>
-        </div>
-        <label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="搜索标题或标签" aria-label="搜索标题或标签" aria-keyshortcuts="/ Control+k Meta+k"><kbd aria-hidden="true">/</kbd></label>
+      <div class="library">
+        <aside class="folders" aria-labelledby="folder-heading">
+          <h2 id="folder-heading">文章分类</h2>
+          <div id="shelf-categories"></div>
+        </aside>
+        <section class="catalog" aria-label="文章列表">
+          <div class="browse">
+            <div class="filters" role="group" aria-label="文章状态">
+              <button data-filter="all" aria-pressed="true">全部 <small></small></button>
+              <button data-filter="public" aria-pressed="false">公开 <small></small></button>
+              <button data-filter="draft" aria-pressed="false">草稿 <small></small></button>
+              <button data-filter="scheduled" aria-pressed="false" hidden>未到期 <small></small></button>
+            </div>
+            <label class="search">
+              <i data-icon="search"></i>
+              <input type="search" id="search" placeholder="搜索标题、分类或标签" aria-label="搜索标题、分类、标签或网址短名" aria-keyshortcuts="/ Control+k Meta+k">
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+            <label class="shelf-select folder-select">
+              <i data-icon="folder"></i>
+              <select id="shelf-category" aria-label="文章分类"></select>
+              <i data-icon="chevron"></i>
+            </label>
+            <label class="shelf-select sort-select">
+              <i data-icon="sort"></i>
+              <select id="shelf-sort" aria-label="文章排序">
+                <option value="latest">最新发布</option>
+                <option value="earliest">最早发布</option>
+                <option value="updated">最近更新</option>
+                <option value="title">标题排序</option>
+              </select>
+              <i data-icon="chevron"></i>
+            </label>
+            <button id="compact" aria-label="紧凑列表" aria-pressed="false" title="切换到紧凑列表">
+              <i data-icon="compact"></i><i data-icon="comfortable"></i>
+            </button>
+          </div>
+          <p id="shelf-results" role="status"></p>
+          <table class="articles" aria-label="我的文章" hidden>
+            <thead>
+              <tr>
+                <th scope="col">文章标题</th>
+                <th scope="col" class="folder-col">分类</th>
+                <th scope="col" class="status-col">状态</th>
+                <th scope="col" class="date-col">发布时间</th>
+                <th scope="col" class="action-col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="list"></tbody>
+          </table>
+          <div class="shelf-empty">
+            <i data-icon="doc"></i>
+            <p id="shelf-message">正在读取文章…</p>
+            <div class="start-actions" id="empty-actions" hidden>
+              <button class="primary" id="first-write">写第一篇</button>
+              <button id="first-import">导入已有博客</button>
+            </div>
+            <button id="reset-shelf" hidden>清除筛选</button>
+          </div>
+        </section>
       </div>
-      <section id="list" aria-label="文章列表"></section>
       <p class="hint">内容保存在本机的 Markdown 文件中。公开文章会在下次整站发布时更新。</p>
     </section>
 
@@ -99,7 +185,6 @@
         <button type="button" id="back" class="quiet"><i data-icon="back"></i>所有文章</button>
         <span class="editor-note"></span>
         <button type="button" id="ai-cover">AI 封面</button>
-        <button type="button" id="focus" aria-pressed="false" aria-label="专注写作" title="专注写作"><i data-icon="focus"></i><span>专注</span></button>
         <button type="button" id="preview"><i data-icon="eye"></i>预览</button>
         <button id="save" class="primary">保存草稿</button>
       </div>
@@ -139,27 +224,40 @@
             </section>
             <span role="status" id="writing-status"></span>
           </div>
+          <button type="button" id="focus" aria-controls="article-settings" aria-expanded="true" title="收起文章设置">
+            <i data-icon="chevron"></i><span>收起文章设置</span>
+          </button>
         </div>
-        <aside class="properties">
-          <h2>文章设置</h2>
-          <label>发布状态<select id="state"><option value="draft">草稿 · 仅自己可见</option><option value="published">公开 · 随整站发布</option></select></label>
-          <div class="slug-heading">
-            <label for="slug">网址短名</label>
-            <button type="button" id="slug-help" aria-label="网址短名是什么？" aria-haspopup="dialog">?</button>
-            <small id="slug-status" role="status"></small>
+        <aside id="article-settings" aria-labelledby="settings-heading">
+          <div class="properties">
+            <h2 id="settings-heading">文章设置</h2>
+            <fieldset id="state" aria-describedby="status-description">
+              <legend>发布状态</legend>
+              <div class="state-options">
+                <label><input type="radio" name="publication" value="draft" checked><i data-icon="lock"></i>草稿</label>
+                <label><input type="radio" name="publication" value="published"><i data-icon="globe"></i>公开</label>
+              </div>
+              <p id="status-description"></p>
+            </fieldset>
+            <div class="slug-heading">
+              <label for="slug">网址短名</label>
+              <button type="button" id="slug-help" aria-label="网址短名是什么？" aria-haspopup="dialog">?</button>
+              <small id="slug-status" role="status"></small>
+            </div>
+            <input placeholder="根据标题自动生成" id="slug" aria-describedby="slug-status url" maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="仅限小写英文字母、数字和单连字符">
+            <div id="url"></div>
+            <label for="category">分类</label>
+            <input id="category" placeholder="输入新分类或选择已有分类" autocomplete="off" role="combobox"
+              aria-autocomplete="list" aria-controls="post-categories" aria-expanded="false">
+            <div id="post-categories" role="listbox" aria-label="已有分类" tabindex="-1" hidden></div>
+            <label for="tags">标签<small id="tags-hint" aria-hidden="true"></small></label>
+            <input id="tags" placeholder="多个标签用逗号分隔" aria-describedby="tags-hint metadata-note">
+            <label for="summary">摘要<small id="summary-hint" aria-hidden="true"></small></label>
+            <textarea id="summary" rows="4" placeholder="可手写，无推荐时自动提取首段" aria-describedby="summary-hint metadata-note"></textarea>
+            <small id="metadata-note" role="status"></small>
+            <label>发布时间<input id="date" type="datetime-local" step="1"></label>
+            <p id="schedule-note" hidden>到达发布时间后，需手动发布整站。</p>
           </div>
-          <input placeholder="根据标题自动生成" id="slug" aria-describedby="slug-status url" maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" title="仅限小写英文字母、数字和单连字符">
-          <div id="url"></div>
-          <label for="category">分类</label>
-          <input id="category" placeholder="选择或填写分类" list="post-categories">
-          <datalist id="post-categories"></datalist>
-          <label for="tags">标签<small id="tags-hint" aria-hidden="true"></small></label>
-          <input id="tags" placeholder="多个标签用逗号分隔" aria-describedby="tags-hint metadata-note">
-          <label for="summary">摘要<small id="summary-hint" aria-hidden="true"></small></label>
-          <textarea id="summary" rows="4" placeholder="可手写，无推荐时自动提取首段" aria-describedby="summary-hint metadata-note"></textarea>
-          <small id="metadata-note" role="status"></small>
-          <label>发布时间<input id="date" type="datetime-local" step="1"></label>
-          <p id="status-description"></p>
         </aside>
       </div>
     </form>

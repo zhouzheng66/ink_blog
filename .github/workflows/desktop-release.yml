@@ -1,0 +1,52 @@
+name: Publish tested desktop release
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify both tested builds for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v$(node -p "require('./package.json').version")
+          [[ "$tag" == "$GITHUB_REF_NAME" && "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir out
+          for platform in macos windows; do
+            id=$(gh api "repos/$GH_REPO/actions/workflows/$platform.yml/runs?head_sha=$GITHUB_SHA&event=push&status=success" --jq '.workflow_runs[0].id // empty')
+            [[ "$id" =~ ^[0-9]+$ ]]
+            echo "$platform passed in run $id"
+            case "$platform" in
+              macos) artifact=ink-macos-arm64 ;;
+              windows) artifact=ink-windows-x64 ;;
+            esac
+            gh run download "$id" --name "$artifact" --dir out
+          done
+          cd out
+          for prefix in "Ink-Blog-$tag-macOS-arm64-Bundled" "Ink-Blog-$tag-Windows-x64"; do
+            sha256sum --strict --check "$prefix-SHA256SUMS.txt"
+          done
+          for platform in darwin-arm64 win32-x64; do
+            file="Ink-Blog-$platform-$tag.ink.gz"
+            jq -e --arg p "$platform" --arg v "${tag#v}" '.product == "ink-blog" and .platform == $p and .version == $v' "$file.json"
+            echo "$(jq -r .sha256 "$file.json")  $file" | sha256sum --strict --check -
+          done
+          mac="Ink-Blog-$tag-macOS-arm64-Bundled"
+          win="Ink-Blog-$tag-Windows-x64"
+          gh release create "$tag" --verify-tag --title "Ink Blog $tag" --notes-file "../docs/release-${tag#v}.md" \
+            "$mac-Lite.zip" "$mac-Full.zip" "$mac-SHA256SUMS.txt" \
+            "$win-Lite.exe" "$win-Full.exe" "$win-Portable.zip" "$win-SHA256SUMS.txt" \
+            "Ink-Blog-darwin-arm64-$tag.ink.gz" "Ink-Blog-win32-x64-$tag.ink.gz"

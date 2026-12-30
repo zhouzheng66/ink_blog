@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { connection, deploymentLog } from '../../ops/auth.mjs';
 import { deploy } from '../../ops/deploy.mjs';
+import { upgrade } from '../../ops/upgrade.mjs';
 import { classifyFailure } from '../../ops/recovery.mjs';
+import { sameServer, upgradeConfirmation } from './upgrade-confirmation.mjs';
 import { recoverFailure } from './deployment-doctor.mjs';
 import { deploymentApproval } from './deployment-approval.mjs';
 import { deploymentKnowledge } from './deployment-knowledge.mjs';
@@ -32,9 +34,10 @@ function monitorDeployment(job, log, config, options) {
   const { analyze = analyzeFailure, sleep = delay, doctor, knowledge, requestApproval } = options;
   const verified = [];
   const write = text => log.append(text + '\n');
-  function stage(label) {
-    job.stage = label;
-    write('· ' + label);
+  function stage(label, progress) {
+    if (progress !== undefined) job.progress = progress;
+    job.stage = log.redact(label);
+    write('· ' + job.stage);
   }
 
   async function step(name, work, run) {
@@ -52,7 +55,7 @@ function monitorDeployment(job, log, config, options) {
         if (candidate) verified.push(candidate);
         return value;
       } catch (error) {
-        if (error.fingerprint) throw error;
+        if (error.fingerprint || error.state === 'upgrading') throw error;
         const incident = classifyFailure(name, error);
         const start = log.lines.lastIndexOf('· ' + label);
         const output = start < 0 ? [] : log.lines.slice(start + 1).slice(-8);
@@ -79,20 +82,27 @@ function monitorDeployment(job, log, config, options) {
       write('已将验证通过的修复方案保存到本地知识库');
     } catch { write('本地知识库保存失败，本次部署已通过验证'); }
   }
-  return { step, sleep, remember, log: write, output: log.append, flush: log.flush };
+  return { step, stage, sleep, remember, log: write, output: log.append, flush: log.flush };
 }
 
 async function runJob(job, config, fingerprint, options) {
-  const { connect = connection, probe } = options;
+  const { connect = connection, probe, upgrade: apply = upgrade } = options;
+  const upgrading = job.kind === 'upgrade';
+  const action = upgrading ? '升级' : '部署';
   const log = deploymentLog(config);
   job.lines = log.lines;
   const monitor = monitorDeployment(job, log, config, options);
   try {
     const execute = connect(config, fingerprint);
-    job.report = await deploy(config, true, execute, probe, { ...monitor, acceptTerms: options.acceptTerms });
-    if (job.report.state === 'ready') await monitor.remember();
+    if (upgrading) {
+      // 升级由服务器完成切换和回滚，不交给部署排障逻辑重试。
+      job.report = await apply(config, options.base, execute, monitor.stage);
+    } else {
+      job.report = await deploy(config, true, execute, probe, { ...monitor, acceptTerms: options.acceptTerms });
+      if (job.report.state === 'ready') await monitor.remember();
+    }
     job.progress = 100;
-    job.stage = '部署完成';
+    job.stage = action + '完成';
     job.status = 'success';
     monitor.log(job.report.message);
     if (job.attempt > 1) monitor.log('修复后已通过访问验证');
@@ -103,8 +113,8 @@ async function runJob(job, config, fingerprint, options) {
       job.report = { state: 'verify', fingerprint: error.fingerprint };
     } else {
       job.status = 'failed';
-      job.stage = '部署未完成';
-      job.error = log.redact(error.message) || '请检查部署日志。';
+      job.stage = action + '未完成';
+      job.error = log.redact(error.message) || '请检查' + action + '日志。';
       monitor.log(job.error);
     }
     monitor.log(job.stage);
@@ -118,8 +128,9 @@ async function runJob(job, config, fingerprint, options) {
 export function createDeploymentJobs(options = {}) {
   let job, target;
   const approval = deploymentApproval(options.approvalTimeout);
+  const plan = upgradeConfirmation(options);
   const active = () => job?.status === 'running';
-  const matches = config => config && target && ['host', 'origin', 'dir', 'sshRevision', 'ip'].every(key => target[key] === config[key]);
+  const matches = config => sameServer(target, config);
   function status(config, id) {
     if (!job || !matches(config) || (id && id !== job.id)) return null;
     return structuredClone(job);
@@ -129,27 +140,38 @@ export function createDeploymentJobs(options = {}) {
     approval.decide(job, data);
     return status(config);
   }
-  function start(config, { fingerprint = '', autoRepair = true, acceptTerms = false } = {}) {
-    if (active()) {
-      if (!matches(config)) throw Error('另一个服务器正在部署，请稍后再试。');
-      return status(config);
-    }
+  function launch(config, kind, { fingerprint, autoRepair, acceptTerms, base }) {
+    const action = kind === 'upgrade' ? '升级' : '部署';
     const { host, origin, dir, sshAlias, sshRevision, ip } = config;
     target = { host, origin, dir, sshAlias, sshRevision, ip };
     job = {
-      id: randomUUID(), status: 'running', stage: '准备部署', progress: 0, attempt: 1,
-      lines: [], startedAt: Date.now(), finishedAt: null, autoRepair: autoRepair === true,
+      id: randomUUID(), kind, status: 'running', stage: '准备' + action, progress: 0, attempt: 1,
+      lines: [], startedAt: Date.now(), finishedAt: null,
     };
+    if (kind === 'deploy') job.autoRepair = autoRepair === true;
     const current = job;
-    void runJob(current, target, fingerprint, { ...options, acceptTerms, requestApproval: approval.request }).catch(() => {
+    void runJob(current, target, fingerprint, { ...options, base, acceptTerms, requestApproval: approval.request }).catch(() => {
       current.status = 'failed';
-      current.stage = '部署未完成';
+      current.stage = action + '未完成';
       current.finishedAt = Date.now();
-      current.error = '本机部署任务异常，请重新检测服务器状态。';
+      current.error = '本机' + action + '任务异常，请重新检测服务器状态。';
     });
     return status(config);
   }
-  return { active, status, start, decide };
+  function start(config, { fingerprint = '', autoRepair = true, acceptTerms = false } = {}) {
+    if (active()) {
+      if (job.kind === 'upgrade') throw Error('服务器正在升级，请在「服务器」中查看进度。');
+      if (!matches(config)) throw Error('另一个服务器正在部署，请稍后再试。');
+      return status(config);
+    }
+    plan.clear();
+    return launch(config, 'deploy', { fingerprint, autoRepair, acceptTerms });
+  }
+  function startUpgrade(config, { token }) {
+    if (active()) throw Error('服务器正在部署或升级，请在「服务器」中查看进度。');
+    return launch(config, 'upgrade', plan.take(config, token));
+  }
+  return { active, status, start, decide, checkUpgrade: plan.check, startUpgrade, clearUpgrade: plan.clear };
 }
 
 export const deploymentJobs = createDeploymentJobs({ knowledge: deploymentKnowledge() });

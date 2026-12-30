@@ -8,11 +8,11 @@ enum Installation {
     static let studio = 4322 + offset
     static let preview = 4334 + offset
     static let wall = 4335 + offset
-    static let resources = Bundle.main.resourceURL ?? Bundle.main.bundleURL
+    static let resources = UpdateHost.resources
     static let project: URL = {
         if !bundled { return Bundle.main.bundleURL.deletingLastPathComponent() }
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appendingPathComponent("InkBlog/Project-1.0.0", isDirectory: true)
+        return support.appendingPathComponent("InkBlog/Desktop", isDirectory: true)
     }()
 }
 
@@ -42,7 +42,7 @@ final class BundledService {
         child.environment = environment
         child.currentDirectoryURL = root
         child.executableURL = node
-        child.arguments = ["tools/start.mjs", "--launcher"]
+        child.arguments = ["tools/client-update/launch.mjs"]
         child.standardInput = control
         child.standardOutput = output
         child.standardError = output
@@ -63,9 +63,9 @@ final class BundledService {
                 let request = URLRequest(url: studioURL.appendingPathComponent("api/health"),
                                          cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 5)
                 let (data, _) = try await URLSession.shared.data(for: request)
-                struct Health: Decodable { let ok: Bool; let pid: Int32 }
+                struct Health: Decodable { let ok: Bool; let launcherPid: Int32 }
                 let status = try JSONDecoder().decode(Health.self, from: data)
-                guard status.ok, status.pid == child.processIdentifier, child.isRunning else {
+                guard status.ok, status.launcherPid == child.processIdentifier, child.isRunning else {
                     throw StartupError("无法确认创作台属于当前应用。")
                 }
                 return

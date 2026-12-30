@@ -51,7 +51,7 @@ const topics = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([tag]) =
           <h3><a href={'/posts/' + post.slug + '/'}>{post.title}</a></h3>
           {post.summary && <p>{post.summary}</p>}
         </div>
-        <button type="button" data-save-post={post.slug} aria-pressed="false" hidden><Bookmark size={18}/></button>
+        <button type="button" data-save-post={post.slug} data-save-title={post.title} aria-pressed="false" hidden><Bookmark size={18}/></button>
       </article>
     ))}
   </div>

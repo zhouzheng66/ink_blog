@@ -19,6 +19,7 @@ async function checkBrowser() {
     const page = await browser.newPage();
     page.setDefaultTimeout(15000);
     await page.goto(studio);
+    await page.locator('#shelf[data-ready]').waitFor();
     await page.locator('.title[data-edit="' + slug + '"]').click();
     const body = page.locator('#body');
     await body.waitFor();
@@ -50,4 +51,4 @@ try {
   await cleanup();
   assert.equal(code, 0, '启动器未正常退出');
 }
-console.log('Windows 便携版验证通过，87 篇文章、保存、读回、图片转换、预览、像素墙和退出均正常。');
+console.log('Windows 便携版验证通过，首次建站空稿架、保存、读回、图片转换、预览、像素墙和退出均正常。');

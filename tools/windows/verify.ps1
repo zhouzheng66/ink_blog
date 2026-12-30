@@ -2,7 +2,8 @@ param([Parameter(Mandatory)][string]$Work)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $out = (Resolve-Path -LiteralPath (Join-Path $Work 'out')).Path
-$prefix = 'Ink-Blog-v1.0.0-Windows-x64'
+$version = (Get-Content "$PSScriptRoot/../../package.json" -Raw | ConvertFrom-Json).version
+$prefix = "Ink-Blog-v$version-Windows-x64"
 $sandbox = (New-Item -ItemType Directory -Path (Join-Path $Work '验证 目录')).FullName
 $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\InkBlog.Windows_is1'
 
@@ -20,6 +21,10 @@ function Invoke-InkSetup([string]$File, [string]$Step, [string]$Target) {
 
 function Test-InkPackage([string]$Root, [string]$Edition) {
     Write-Host "Testing $Edition in $Root"
+    $marker = Get-Content -LiteralPath (Join-Path $Root 'INK-NEW-PROJECT.json') -Raw | ConvertFrom-Json
+    if ($marker.version -ne 1) { throw "$Edition has an invalid new project marker" }
+    $posts = Join-Path $Root 'src/content/posts'
+    if (@(Get-ChildItem -LiteralPath $posts -Force).Count -ne 0) { throw "$Edition contains unexpected articles" }
     $images = Join-Path $Root 'runtime/images'
     if ($Edition -eq 'Full') {
         if (@(Get-ChildItem -LiteralPath $images -File).Count -ne 8) { throw 'Expected four images and four manifests' }
@@ -60,7 +65,7 @@ const { nextCount, skipped, warnings, files } = await createPublisher({
   root: resolve('.ink/verify'), origin: 'https://ink.local.test'
 }).check();
 console.log({ nextCount, skipped, warnings, files });
-if (nextCount !== 87 || skipped !== 0 || warnings.length) throw Error('Unexpected site validation result');
+if (nextCount !== 0 || skipped !== 0 || warnings.length) throw Error('Unexpected site validation result');
 '@
         & './runtime/node.exe' --input-type=module -e $check
     } finally { Pop-Location }
@@ -75,7 +80,11 @@ if (nextCount !== 87 || skipped !== 0 || warnings.length) throw Error('Unexpecte
         try {
             Test-InkPackage $target $edition
             $preserve = @{}
-            foreach ($relative in 'src/content/posts/bitcoin-ordinals/index.md', 'src/config/profile.json', 'public/mark.svg') {
+            $draft = New-Item -ItemType Directory -Path (Join-Path $target 'src/content/posts/my-draft')
+            $article = Join-Path $draft.FullName 'index.md'
+            Set-Content -LiteralPath $article -Value @('---', 'title: 重装测试', 'status: draft', '---', '', '自建草稿') -Encoding utf8
+            $preserve[$article] = (Get-FileHash -LiteralPath $article).Hash
+            foreach ($relative in 'src/config/profile.json', 'public/mark.svg') {
                 $file = Join-Path $target $relative
                 if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing seed file: $file" }
                 Add-Content -LiteralPath $file -Value '   ' -Encoding utf8
@@ -84,10 +93,11 @@ if (nextCount !== 87 || skipped !== 0 || warnings.length) throw Error('Unexpecte
             $custom = Join-Path $target 'public/my-resource.txt'
             Set-Content -LiteralPath $custom -Value '用户自定义文件' -Encoding utf8
             $preserve[$custom] = (Get-FileHash -LiteralPath $custom).Hash
-            $removed = Join-Path $target 'src/content/posts/chai-assertions'
+            # 空站只预置关于页。重装不得补回用户已经删除的页面。
+            $removed = Join-Path $target 'src/content/pages/about.md'
             Move-Item -LiteralPath $removed -Destination (Join-Path $sandbox "$edition-removed")
             Invoke-InkSetup $setupFile "$edition-reinstall" $target
-            if (Test-Path -LiteralPath "$removed/index.md") { throw "$edition restored a removed article" }
+            if (Test-Path -LiteralPath $removed) { throw "$edition restored a removed page" }
             foreach ($file in $preserve.Keys) {
                 if ((Get-FileHash -LiteralPath $file).Hash -ne $preserve[$file]) { throw "Reinstall changed $file" }
             }

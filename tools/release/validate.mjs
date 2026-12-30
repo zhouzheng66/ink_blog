@@ -46,7 +46,7 @@ function checkFeeds(xml, pages, posts, origin) {
 }
 
 // 正式预览与发布只读取本地构建文件，不跟随文章里的外部链接。
-export async function validateSite({ root, files, id, origin, posts }) {
+export async function validateSite({ root, files, id, origin, posts, pageCache }) {
   const pages = new Map([['/', null], ['/archive/', null], ['/about/', null]]);
   const published = posts.filter((post) => post.visible);
   for (const post of published) {
@@ -70,6 +70,10 @@ export async function validateSite({ root, files, id, origin, posts }) {
   for (const file of Object.keys(files)) {
     if (file.endsWith('.xml')) xml.set(file, checkXml(await readFile(join(root, file), 'utf8'), file));
     if (!file.endsWith('.html')) {
+      if (file === 'search-index.txt') {
+        pagesHash.push([file, files[file].sha256]);
+        continue;
+      }
       const isAsset = file.startsWith('_astro/');
       if ((!isAsset && !file.endsWith('.xml')) || /\.(?:css|m?js)$/.test(file)) template.push([file, files[file].sha256]);
       continue;
@@ -77,6 +81,16 @@ export async function validateSite({ root, files, id, origin, posts }) {
     if (!expected.has(file) && file !== '404.html') throw new Error(`产物包含非公开页面 ${file}`);
     const path = '/' + file.replace(/index\.html$/, '');
     const post = pages.get(path);
+    // 页面未变时仍将它的链接和锚点纳入本轮全站检查，避免漏掉已删除的目标。
+    const cached = post && pageCache?.get(post.slug);
+    if (cached && cached.sha256 === files[file].sha256) {
+      anchors.set(file, new Set(cached.anchors));
+      references.push(...cached.refs.map(ref => ({ ...ref, file, path, post })));
+      articles.push(cached.article);
+      pagesHash.push([path, cached.pageHash]);
+      continue;
+    }
+    const start = references.length;
     const $ = load(await readFile(join(root, file), 'utf8'), { sourceCodeLocationInfo: true });
     if (path === '/' && $('meta[name="ink-version"]').attr('content') !== id) {
       throw new Error('首页版本号不匹配，请重新构建');
@@ -111,9 +125,24 @@ export async function validateSite({ root, files, id, origin, posts }) {
       articles.push({ slug, title, hash });
     }
     $('meta[name="ink-version"]').remove();
-    pagesHash.push([path, digest($.html())]);
+    const pageHash = digest($.html());
+    pagesHash.push([path, pageHash]);
+    if (post && pageCache) {
+      const refs = references.slice(start).map(({ raw, line }) => ({ raw, line }));
+      const assets = refs.map(({ raw }) => raw)
+        .filter(raw => raw.startsWith('/_astro/') && /\.(png|apng|jpe?g|gif|svg|webp|avif)$/i.test(raw))
+        .map(raw => decodeURIComponent(raw.slice(1)));
+      pageCache.set(post.slug, {
+        sha256: files[file].sha256, pageHash, refs, assets, anchors: [...ids], article: articles.at(-1),
+      });
+    }
     if (path === '/' || path === '/about/') {
-      if (path === '/') $('main').remove();
+      if (path === '/') {
+        // 同时改文章和首页的作品、相册时，也要报告站点变更。
+        template.push(digest($('#projects').html() ?? ''));
+        template.push(digest($('#album').html() ?? ''));
+        $('main').remove();
+      }
       template.push(digest($.html()));
     }
   }

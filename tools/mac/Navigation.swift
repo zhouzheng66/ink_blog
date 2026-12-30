@@ -32,10 +32,21 @@ extension Studio: WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler decide: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { return decide(.cancel) }
-        if view === editor && !ready && url == studioURL { return decide(.allow) }
+        if view === editor && (!ready || action.navigationType == .reload) && url == studioURL {
+            return decide(.allow)
+        }
         if url.host == "127.0.0.1" && url.scheme == "http" {
             if url.port == Installation.studio {
+                if view === editor, action.targetFrame?.isMainFrame == false, url.path.hasPrefix("/demo/") || url.path == "/demo" {
+                    return decide(.allow)
+                }
                 window.makeKeyAndOrderFront(nil)
+                if view !== editor, url.fragment == "album" {
+                    editor.evaluateJavaScript("document.getElementById('album-settings')?.click()")
+                }
+                if view !== editor, url.fragment == "projects" {
+                    editor.evaluateJavaScript("document.getElementById('projects')?.click()")
+                }
             } else if view !== editor && action.targetFrame != nil {
                 return decide(.allow)
             } else {
@@ -71,7 +82,8 @@ extension Studio: WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     func webView(_ view: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor ([URL]?) -> Void) {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.image]
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.allowedContentTypes = [.image, .json]
         panel.beginSheetModal(for: window) { response in
             completionHandler(response == .OK ? panel.urls : nil)
         }

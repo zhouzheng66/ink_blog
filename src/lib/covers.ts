@@ -9,7 +9,7 @@ const images = import.meta.glob<{ default: ImageMetadata }>(
 );
 
 // 只选正文中实际插入的同目录图片。远程图片、代码示例和未引用附件不作封面。
-export async function articleImage(post: Post, maxWidth = 880) {
+async function sourceImage(post: Post) {
   const tree = fromMarkdown(post.entry.body || '');
   const references = new Map(tree.children
     .filter((node) => node.type === 'definition')
@@ -35,9 +35,27 @@ export async function articleImage(post: Post, maxWidth = 880) {
 
   const path = find(tree);
   if (!path) return;
-  const { default: src } = await images[path]();
+  return (await images[path]()).default;
+}
+
+const sources = new WeakMap<Post, Promise<ImageMetadata | undefined>>();
+function source(post: Post) {
+  if (!sources.has(post)) sources.set(post, sourceImage(post));
+  return sources.get(post)!;
+}
+
+export async function articleImage(post: Post, maxWidth = 880) {
+  if (post.entry.reused) return maxWidth === 256 ? post.entry.reused.thumb : post.entry.reused.cover;
+  const src = await source(post);
+  if (!src) return;
   const width = Math.min(src.width, maxWidth);
   return (await getImage({ src, width, height: Math.round(width / 2), fit: 'cover', format: 'webp' })).src;
+}
+
+// 除缩略图和封面外，Astro 还会输出带指纹的原图。复用时一并保留。
+export async function catalogCover(post: Post) {
+  const original = post.entry.reused ? post.entry.reused.original : (await source(post))?.src;
+  return { original, cover: await articleImage(post) };
 }
 
 const sampleArt: Record<string, string> = {

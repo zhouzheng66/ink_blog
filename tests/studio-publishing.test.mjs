@@ -7,6 +7,24 @@ import { studioPublishing } from '../tools/studio/publishing.mjs';
 const target = 'https://blog.mydomain.test';
 const request = { target, id: 'r12345678', base: null };
 
+test('保存作品后清除旧预览和发布确认，恢复历史版本仍可单独确认', async () => {
+  const plan = () => ({ id: request.id, base: null });
+  const { handlers, preview, invalidatePreview } = studioPublishing({
+    connect: async () => ({
+      origin: target, root: 'work', check: plan, planRestore: plan,
+      publish: () => assert.fail('不能发布旧作品'), restore: () => 'ok',
+    }),
+  });
+  await handlers.check(request);
+  assert.ok(preview());
+  invalidatePreview();
+  assert.equal(preview(), undefined);
+  await assert.rejects(handlers.publish(request), /已过期/);
+  await handlers.plan(request);
+  invalidatePreview();
+  assert.equal(await handlers.restore(request), 'ok');
+});
+
 test('创作台拒绝缺失、本地和过期地址，部署中不可操作服务器', async () => {
   let deploying = false;
   const { handlers, preview } = studioPublishing({

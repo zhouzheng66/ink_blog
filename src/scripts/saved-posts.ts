@@ -1,12 +1,14 @@
-type Article = { slug: string; title: string; date: string };
+import { searchIndex, type SearchPost } from './search-index';
 const key = 'ink-bookmarks';
 const dialog = document.querySelector<HTMLDialogElement>('#saved-posts')!;
 const open = document.querySelector<HTMLButtonElement>('[data-saved-open]')!;
 const list = dialog.querySelector('ul')!;
 const message = document.getElementById('saved-message')!;
-// 与快捷搜索共用公开清单。下线和草稿不会在收藏里留出失效链接。
-const articles: Article[] = JSON.parse(document.getElementById('site-search')!.dataset.articles!);
-const bySlug = new Map(articles.map(post => [post.slug, post]));
+const empty = dialog.querySelector<HTMLElement>('.saved-empty')!;
+const status = document.createElement('p');
+status.setAttribute('role', 'status');
+list.before(status);
+let bySlug: Map<string, SearchPost> | undefined;
 const saves = document.querySelectorAll<HTMLButtonElement>('button[data-save-post]');
 let saved: Set<string>;
 let toast = 0;
@@ -20,33 +22,52 @@ function read() {
 }
 
 function label(button: HTMLButtonElement) {
-  const post = bySlug.get(button.dataset.savePost!);
-  if (!post) return;
-  const active = saved.has(post.slug);
+  const slug = button.dataset.savePost!;
+  const active = saved.has(slug);
   button.hidden = false;
   button.title = active ? '取消收藏' : '收藏文章';
-  button.setAttribute('aria-label', button.title + ' · ' + post.title);
+  button.setAttribute('aria-label', button.title + ' · ' + button.dataset.saveTitle);
   button.setAttribute('aria-pressed', String(active));
+}
+
+async function load() {
+  status.hidden = false;
+  status.textContent = '正在读取收藏…';
+  empty.hidden = true;
+  list.replaceChildren();
+  try {
+    bySlug = new Map((await searchIndex()).map(post => [post.slug, post]));
+    sync();
+  } catch {
+    status.textContent = '暂时无法读取文章列表，请重新打开收藏重试。';
+  }
 }
 
 function sync() {
   saves.forEach(label);
-  const slugs = Array.from(saved).filter(slug => bySlug.has(slug)).reverse();
+  // 页面已有的收藏按钮可直接使用。展示列表时再核对公开清单，过滤下线文章。
+  const slugs = Array.from(saved).filter(slug => !bySlug || bySlug.has(slug)).reverse();
   open.querySelector('i')!.hidden = !slugs.length;
   if (!dialog.open) return;
+  if (slugs.length && !bySlug) {
+    void load();
+    return;
+  }
+  status.hidden = true;
   const template = dialog.querySelector('template')!.content;
   list.replaceChildren(...slugs.map(slug => {
-    const post = bySlug.get(slug)!;
+    const post = bySlug!.get(slug)!;
     const row = template.cloneNode(true) as DocumentFragment;
     row.querySelector('a')!.href = '/posts/' + slug + '/';
     row.querySelector('span')!.textContent = post.title;
     row.querySelector('small')!.textContent = post.date;
     const button = row.querySelector('button')!;
     button.dataset.savePost = slug;
+    button.dataset.saveTitle = post.title;
     label(button);
     return row;
   }));
-  dialog.querySelector<HTMLElement>('.saved-empty')!.hidden = !!slugs.length;
+  empty.hidden = !!slugs.length;
 }
 
 if (typeof dialog.showModal === 'function') {
@@ -57,7 +78,7 @@ if (typeof dialog.showModal === 'function') {
   document.addEventListener('click', event => {
     const button = (event.target as Element).closest<HTMLButtonElement>('button[data-save-post]');
     const slug = button?.dataset.savePost;
-    if (!slug || !button || !bySlug.has(slug)) return;
+    if (!slug || !button?.dataset.saveTitle) return;
     const index = [...list.querySelectorAll('button')].indexOf(button);
     const removed = saved.delete(slug);
     if (!removed) saved.add(slug);
@@ -81,7 +102,7 @@ if (typeof dialog.showModal === 'function') {
     if (event.key === key || event.key === null) { saved = read(); sync(); }
   });
   window.addEventListener('pageshow', event => {
-    if (event.persisted) { saved = read(); sync(); }
+    if (event.persisted) { bySlug = undefined; saved = read(); sync(); }
   });
   sync();
 }

@@ -3,15 +3,8 @@ import SearchIcon from 'lucide-astro/Search';
 import FileText from 'lucide-astro/FileText';
 import CornerDownLeft from 'lucide-astro/CornerDownLeft';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
-import { formatDate, posts } from '../lib/content';
 import '../styles/search.css';
 
-// 预览模式也只收录已公开的字段，保留文章原有顺序。
-const index = (await posts())
-  .filter((post) => post.visible)
-  .map(({ title, slug, summary, tags, category, publishedAt }) => ({
-    title, slug, summary, tags, category, date: formatDate(publishedAt),
-  }));
 const links = [
   ['全部文章', '/archive/'],
   ['作品', '/#projects'],
@@ -19,7 +12,7 @@ const links = [
 ];
 ---
 
-<dialog id="site-search" class="search-panel" aria-label="搜索文章" data-articles={JSON.stringify(index)}>
+<dialog id="site-search" class="search-panel" aria-label="搜索文章">
   <div class="search-box">
     <div class="search-line">
       <SearchIcon size={20} aria-hidden="true" />

@@ -1,5 +1,5 @@
 import { $, modal } from './common.js';
-import { suggestionTask } from './ai-suggestion.js';
+import { suggestionTask, suggestionsAvailable } from './ai-suggestion.js';
 
 export function setupSlug(update) {
   const title = $('#title');
@@ -19,7 +19,7 @@ export function setupSlug(update) {
     <div class="slug-guide">
       <p>短名用来在网址中标识这篇文章。例如《Go 语言并发入门》的链接里，蓝色部分就是短名。</p>
       <code>/posts/<strong>go-concurrency</strong>/</code>
-      <p>输入标题后停顿 1.5 秒，AI 会自动生成英文短名。短名生成只发送标题，调用可能计费。生成失败时使用自动编号。</p>
+      <p>默认使用自动编号。配置模型后，输入标题停顿 1.5 秒，AI 会自动生成英文短名。只发送标题，调用可能计费。生成失败时使用自动编号。</p>
       <p>也可以用小写英文字母、数字和连字符手动填写。手动修改后，AI 会保留你的输入，直到你清空短名。</p>
       <p>首次保存后短名固定，改标题不会改变文章链接。</p>
     </div>
@@ -40,6 +40,10 @@ export function setupSlug(update) {
   function generate() {
     clearTimeout(timer);
     timer = null;
+    if (!suggestionsAvailable()) {
+      status.textContent = '使用自动编号';
+      return;
+    }
     status.textContent = 'AI 生成中…';
     task.start({ action: 'slug', title: title.value.trim() });
   }
@@ -49,6 +53,10 @@ export function setupSlug(update) {
     if (manual || field.readOnly || composing) return;
     field.value = '';
     const value = title.value.trim();
+    if (value && !suggestionsAvailable()) {
+      status.textContent = '使用自动编号';
+      return;
+    }
     status.textContent = value ? '根据标题生成' : '可手动修改';
     if (!value) return;
     timer = setTimeout(generate, 1500);

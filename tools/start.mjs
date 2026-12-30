@@ -25,6 +25,7 @@ if (launcher) {
   const control = createInterface({ input: process.stdin });
   control.on('line', line => { if (line === 'stop') stop(); });
   control.on('close', stop);
+  if (process.connected) process.on('disconnect', stop);
 }
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
@@ -41,7 +42,8 @@ try {
   astro = await dev({ integrations: [previewImages] });
   if (astro.address.port !== local.blog.port) throw Error(local.blog.port + ' 端口正被其他应用占用，请先关闭占用该端口的应用。');
   console.log('本地博客', home, '创作台', local.studio.origin + '/');
-  if (launcher) console.log('INK_LAUNCHER_READY');
+  if (launcher && process.send) process.send({ type: 'ready' });
+  else if (launcher) console.log('INK_LAUNCHER_READY');
   if (process.argv.includes('--open')) {
     if (process.platform === 'darwin') execFile('open', [home]);
     if (process.platform === 'win32') execFile('rundll32.exe', ['url.dll,FileProtocolHandler', home]);

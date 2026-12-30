@@ -3,11 +3,15 @@ import { digest } from '../tools/release/files.mjs';
 
 export async function verifyDomain(target, previous, request = fetch) {
   const files = ['index.html', 'rss.xml', 'sitemap-index.xml'];
+  if (target.files['search-index.txt']) files.push('search-index.txt');
   const before = new Map(previous?.articles.map((post) => [post.slug, post.hash]));
   const removed = new Set(before.keys());
   for (const post of target.articles) {
     removed.delete(post.slug);
-    if (before.get(post.slug) !== post.hash) files.push('posts/' + post.slug + '/index.html');
+    const path = 'posts/' + post.slug + '/index.html';
+    // 相邻标题和顺序改变也会生成新的文章页。
+    if (before.get(post.slug) !== post.hash || previous?.files?.[path]?.sha256 !== target.files[path].sha256)
+      files.push(path);
   }
   for (const ext of [/\.css$/, /\.(?:webp|jpg|png|avif|svg)$/]) {
     const file = Object.keys(target.files).find((path) => path.startsWith('_astro/') && ext.test(path));

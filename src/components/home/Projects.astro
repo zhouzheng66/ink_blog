@@ -4,6 +4,7 @@ import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import Boxes from 'lucide-astro/Boxes';
 import PixelPad from '../PixelPad.astro';
 import PixelCat from '../PixelCat.astro';
+import { local } from '../../lib/local-ports.mjs';
 import '../../styles/projects.css';
 
 interface Props { journal: string }
@@ -12,7 +13,12 @@ const about = await getEntry('pages', 'about');
 const works = about?.data.projects ?? [];
 ---
 <section id="projects" class="home-section" aria-labelledby="projects-title">
-  <header><h2 id="projects-title"><Boxes size={24}/>我的作品</h2></header>
+  <header>
+    <h2 id="projects-title"><Boxes size={24}/>我的作品</h2>
+    {import.meta.env.DEV && (
+      <a href={local.studio.origin + '/#projects'}>管理作品<ArrowUpRight size={16} /></a>
+    )}
+  </header>
   <div class="works">
     {works.map(({ name, description, href }, i) => (
       <a class="project" href={href || (i ? '/about/' : journal)}>

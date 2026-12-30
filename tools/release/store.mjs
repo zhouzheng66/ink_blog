@@ -13,6 +13,7 @@ export function validateId(id) {
 }
 
 export function createStore(root) {
+  root = resolve(root);
   const current = join(root, 'current');
   const state = join(root, 'state');
   const candidate = (id) => join(root, 'candidates', validateId(id));

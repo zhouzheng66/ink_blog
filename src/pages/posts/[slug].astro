@@ -25,7 +25,7 @@ export async function getStaticPaths() {
       newer: post.visible ? all[index - 1] : undefined,
       older: all[index + 1]?.visible ? all[index + 1] : undefined,
     },
-  }));
+  })).filter(({ props }) => !props.post.entry.reused);
 }
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { post, newer, older } = Astro.props;
@@ -58,7 +58,7 @@ const showContents = sections.filter(({ depth }) => depth === 2).length >= 3;
           {published && <time datetime={published.toISOString()}>{formatDate(published)}</time>}
           <span>约 {post.minutes} 分钟阅读</span>
           <div class="reader-actions">
-            {post.visible && <button type="button" hidden data-save-post={post.slug} aria-pressed="false" aria-label="收藏文章"><Bookmark size={17}/></button>}
+            {post.visible && <button type="button" hidden data-save-post={post.slug} data-save-title={post.title} aria-pressed="false" aria-label="收藏文章"><Bookmark size={17}/></button>}
             <ReadingSettings />
           </div>
         </div>

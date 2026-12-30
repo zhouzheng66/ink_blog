@@ -1,11 +1,10 @@
 @import './deploy-progress.css';
+@import './server-upgrade.css';
 @import './ssh-hosts.css';
 @import './ai-usage.css';
 #server-settings { margin-left: auto; }
 #ai-settings { margin-left: 10px; color: var(--accent); }
 #home { margin-left: 18px; }
-#ai-site { margin-left: auto; }
-#wall { margin-left: 10px; }
 .assist { background: var(--accent-bg); color: var(--accent); border-color: transparent; }
 dialog:has(.ai) { width: min(620px, calc(100vw - 32px)); }
 .ai { display: grid; gap: 14px; }
@@ -35,8 +34,7 @@ dialog:has(.ai) { width: min(620px, calc(100vw - 32px)); }
 .ai .steps { white-space: pre-wrap; background: var(--accent-bg); padding: 12px; border-radius: 8px; color: var(--text); }
 @media (max-width: 620px) {
   .heading { flex-wrap: wrap; gap: 8px; }
-  #ai-site { order: 4; width: 100%; }
-  #wall { margin-left: auto; margin-right: 0; }
+  #wall { margin-inline: 0; }
   .crumb { display: none; }
   #home { margin-left: 5px; }
   #editor .heading { justify-content: flex-end; }

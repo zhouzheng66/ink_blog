@@ -1,5 +1,5 @@
 import { $ } from './common.js';
-import { suggestionTask } from './ai-suggestion.js';
+import { suggestionTask, suggestionsAvailable } from './ai-suggestion.js';
 
 // 比较相同首尾之间的修改量，避免改几个字就重新生成。短文按比例，长文最多 240 字。
 function changed(previous, next) {
@@ -41,6 +41,7 @@ export function setupMetadata() {
       $('#' + field.id + '-hint').textContent = value ? 'Tab 采纳 · Esc 忽略' : '';
     });
     if (fields.some(suggestion)) note.textContent = '留空保存时自动采用 AI 推荐';
+    else if (!suggestionsAvailable()) note.textContent = '标签和摘要可留空，未填写摘要时会从正文摘取。';
     else if (fields.some(open)) note.textContent = message || 'AI 根据标题和正文开头推荐，留空自动采用';
     else note.textContent = '';
   }
@@ -66,6 +67,7 @@ export function setupMetadata() {
 
   function recommend() {
     clearTimeout(timer);
+    if (!suggestionsAvailable()) return;
     const data = context();
     if (composing || !fields.some(open) || !data.title || !data.body || source && !changed(source, data)) return;
     attempted = true;

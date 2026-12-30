@@ -1,0 +1,31 @@
+#upgrade-panel {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+#upgrade-panel small { display: block; }
+#upgrade-info {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: var(--accent-bg);
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+#upgrade-info[data-state=blocked] { background: var(--amber-bg); }
+#upgrade-info:is([data-state=current], [data-state=upgraded]) { background: var(--mint-bg); }
+#upgrade-info dl { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 0; }
+#upgrade-info dt { font-size: .8rem; color: var(--muted); }
+#upgrade-info dd { margin: 0; font: .85rem/1.55 var(--mono); }
+#upgrade-status { color: var(--text); }
+#upgrade-changes { font-size: .87rem; border: 0; padding: 0; }
+#upgrade-changes summary { color: var(--accent); margin: 0; }
+#upgrade-changes li { display: list-item; margin: 5px 0 0 1.4em; border: 0; padding: 0; }
+#upgrade-actions { display: grid; gap: 10px; justify-items: end; }
+@media (max-width: 480px) {
+  #upgrade-info dl { grid-template-columns: 1fr; gap: 4px; }
+  #upgrade { width: 100%; }
+}

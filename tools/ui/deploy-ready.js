@@ -14,6 +14,7 @@ export const readyMarkup = `
     <p id="ready-hint"></p>
     <footer>
       <button class="quiet" id="edit-server">修改设置</button>
+      <button id="ready-upgrade-check">检查升级</button>
       <button data-close>稍后发布</button>
       <button id="use-server" class="primary">检查整站</button>
     </footer>
@@ -39,7 +40,7 @@ export function showReady(origin, result, title) {
   $('#use-server').onclick = () => review(true, origin);
   $('#edit-server').onclick = () => {
     hideReady();
-    $('#ssh-alias').focus();
+    $('#host').focus();
   };
   $('#deploy-ready').hidden = false;
   dialog.scrollTop = 0;

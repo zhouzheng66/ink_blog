@@ -5,7 +5,8 @@ set -euo pipefail
 cd "${0:A:h:h:h:h}"
 work=$(mktemp -d "$RUNNER_TEMP/InkSmoke.XXXXXXXX")
 app="$work/博客创作台.app"
-ditto -x -k "$1/Ink-Blog-v1.0.0-macOS-arm64-Bundled-Lite.zip" "$work"
+version=$(node -p "require('./package.json').version")
+ditto -x -k "$1/Ink-Blog-v${version}-macOS-arm64-Bundled-Lite.zip" "$work"
 swiftc -swift-version 6 -target arm64-apple-macos13.5 -D SMOKE tools/mac/*.swift \
   tools/mac/tests/Smoke.swift -o "$app/Contents/MacOS/Ink"
 codesign --force --sign - "$app"

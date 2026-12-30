@@ -21,7 +21,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-    <meta name="ink-version" content={process.env.INK_VERSION || 'dev'}/>
+    {Astro.url.pathname === '/' && <meta name="ink-version" content={process.env.INK_VERSION || 'dev'}/>}
     {(missing || url.protocol !== 'https:') && <meta name="robots" content="noindex,nofollow"/>}
     <title>{name}</title>
     <link rel="icon" href="/mark.svg" type="image/svg+xml"/>

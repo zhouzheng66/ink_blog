@@ -21,6 +21,7 @@ const messages = {
   ready: '后端和网站服务已运行。',
   fresh: '服务器可用，尚未部署。确认后将上传发布脚本并启动网站和像素墙。',
   stopped: '检测到已有部署，将启动缺失或停止的服务，保留数据。',
+  upgrading: '服务器正在升级，请等待升级任务结束再部署。',
   unreachable: '容器已运行，但访问地址暂未通过验证。请检查域名解析、证书和防火墙，稍后再检测。',
 };
 
@@ -95,7 +96,7 @@ export async function deploy(config, start = false, executor = connection(config
     const status = await run(inspectServer(dir, origins), 60000);
     const [state] = status.split(' ');
     if (!Object.hasOwn(messages, state)) throw Error('SSH 返回异常，请检查登录脚本');
-    if (['occupied', 'mismatch', 'legacy'].includes(state)) return result(state);
+    if (['occupied', 'mismatch', 'legacy', 'upgrading'].includes(state)) return result(state);
     return status;
   };
   let status = await step('inspect', inspect);

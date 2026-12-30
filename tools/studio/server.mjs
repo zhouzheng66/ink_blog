@@ -1,8 +1,14 @@
 import { local } from '../../src/lib/local-ports.mjs';
 import { studioPublishing } from './publishing.mjs';
+import { deploymentJobs } from './deployments.mjs';
+import { localUpdates } from '../client-update/service.mjs';
 import { aiHandlers } from '../ai/actions.mjs';
 import { articleUsage } from '../ai/usage.mjs';
 import { siteHandlers } from '../ai/site.mjs';
+import { projectHandlers } from './projects.mjs';
+import { createWorkspace } from './workspace.mjs';
+import { onboardingHandlers } from './onboarding.mjs';
+import { albumHandlers, albumImage } from './album.mjs';
 import { createServer } from 'node:http';
 import { waitForPage } from './preview-images.mjs';
 import { mkdir, lstat, writeFile } from 'node:fs/promises';
@@ -10,18 +16,26 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { remoteSettings } from '../../ops/adapter.mjs';
 import sharp from 'sharp';
-import { readPosts, readPost, savePost } from '../content.mjs';
+import { readPosts, readPost, savePost, withArticleWrite } from '../content.mjs';
 import { safePath, send, staticSite } from './static.mjs';
 
 const publishing = studioPublishing();
+const updates = await localUpdates();
+let inFlight = 0;
+const profiles = siteHandlers();
+const localProject = createWorkspace();
+const demo = staticSite(() => 'tools/studio/demo-site');
 // 用设备号和目录编号识别当前工作区，避免启动器误连另一个解压目录。
 const workspace = await lstat('.', { bigint: true });
 const project = workspace.dev + ':' + workspace.ino;
 let pending = false;
+let activeWrites = 0;
+const articleWrites = new Set(['create', 'save', 'upload']);
 // 与博客共用头像和手写字体。创作台只开放这几项预览素材。
 const profileAssets = new Map([
   ['/paper/zhou.webp', 'public/paper/zhou.webp'],
   ['/paper/mei.webp', 'public/paper/mei.webp'],
+  ['/paper/write.webp', 'public/paper/write.webp'],
   ['/fonts/desk.woff2', 'src/assets/fonts/desk.woff2'],
   ['/fonts/caveat.woff2', 'node_modules/@fontsource-variable/caveat/files/caveat-latin-wght-normal.woff2'],
 ]);
@@ -50,20 +64,26 @@ async function waitForPreview({ slug }) {
 }
 
 const handlers = {
+  ...updates.handlers,
   ...aiHandlers,
-  ...siteHandlers(),
+  ...profiles,
+  ...albumHandlers(),
+  ...projectHandlers(),
+  ...onboardingHandlers(localProject, profiles),
   ...publishing.handlers,
   preview: waitForPreview,
   async list() {
+    const workspace = await localProject.inspect();
+    const posts = await localProject.identifyAll((await readPosts()).map(({ body, ...p }) => p));
     return {
       remote: (await remoteSettings())?.origin,
-      posts: (await readPosts()).map(({ body, ...p }) => p),
+      workspace, posts, client: updates.status(),
     };
   },
-  read: (data) => readPost(data.slug),
-  create: (data) => savePost(data, true),
-  save: (data) => savePost(data, false),
-  upload,
+  read: async data => localProject.identify(await readPost(data.slug)),
+  create: async data => localProject.identify(await savePost(data, true)),
+  save: async data => localProject.identify(await savePost(data, false)),
+  upload: data => withArticleWrite(data.slug, () => upload(data)),
 };
 
 function json(res, data, code = 200) {
@@ -76,7 +96,19 @@ async function studio(req, res, path) {
     "default-src 'self'; object-src 'none'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",
   );
   if (req.method === 'GET') {
-    if (path === '/api/health') return json(res, { ok: true, project, pid: process.pid });
+    if (path.startsWith('/demo/')) {
+      res.setHeader('Content-Security-Policy',
+        "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-ancestors 'self'");
+      return demo(req, res, path.slice('/demo'.length));
+    }
+    if (path === '/api/health') {
+      const { managed, trial } = updates.status();
+      return json(res, { ok: true, project, pid: process.pid, launcherPid: managed ? process.ppid : process.pid, trial });
+    }
+    if (path.startsWith('/album/')) {
+      const file = await albumImage(path.slice('/album/'.length));
+      return file ? send(res, file) : json(res, { error: '照片不存在' }, 404);
+    }
     if (path === '/mark.svg') return send(res, 'public/mark.svg');
     if (profileAssets.has(path)) return send(res, profileAssets.get(path));
     if (/^\/[a-z-]+\.(css|js)$/.test(path)) return send(res, safePath('tools/ui', path));
@@ -103,6 +135,19 @@ async function studio(req, res, path) {
   try { payload = JSON.parse(Buffer.concat(chunks).toString()); }
   catch { throw Error('请求格式不正确'); }
   const articleId = req.headers['x-ink-article'];
+  if (key === 'clientStatus') return json(res, updates.status());
+  // 更新期间刷新窗口只恢复进度，不执行会初始化工作区或改写文档索引的列表逻辑。
+  if (key === 'list' && updates.busy()) return json(res, { client: updates.status() });
+  if (updates.busy()) throw Error('创作台正在更新，请稍后再试。');
+  if (key === 'clientInstall' && (inFlight || deploymentJobs.active()))
+    throw Error('请等保存、发布或部署结束后再更新软件。');
+  inFlight++;
+  try {
+    await runAction(key, articleId, payload, res);
+  } finally { inFlight--; }
+}
+
+async function runAction(key, articleId, payload, res) {
   // 光标变化时浏览器会中止生成，及时停止向模型读取过期的建议。
   if (key === 'aiGenerate') {
     const controller = new AbortController();
@@ -113,15 +158,22 @@ async function studio(req, res, path) {
     if (!res.destroyed) json(res, result);
     return;
   }
-  const writing = !['list', 'read', 'history', 'preview', 'aiSettings', 'aiUsage', 'profileInfo', 'siteInfo', 'deploymentStatus', 'sshHosts', 'sshHost'].includes(key);
-  if (writing && pending) throw Error('另一个操作还在进行中，请稍后重试。');
-  if (writing) pending = true;
+  const article = articleWrites.has(key);
+  const exclusive = !article && !['list', 'read', 'history', 'preview', 'aiSettings', 'aiUsage', 'profileInfo', 'siteInfo',
+    'projectsInfo', 'albumInfo', 'clientCheck', 'deploymentStatus', 'sshHosts', 'sshHost', 'inspectBackup', 'setupProgress'].includes(key);
+  // 同一篇稿件由文稿服务排队。整站检查等独占操作仍与所有稿件写入互斥。
+  if (((article || exclusive) && pending) || (exclusive && activeWrites))
+    throw Error('另一个操作还在进行中，请稍后重试。');
+  if (article) activeWrites++;
+  if (exclusive) pending = true;
   try {
     const result = await handlers[key](payload);
+    if (['projectsSave', 'albumUpload', 'albumSave'].includes(key)) publishing.invalidatePreview();
     if (key === 'create' || key === 'save') await articleUsage.saved(articleId, result);
     json(res, result);
   } finally {
-    if (writing) pending = false;
+    if (article) activeWrites--;
+    if (exclusive) pending = false;
   }
 }
 
@@ -150,6 +202,8 @@ function serve(port, handler) {
 }
 
 export async function studioServers() {
+  await localProject.inspect();
+  if (updates.status().managed && process.env.INK_UPDATE_TRIAL === '1') await readPosts();
   return await Promise.all([
     serve(local.studio.port, studio),
     serve(local.preview.port, staticSite(publishing.preview)),

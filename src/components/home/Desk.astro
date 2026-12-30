@@ -3,6 +3,7 @@ import RotateCcw from 'lucide-astro/RotateCcw';
 import Check from 'lucide-astro/Check';
 import PaperStar from './PaperStar.astro';
 import Portrait from './Portrait.astro';
+import DeskAlbum from './DeskAlbum.astro';
 import '../../styles/desk.css';
 ---
 <div class="desk" role="group" aria-label="互动工作桌">
@@ -14,10 +15,7 @@ import '../../styles/desk.css';
     <path stroke="#ee7443" d="M171 310q-19 9-16 16t28-3q-23 13-18 20t33-6"/>
   </svg>
   <PaperStar />
-  <button type="button" class="desk-piece snapshot" data-piece="photo" data-label="换张照片" aria-label="更换明信片">
-    <img src="/paper/ocean.webp" alt="夏日海边的白帆" draggable="false" width="550" height="550" />
-    <span>Summer</span>
-  </button>
+  <DeskAlbum />
   <div class="desk-piece memo" data-piece="note" role="group" aria-label="今日清单" tabindex="0">
     <b>To do</b>
     {['打开博客','读一篇文章','出去走走'].map((task,i) => (

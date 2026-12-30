@@ -32,6 +32,25 @@ function removalFields(count, hostname) {
     </label>` : ''}`;
 }
 
+function firstPublication({ name, author, about, placeholder }) {
+  return `<section class="first-publication">
+    <strong>首次发布 · ${escape(name)}</strong>
+    <p>作者 · ${escape(author)}</p>
+    <p><a href="${localURL(4334, '/about/')}" target="_blank" rel="noopener">关于页 ↗</a> · ${escape(about || '暂无正文')}</p>
+    ${placeholder ? '<p class="danger">可能仍在使用默认资料。可取消发布，在「站点资料」中修改后重新检查。</p>' : ''}
+  </section>`;
+}
+
+function articleStates(rows) {
+  if (!rows?.length) return '';
+  return `<details class="article-states"><summary>本次核对的文章状态（${rows.length}）</summary>
+    <ul>${rows.map(row => `<li>
+      <span class="${row.state === '待下线' ? 'danger' : 'accent'}">${escape(row.state)}</span>
+      <div>${escape(row.title)}<small>${escape(row.local)} · /posts/${escape(row.slug)}/</small></div>
+    </li>`).join('')}</ul>
+  </details>`;
+}
+
 // 发布和恢复都展示服务器地址与整站差异，使用相同的下线保护。
 export function reviewPlan(target, plan, action, onApply) {
   const { id, base, files, skipped, nextCount, warnings } = plan;
@@ -39,6 +58,7 @@ export function reviewPlan(target, plan, action, onApply) {
   const hostname = count && nextCount === 0 ? new URL(target).hostname : '';
   const list = changes(plan.changes);
   const restoring = action === 'restore';
+  const identity = !restoring && plan.identity;
   const title = restoring ? '确认恢复整站' : !list ? '检查通过，内容已是最新'
     : action === 'check' ? '检查通过' : '确认发布整站';
   const intro = restoring ? `将恢复到版本 ${id}。本地 Markdown 文件保持不变。`
@@ -47,8 +67,12 @@ export function reviewPlan(target, plan, action, onApply) {
   modal(title, `
     <div class="sub">服务器 · ${escape(target)}</div>
     <p>${escape(intro)}</p>
+    ${!restoring && plan.build ? `<small>本次生成 ${escape(plan.build.rendered)} 篇文章页，复用 ${escape(plan.build.reused)} 篇。</small>` : ''}
+    ${identity ? firstPublication(identity) : ''}
     ${notices(warnings)}
     ${list}
+    ${restoring ? '' : articleStates(plan.states)}
+    ${identity ? '<label class="identity-check"><input type="checkbox" id="confirm-identity">我已核对站点资料、发布地址和公开文章</label>' : ''}
     ${removalFields(count, hostname)}
     <footer>
       ${restoring ? '' : preview}
@@ -58,12 +82,16 @@ export function reviewPlan(target, plan, action, onApply) {
 
   const apply = $('#apply');
   if (!apply) return;
-  if (count) {
+  if (count || identity) {
     apply.disabled = true;
     const validate = () => {
-      apply.disabled = $('#number').value !== String(count) || (!!hostname && $('#verify-site').value !== hostname);
+      apply.disabled = (identity && !$('#confirm-identity').checked) ||
+        (!!count && $('#number').value !== String(count)) || (!!hostname && $('#verify-site').value !== hostname);
     };
-    all('.confirm input').forEach(input => input.oninput = validate);
+    all('.confirm input, #confirm-identity').forEach(input => input.oninput = validate);
   }
-  apply.onclick = () => onApply({ id, base, confirmCount: count, confirmHost: $('#verify-site')?.value });
+  apply.onclick = () => onApply({
+    id, base, confirmCount: count, confirmHost: $('#verify-site')?.value,
+    confirmIdentity: $('#confirm-identity')?.checked,
+  });
 }

@@ -1,5 +1,6 @@
 import { $, dialog, request, toast } from './common.js';
 import { inlinePolicy } from './inline-policy.js';
+import { configureSuggestions } from './ai-suggestion.js';
 import {
   clearWriting, describePrompt, isSummary, preview, showAccepted, showError, showProgress, showPrompt,
 } from './writing-view.js';
@@ -21,6 +22,7 @@ export function resetWriting() {
 }
 
 function configure(config) {
+  configureSuggestions(config);
   enabled = config.inlineEnabled === true;
   policy.baseline(body.value);
   if (session?.action === 'inline' || session?.timer) cancelWriting();

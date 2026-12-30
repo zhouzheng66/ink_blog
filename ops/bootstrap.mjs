@@ -9,6 +9,7 @@ if test -L ${dir}; then echo occupied; exit; fi
 if test -e ${dir}; then
   test -d ${dir} && test -w ${dir} && test -r ${dir} || { echo occupied; exit; }
   cd ${dir}
+  if test -f state/publishing.lock/upgrade; then echo upgrading; exit; fi
   if test -f .ink-runtime/compose.json; then
     if test "$(cat .ink-runtime/gateway 2>/dev/null)" != nginx-v1; then
       ${checkPending(dir, origins)}

@@ -1,0 +1,71 @@
+---
+import ArrowUpRight from 'lucide-astro/ArrowUpRight';
+import ChevronLeft from 'lucide-astro/ChevronLeft';
+import ChevronRight from 'lucide-astro/ChevronRight';
+import Plus from 'lucide-astro/Plus';
+import X from 'lucide-astro/X';
+import { albumFile, readAlbumIndex } from '../../lib/album.mjs';
+import { local } from '../../lib/local-ports.mjs';
+import '../../styles/desk-album.css';
+
+const { photos, cover } = await readAlbumIndex();
+const front = photos.find(photo => photo.id === cover);
+// Astro 在开发模式要求动态路由以斜杠结尾，正式构建输出普通 WebP 文件。
+const image = (id: string, thumb = false) => '/album/' + albumFile(id, thumb) + (import.meta.env.DEV ? '/' : '');
+const manage = local.studio.origin + '/#album';
+---
+<button type="button" class="desk-piece snapshot" data-piece="photo" data-label="打开相册"
+  aria-label="打开相册" aria-haspopup="dialog" aria-controls="album">
+  <picture>
+    <img src={front ? image(front.id, true) : '/paper/ocean.webp'} draggable="false"
+      alt={front ? front.caption || '相册封面' : '夏日海边的白帆'} width="480" height="480" />
+  </picture>
+  <span class:list={{ 'photo-label': front }}>{front ? front.caption || '相册' : 'Summer'}</span>
+</button>
+
+<dialog id="album" aria-labelledby="album-title">
+  <section class="album-paper">
+    <header>
+      <h2 id="album-title">相册</h2>
+      {front && <span class="album-position" aria-live="polite" aria-atomic="true"></span>}
+      {import.meta.env.DEV && front && (
+        <a class="album-manage" href={manage}>管理相册<ArrowUpRight size={16} /></a>
+      )}
+      <button type="button" data-album-close aria-label="关闭相册" autofocus><X size={22} /></button>
+    </header>
+    {front ? (
+      <>
+        <figure>
+          <div class="album-stage">
+            <img data-photo alt="" draggable="false" />
+            <img data-preview alt="" draggable="false" hidden />
+            <p role="status" hidden>照片加载失败，请稍后重试。</p>
+          </div>
+          <figcaption aria-live="polite"></figcaption>
+        </figure>
+        <div class="album-pagination" hidden={photos.length === 1}>
+          <button type="button" data-previous aria-label="上一张"><ChevronLeft /></button>
+          <nav class="album-strip" aria-label="照片缩略图">
+            {photos.map(({ id, caption }, i) => (
+              <a href={image(id)} aria-label={`第 ${i + 1} 张${caption ? '，' + caption : ''}`}
+                aria-current={id === cover ? 'true' : undefined} tabindex={id === cover ? 0 : -1}>
+                <img src={image(id, true)} alt={caption} loading="lazy" width="72" height="72" draggable="false" />
+              </a>
+            ))}
+          </nav>
+          <button type="button" data-next aria-label="下一张"><ChevronRight /></button>
+        </div>
+      </>
+    ) : (
+      <div class="album-empty">
+        <div aria-hidden="true"><img src="/paper/ocean.webp" alt="" width="112" height="112" /></div>
+        <p>还没有照片</p>
+        {import.meta.env.DEV && (
+          <a class="album-add" href={manage}><Plus size={18} />添加第一张照片</a>
+        )}
+      </div>
+    )}
+  </section>
+</dialog>
+
+<script>import '../../scripts/desk/album';</script>

@@ -27,11 +27,22 @@ test('个人资料只读本机公开信息，旧文件默认男性，保存只�
   assert.deepEqual(await stored(), legacy);
   const next = await api.profileSave({
     original: info.profile,
-    fields: { ...fields, author: ' 新笔名 ', bio: ' 新简介 ', name: '忽略', now: '忽略', extra: '忽略' },
+    fields: { ...fields, author: ' 新笔名 ', bio: ' 新简介 ', name: '忽略', now: ' 做设计 ', extra: '忽略' },
   });
-  assert.deepEqual(next, { ...legacy, ...fields });
+  assert.deepEqual(next, { ...legacy, ...fields, now: '做设计' });
   assert.deepEqual(await stored(), next);
   assert.deepEqual(await api.profileInfo(), { profile: next });
+});
+
+test('旧请求未提交近况时保留原值，主动清空时隐藏近况', async t => {
+  const { api, stored } = await fixture(t);
+  const { profile: original } = await api.profileInfo();
+  const saved = await api.profileSave({ original, fields });
+  assert.equal(saved.now, legacy.now);
+  const cleared = await api.profileSave({ original: saved, fields: { ...fields, now: '  ' } });
+  assert.deepEqual(cleared, { ...legacy, ...fields, now: '' });
+  await assert.rejects(api.profileSave({ original: saved, fields }), /资料已变化/);
+  assert.deepEqual(await stored(), cleared);
 });
 
 test('个人资料与站点资料共用冲突检测，旧建站表单保持头像选择', async t => {
@@ -51,11 +62,12 @@ test('拒绝空白、超长、非法类型和非法性别，接受长度上限',
   for (const invalid of [
     { author: ' ' }, { author: '笔'.repeat(61) }, { author: 1 },
     { bio: '\n' }, { bio: '文'.repeat(301) }, { bio: [] },
+    { now: '近'.repeat(181) }, { now: null }, { now: [] },
     { gender: null }, { gender: undefined }, { gender: 'unknown' },
   ]) {
     await assert.rejects(api.profileSave({ original, fields: { ...fields, ...invalid } }), /资料|性别/);
   }
   assert.deepEqual(await stored(), legacy);
-  const limit = { author: '笔'.repeat(60), bio: '文'.repeat(300), gender: 'male' };
+  const limit = { author: '笔'.repeat(60), bio: '文'.repeat(300), now: '近'.repeat(180), gender: 'male' };
   assert.deepEqual(await api.profileSave({ original, fields: limit }), { ...legacy, ...limit });
 });

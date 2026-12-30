@@ -50,6 +50,7 @@ async function main() {
   }
 
   const plan = mode === 'rollback' ? await remote.planRestore(target) : await remote.check();
+  if (plan.build) console.log('本次生成文章页', plan.build.rendered, '复用', plan.build.reused);
   const { added, updated, removed, siteChanged } = plan.changes;
   if (plan.id === plan.base || (mode === 'publish' && !added.length && !updated.length && !removed.length && !siteChanged)) {
     console.log('与线上一致');

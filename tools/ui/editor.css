@@ -16,12 +16,6 @@
   margin-left: 8px;
   border-right: 1px solid var(--line);
 }
-.workspace {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 276px;
-  align-items: start;
-  gap: 20px;
-}
 .sheet,
 .properties {
   border: 1px solid var(--line);
@@ -82,9 +76,8 @@
 .properties p {
   margin-top: 15px;
 }
-.properties input,
+.properties input:not([type=radio]),
 .properties textarea,
-.properties select,
 .confirm input {
   display: block;
   border: 1px solid var(--border);
@@ -160,23 +153,6 @@ input:read-only {
   font-size: 0.75rem;
 }
 .properties textarea { resize: vertical; }
-#status-description {
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
 .format button { font-family: var(--mono); }
 #body:focus-visible, #title:focus-visible { outline: none; }
 .sheet:focus-within { border-color: color-mix(in srgb, var(--accent) 36%, var(--line)); }
-
-#focus[aria-pressed=true] {
-  color: var(--accent);
-  background: var(--accent-bg);
-  border-color: var(--accent);
-}
-#editor.focused {
-  max-width: 880px;
-  margin-inline: auto;
-}
-#editor.focused .workspace { grid-template-columns: minmax(0, 1fr); }
-#editor.focused .properties { display: none; }
-#editor.focused #body { height: max(45svh, calc(100svh - 366px)); }

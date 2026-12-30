@@ -3,7 +3,9 @@ import Dice5 from 'lucide-astro/Dice5';
 import ArrowUpRight from 'lucide-astro/ArrowUpRight';
 import Desk from './Desk.astro';
 import { site } from '../../config/site';
+import { posts } from '../../lib/content';
 import '../../styles/intro.css';
+const hasArticles = (await posts()).some(post => post.visible);
 ---
 <section class="intro shell" aria-labelledby="hello">
   <div class="greeting">
@@ -12,18 +14,25 @@ import '../../styles/intro.css';
     </svg></span>!</h1>
     <p>{site.bio}</p>
     <div class="hero-links">
-      <button type="button" data-shuffle hidden><Dice5 size={20}/>随机读一篇</button>
+      {hasArticles && <button type="button" data-shuffle hidden><Dice5 size={20}/>随机读一篇</button>}
       <a href="#projects">我的作品 <ArrowUpRight size={18}/></a>
     </div>
   </div>
   <Desk />
 </section>
 <script>
-  const random = document.querySelector<HTMLButtonElement>('[data-shuffle]')!;
-  const entries: {slug:string}[] = JSON.parse(document.getElementById('site-search')!.dataset.articles!);
-  if (entries.length) {
+  import { searchIndex } from '../../scripts/search-index';
+  const random = document.querySelector<HTMLButtonElement>('[data-shuffle]');
+  if (random) {
     random.hidden = false;
-    random.onclick = () => {
+    random.onclick = async () => {
+      random.disabled = true;
+      const entries = await searchIndex().catch(() => []);
+      random.disabled = false;
+      if (!entries.length) {
+        location.assign('/archive/');
+        return;
+      }
       let pool = entries;
       try {
         const previous = sessionStorage.getItem('desk-last-pick');

@@ -2,11 +2,13 @@ import { setupCover } from './ai-editor.js';
 import { setupWriting, cancelWriting, resetWriting } from './writing.js';
 import { setupSlug } from './slug.js';
 import { setupMetadata } from './metadata.js';
-import { $, all, request, toast, problem, modal, dialog } from './common.js';
+import { setupArticleSettings } from './article-settings.js';
+import { $, all, request, toast, problem, modal, dialog, imageBytes } from './common.js';
+import { albumState } from './album.js';
+import { projectState } from './projects.js';
 import { articleURL } from './local-url.js';
 const form = $('#editor'),
-  text = $('#body'),
-  state = $('#state');
+  text = $('#body');
 let session,
   active,
   dirty = false,
@@ -16,27 +18,7 @@ let generated;
 const desktop = window.webkit?.messageHandlers?.preview;
 const slugField = setupSlug(update);
 const metadata = setupMetadata();
-
-// 隐藏侧栏时保留表单节点，设置和正文光标都随原稿保留。
-const focusButton = $('#focus');
-function setFocusMode(enabled) {
-  form.classList.toggle('focused', enabled);
-  focusButton.setAttribute('aria-pressed', String(enabled));
-  focusButton.title = enabled ? '退出专注（Esc）' : '专注写作';
-  focusButton.querySelector('span').textContent = enabled ? '退出专注' : '专注';
-}
-focusButton.onclick = () => {
-  setFocusMode(!form.classList.contains('focused'));
-  text.focus({ preventScroll: true });
-};
-form.addEventListener('invalid', (event) => {
-  if (event.target.closest('.properties')) setFocusMode(false);
-}, true);
-window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && !event.isComposing && !dialog.open && form.classList.contains('focused')) {
-    setFocusMode(false);
-  }
-});
+const articleSettings = setupArticleSettings();
 
 function loadDate() {
   const date = active?.publishedAt && new Date(active.publishedAt);
@@ -45,14 +27,8 @@ function loadDate() {
     : '';
 }
 function update() {
-  $('#save').textContent = state.value === 'draft' ? '保存草稿' : '保存文章';
+  articleSettings.update(active);
   $('#wordcount').textContent = Array.from(text.value.replace(/\s/g, '')).length + ' 字';
-  $('#status-description').textContent =
-    state.value === 'draft'
-      ? active?.visible
-        ? '原文若已发布，下次发布整站将下线这篇文章。'
-        : '草稿仅在本机预览，不会随整站发布。'
-      : '保存后回到文章列表，确认发布后才会上线。未来的文章需到期后手动发布。';
   $('#url').textContent = '/posts/' + ($('#slug').value || generated) + '/';
   $('.editor-note').textContent = dirty ? '尚未保存' : active ? '已保存到本地' : '新建文章';
 }
@@ -74,7 +50,7 @@ export async function edit(slug) {
     slugField.reset();
     $('#tags').value = active?.tags.join('，') || '';
     metadata.reset();
-    state.value = active?.status || 'draft';
+    articleSettings.reset(active);
     loadDate();
     $('#shelf').hidden = true;
     form.hidden = false;
@@ -105,7 +81,13 @@ if (!CSS.supports('field-sizing: content')) {
   };
   $('#title').addEventListener('input', resizeTitle);
   $('#title').addEventListener('focus', resizeTitle);
-  window.addEventListener('resize', resizeTitle);
+  // 设置栏开合也会改变标题的可用宽度。
+  let width;
+  new ResizeObserver(([entry]) => {
+    if (width === entry.contentRect.width) return;
+    width = entry.contentRect.width;
+    if (width) resizeTitle();
+  }).observe($('.sheet'));
 }
 async function save() {
   if (!session || busy || !form.reportValidity()) return;
@@ -137,7 +119,7 @@ async function saveArticle() {
       .trim(),
     body: text.value,
     category: $('#category').value.trim(),
-    status: state.value,
+    status: articleSettings.status,
     publishedAt:
       previous && when?.slice(0, 19) === new Date(previous).toISOString().slice(0, 19) ? previous : when,
   };
@@ -161,7 +143,6 @@ function exit() {
   metadata.cancel();
   delete form.dataset.articleId;
   dirty = false;
-  setFocusMode(false);
   form.hidden = true;
   $('#shelf').hidden = false;
   window.dispatchEvent(new Event('inkrefresh'));
@@ -224,7 +205,7 @@ for (const link of all('.top a'))
     if (dirty && !desktop) leave(e);
   };
 addEventListener('beforeunload', (e) => {
-  if (dirty) {
+  if (dirty || albumState() || projectState()) {
     e.preventDefault();
     e.returnValue = '';
   }
@@ -268,12 +249,7 @@ async function attach(file) {
 }
 async function uploadImage(file, slug, current) {
   try {
-    const bytes = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
+    const bytes = await imageBytes(file);
     if (session !== current) return false;
     const { src } = await request('upload', { slug, bytes });
     if (session !== current) return false;
@@ -314,9 +290,11 @@ if (desktop) {
   $('#home').firstChild.textContent = '预览博客';
   window.inkState = () => {
     if (busy || (dialog.open && dialog.querySelector('.progress'))) return 'busy';
-    return dirty ? 'dirty' : 'clean';
+    return albumState() || projectState() || (dirty ? 'dirty' : 'clean');
   };
   window.inkCommand = (command) => {
+    if (command === 'save' && albumState() === 'dirty') return $('#album-save').click();
+    if (command === 'save' && projectState() === 'dirty' && !$('#project-controls').hidden) return $('#project-save').click();
     if (busy || dialog.open) return;
     if (form.hidden) {
       if (command === 'new') $('#new').click();

@@ -3,7 +3,7 @@ import { open, opendir, realpath } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, dirname, join, matchesGlob, parse, resolve, sep } from 'node:path';
 
-// 仅枚举明确写出的别名。连接参数由选中目标后的 OpenSSH 解析。
+// 仅枚举明确写出的别名。匹配到输入的别名后，由 OpenSSH 解析连接参数。
 const alias = /^[a-z0-9][a-z0-9._-]{0,511}$/i;
 const keyFile = /^(?:id_(?:rsa|ecdsa|ed25519|dsa|xmss)(?:[_.-].*)?|identity|known_hosts.*|authorized_keys.*|.*\.(?:pub|pem|key|p12|ppk))$/i;
 const maxFile = 512 * 1024;

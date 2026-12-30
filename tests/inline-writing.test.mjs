@@ -191,7 +191,7 @@ test('编辑器行内写作', async t => {
     assert.deepEqual(await body.evaluate(el => [el.selectionStart, el.selectionEnd]), [2, 5]);
   });
 
-  await t.test('中文组词期间不补全，停顿后预览，Esc 先收起建议再退出专注', async t => {
+  await t.test('中文组词期间不补全，停顿后预览，Esc 先收起建议再展开文章设置', async t => {
     const { page, body, ghost, requests, answer } = await editor(t, browser, true);
     await page.locator('#focus').click();
     await body.dispatchEvent('compositionstart');
@@ -206,9 +206,9 @@ test('编辑器行内写作', async t => {
     assert.equal(await body.inputValue(), '这个周末我打算到郊外走一走，');
     await page.keyboard.press('Escape');
     assert.equal(await ghost.isVisible(), false);
-    assert.equal(await page.locator('#focus').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('#focus').getAttribute('aria-expanded'), 'false');
     await page.keyboard.press('Escape');
-    assert.equal(await page.locator('#focus').getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.locator('#focus').getAttribute('aria-expanded'), 'true');
     await page.keyboard.press('Tab');
     assert.equal(await body.evaluate(el => el === document.activeElement), false);
     assert.equal(await body.inputValue(), '这个周末我打算到郊外走一走，');

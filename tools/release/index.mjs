@@ -1,26 +1,20 @@
-import { execFile } from 'node:child_process';
-import { cp, mkdir, readdir, realpath, rm, stat } from 'node:fs/promises';
+import { cp, mkdir, readdir, realpath, rename, rm, stat } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import { readJson, snapshotFiles, verifyFiles, writeJson } from './files.mjs';
 import { createStore, newId, validateId } from './store.mjs';
 
-const workspace = fileURLToPath(new URL('../../', import.meta.url));
-const execute = promisify(execFile);
+// 构建器只在本地按需加载。服务器发布和回滚无需安装 Astro。
+async function buildSite(...args) {
+  return (await import('./build-site.mjs')).buildSite(...args);
+}
 
-async function buildSite(output, id, origin) {
-  try {
-    await execute(process.execPath, ['tools/build.mjs', output], {
-      cwd: workspace,
-      windowsHide: true,
-      env: { ...process.env, INK_SITE: origin, INK_VERSION: id, FORCE_COLOR: '0' },
-      maxBuffer: 8 * 1024 * 1024,
-      timeout: 120_000,
-    });
-  } catch (error) {
-    throw new Error((error.stderr || error.stdout || error.message).trim().slice(-3000));
-  }
+function samePosts(before, after) {
+  if (before.length !== after.length) return false;
+  return before.every((post, index) => {
+    const next = after[index];
+    return post.revision ? post.slug === next.slug && post.revision === next.revision && post.visible === next.visible
+      : JSON.stringify(post) === JSON.stringify(next);
+  });
 }
 
 const label = ({ slug, title }) => ({ slug, title });
@@ -57,6 +51,7 @@ export function createPublisher({
   readPosts = async () => (await import('../content.mjs')).readPosts(),
   build = buildSite,
   verifyLive,
+  prepareCandidate,
   readBaseline,
   confirmationHost = new URL(origin).hostname,
 }) {
@@ -77,17 +72,23 @@ export function createPublisher({
     await mkdir(folder, { recursive: true });
     try {
       const posts = await readPosts();
-      await build(site, id, origin);
-      if (JSON.stringify(posts) !== JSON.stringify(await readPosts())) {
+      const built = await build(site, id, origin, { root, posts });
+      if (!samePosts(posts, await readPosts())) {
         throw new Error('检查期间文章有变化，请重新检查后再发布');
       }
       const files = await snapshotFiles(site);
-      const details = await validateSite({ root: site, origin, id, files, posts });
+      const details = await validateSite({ root: site, origin, id, files, posts, pageCache: built?.pages });
       const skipped = posts.filter((item) => !item.visible).length;
       const data = { id, base: previous?.id ?? null, origin, ...details, skipped, files };
       await writeJson(join(folder, 'manifest.json'), data);
+      if (built?.commit) {
+        try { await built.commit(files); }
+        catch { details.warnings.push('本机未能保存构建缓存，下次检查可能需要重建。'); }
+      }
       await cleanupCandidates(root).catch(() => {});
-      return plan(previous, data);
+      // 核对结果必须使用同一批输入。草稿标题只返回给本机创作台，不进入上传目录。
+      const localPosts = posts.map(({ slug, title, status, visible }) => ({ slug, title, status, visible }));
+      return { ...plan(previous, data), localPosts, build: built?.stats };
     } catch (error) {
       await rm(folder, { recursive: true, force: true });
       throw error;
@@ -133,8 +134,11 @@ export function createPublisher({
       try {
         if (!restoring) {
           const source = join(incoming, 'site');
+          await prepareCandidate?.({ source, next, previous });
           await verifyFiles(source, next.files);
-          await cp(source, dest, { recursive: true, force: false, errorOnExist: true });
+          // 远端已在独立目录补齐整站，直接移动可省去第二次复制。本机的候选仍供预览和缓存使用。
+          if (prepareCandidate) await rename(source, dest);
+          else await cp(source, dest, { recursive: true, force: false, errorOnExist: true });
         }
         await verifyFiles(dest, next.files);
         await store.shareAssets(next);

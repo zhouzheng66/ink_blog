@@ -1,5 +1,13 @@
 export const $ = (selector) => document.querySelector(selector);
 export const all = (selector) => [...document.querySelectorAll(selector)];
+export function imageBytes(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(Error('无法读取图片，请重新选择'));
+    reader.readAsDataURL(file);
+  });
+}
 export function escape(value) {
   const el = document.createElement('span');
   el.textContent = String(value);
@@ -15,6 +23,7 @@ export async function request(method, data = {}, signal) {
     method: 'POST',
     headers,
     body: JSON.stringify(data),
+    keepalive: method === 'setupProgress',
     signal,
   });
   const result = await res.json();
@@ -22,7 +31,15 @@ export async function request(method, data = {}, signal) {
   return result;
 }
 export const icons = {
-  focus: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 12h8',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  portfolio: 'M3 7h18v13H3zM8 7V4h8v3M3 12q9 4 18 0M12 13v3',
+  folder: 'M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20',
+  sort: 'M3 6h11M3 11h8M3 16h5M17 5v15m-4-4 4 4 4-4',
+  compact: 'M4 5h16M4 10h16M4 15h16M4 20h16',
+  comfortable: 'M4 4h16M4 8h9M4 15h16M4 19h9',
+  chevron: 'm9 5 7 7-7 7',
+  lock: 'M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3',
+  globe: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM2 12h20M12 2c-5.5 5.3-5.5 14.7 0 20 5.5-5.3 5.5-14.7 0-20Z',
   plus: 'M12 4v16M4 12h16',
   back: 'M20 12H4m7-7-7 7 7 7',
   arrow: 'M5 19 19 5H6m13 0v13',

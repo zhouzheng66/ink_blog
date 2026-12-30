@@ -66,7 +66,7 @@ test('部署只传运行脚本和网站配置，服务已运行时跳过启动�
     assert.match(calls[2], /ink_admin sh -c/);
     assert.equal(calls.length, 4);
   }
-  for (status of ['ready', 'occupied', 'mismatch']) {
+  for (status of ['ready', 'occupied', 'mismatch', 'upgrading']) {
     calls.length = 0;
     assert.equal((await run(true)).state, status);
     assert.equal(calls.length, 1);

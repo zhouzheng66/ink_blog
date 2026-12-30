@@ -1,5 +1,12 @@
 import { request } from './common.js';
 
+// 默认服务未填密钥时跳过自动推荐。自建的免密模型仍可使用。
+let available = false;
+export function configureSuggestions({ base, hasKey }) {
+  available = !(base && !hasKey && new URL(base).hostname === 'api.openai.com');
+}
+export const suggestionsAvailable = () => available;
+
 // 每个推荐任务独立取消。即使模型忽略取消，过期结果也不会回填到当前稿件。
 export function suggestionTask(apply, unavailable) {
   let current;

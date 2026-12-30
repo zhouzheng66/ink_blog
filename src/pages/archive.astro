@@ -4,7 +4,8 @@ import Bookmark from 'lucide-astro/Bookmark';
 import ArrowRight from 'lucide-astro/ArrowRight';
 import ChevronDown from 'lucide-astro/ChevronDown';
 import { posts, formatDate } from '../lib/content';
-import { articleImage } from '../lib/covers';
+import { saveCatalog } from '../lib/post-entries';
+import { articleImage, catalogCover } from '../lib/covers';
 import '../styles/reader.css';
 import '../styles/reader-archive.css';
 
@@ -15,6 +16,7 @@ const categories = new Map<string, number>();
 const thumbnails = new Map(await Promise.all(articles.map(async post =>
   [post.slug, await articleImage(post, 256)] as const
 )));
+await saveCatalog(articles, thumbnails, catalogCover);
 for (const article of articles) {
   if (article.category) categories.set(article.category, (categories.get(article.category) || 0) + 1);
   const year = formatDate(article.publishedAt).slice(0, 4);
@@ -83,7 +85,7 @@ const tags = [...counts.keys()].sort((a, b) =>
                       </div>
                       <ArrowRight size={17} aria-hidden="true" />
                     </a>
-                    <button type="button" hidden data-save-post={item.slug} aria-pressed="false"><Bookmark size={18}/></button>
+                    <button type="button" hidden data-save-post={item.slug} data-save-title={item.title} aria-pressed="false"><Bookmark size={18}/></button>
                   </li>
                 ))}
               </ul>

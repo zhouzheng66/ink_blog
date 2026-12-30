@@ -65,9 +65,16 @@ export function studioCheck(root, platform) {
   async function check(expectedPid) {
     assert.equal(await realpath(postsDir), postsDir, '测试文章目录不能是软链接');
     pid = await checkProject(root, expectedPid);
-    const { posts } = await api('list');
-    assert.equal(posts.length, 87);
-    assert.ok(posts.every(post => post.visible));
+    const { posts, workspace } = await api('list');
+    assert.equal(workspace.kind, 'new', '发布包未识别为首次建站');
+    assert.equal(posts.length, 0, '新项目不应包含示例文章');
+    const demo = load(await (await get(studio + '/demo/')).text());
+    const sample = demo('a[href^="/demo/posts/"]').first().attr('href');
+    assert.ok(sample, '找不到只读示例文章');
+    const article = load(await (await get(studio + sample)).text());
+    assert.ok(article('.reader-prose').text().trim());
+    assert.equal(demo('script').length + article('script').length, 0);
+    assert.equal((await api('list')).posts.length, 0);
     const home = await (await get(blog + '/')).text();
     assert.match(home, /ink-version/);
     assert.equal(load(home)('.studio-link').attr('href'), studio + '/');

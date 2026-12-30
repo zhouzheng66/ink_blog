@@ -2,8 +2,9 @@ import { $, dialog, request, problem } from './common.js';
 import { configureRemote } from './publish-target.js';
 import { hideReady, readyMarkup, showReady } from './deploy-ready.js';
 import { panel, field, value } from './ai.js';
-import { sshFields, sshHosts } from './ssh-hosts.js';
+import { sshFields, bindSshTarget } from './ssh-hosts.js';
 import { deploymentProgress, progressMarkup } from './deploy-progress.js';
+import { upgradeMarkup, upgradePanel } from './server-upgrade.js';
 
 $('#configure-server').onclick = $('#server-settings').onclick = async () => {
   try {
@@ -27,6 +28,7 @@ function form(saved, windows) {
       ${field('domain', '域名（可选）', inferred ? '' : saved?.origin || '', 260)}
       <details><summary>高级设置</summary>${field('dir', '服务器专用目录', saved?.dir || '/srv/blog')}</details>
       <fieldset class="panel" id="deploy-panel">
+        ${upgradeMarkup}
         <p>自动复用或安装 Nginx，单独配置博客站点。域名或端口冲突时停止。</p>
         <small id="nginx-access"></small>
         <small>部署时保存设置，用 root 或 sudo 按需补装依赖。文章需另行发布。</small>
@@ -48,14 +50,29 @@ function form(saved, windows) {
     </footer>`;
 }
 
-export function serverPanel(saved, platform) {
+async function submitJob(method, data) {
+  try { return await request(method, data); }
+  catch (error) {
+    // 请求可能已被接受。网络中断时查询实际进度，避免在服务器上重复执行。
+    if (error instanceof TypeError || error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
+function serverPanel(saved, platform) {
   const windows = platform === 'win32';
   configureRemote(saved?.origin);
   const run = panel('服务器设置', form(saved, windows));
-  const progress = deploymentProgress(() => saved.origin, (report, restored) => showReport('deploy', report, restored));
+  const progress = deploymentProgress(() => saved.origin, (report, restored, kind) => showReport(kind, report, restored));
+  const upgrade = upgradePanel(data => {
+    reset();
+    const submittedAt = Date.now();
+    return run('正在提交升级任务…', () => submitJob('upgradeStart', data), job => {
+      progress.watch(job, { expected: 'upgrade', submittedAt: job ? null : submittedAt });
+    });
+  });
   const password = $('#password');
   dialog.addEventListener('close', () => { password.value = ''; }, { once: true });
-  $('#username').placeholder = '留空沿用 SSH 配置或本机用户名';
   function reflectAccess() {
     const site = value('domain');
     const tls = !!site && !/^(?:http:\/\/)?[0-9.]+\/?$/i.test(site);
@@ -72,10 +89,11 @@ export function serverPanel(saved, platform) {
   }
   function reset() {
     progress.reset();
+    upgrade.reset();
     hideReady();
     $('#report').hidden = $('#deploy-result').hidden = true;
   }
-  const sshTarget = sshHosts(saved, () => {
+  const sshTarget = bindSshTarget(saved, () => {
     saved = null;
     password.value = '';
     $('.ai .notice').textContent = '';
@@ -83,12 +101,11 @@ export function serverPanel(saved, platform) {
     reflectAuth();
   });
   reflectAuth();
-  if (saved) progress.watch(null, true);
-  for (const id of ['host', 'username', 'domain', 'dir', 'password']) {
+  if (saved) progress.watch(null, { restore: true });
+  for (const id of ['domain', 'dir', 'password']) {
     $('#' + id).oninput = () => {
       reset();
       if (id === 'domain') reflectAccess();
-      if (id === 'host' || id === 'username') password.value = '';
       if (id !== 'password') {
         saved = null;
         reflectAuth();
@@ -103,8 +120,13 @@ export function serverPanel(saved, platform) {
     return '已清除临时密码，将使用本机 SSH 私钥。';
   });
 
-  function showReport(mode, result, restored = false) {
+  function showReport(mode, result, restored = false, fingerprint = '') {
     const report = $('#report');
+    if (mode === 'upgrade' && result.state !== 'verify') {
+      if (result.state === 'upgraded') $('#dialog-title').textContent = restored ? '上次升级成功' : '升级完成';
+      upgrade.show(saved, result, fingerprint);
+      return;
+    }
     if (result.state === 'ready') {
       const title = mode !== 'deploy' ? '服务器已就绪' : restored ? '上次部署成功' : '部署完成';
       showReady(saved.origin, result, title);
@@ -116,6 +138,7 @@ export function serverPanel(saved, platform) {
     if (result.state === 'verify') {
       report.textContent = '首次连接 ' + saved.host + '。请与服务器控制台中的 SSH 主机指纹核对。\n' + result.fingerprint;
       $('#deploy-result').hidden = false;
+      $('#trust-server').textContent = mode === 'upgrade' ? '指纹一致，重新检查升级' : '指纹一致，继续';
       $('#trust-server').onclick = () => action(mode, result.fingerprint);
     } else {
       report.textContent = [result.message, ...(result.origins || []), result.advice].filter(Boolean).join('\n');
@@ -139,23 +162,18 @@ export function serverPanel(saved, platform) {
       if (password.isConnected) reflectAuth();
       configureRemote(config.origin);
       if (mode === 'save') return;
-      if (deploy) {
-        try { return await request('deploymentStart', { ...config, fingerprint, autoRepair, acceptTerms }); }
-        catch (error) {
-          // 请求可能已被接受。网络中断时查询实际进度，避免在服务器上重复执行。
-          if (error instanceof TypeError || error instanceof SyntaxError) return null;
-          throw error;
-        }
-      }
+      if (deploy) return submitJob('deploymentStart', { ...config, fingerprint, autoRepair, acceptTerms });
+      if (mode === 'upgrade') return request('upgradeCheck', { ...config, fingerprint });
       return request('remoteDeploy', { ...config, advice: mode === 'ai', fingerprint });
     }, result => {
       if (mode === 'save') return '已保存设置，尚未检测 ' + saved.origin + '。已手动部署的站点可回到文章列表检查整站。';
       if (deploy) progress.watch(result);
-      else showReport(mode, result);
+      else showReport(mode, result, false, fingerprint);
     });
   }
   $('#save-remote').onclick = () => action('save');
   $('#inspect').onclick = () => action('inspect');
   $('#diagnose').onclick = () => action('ai');
   $('#deploy').onclick = () => action('deploy');
+  $('#upgrade-check').onclick = $('#ready-upgrade-check').onclick = () => action('upgrade');
 }

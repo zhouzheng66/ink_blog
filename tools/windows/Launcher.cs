@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 [assembly: System.Reflection.AssemblyTitle("Ink Blog")]
 [assembly: System.Reflection.AssemblyProduct("Ink Blog")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
 
 namespace InkBlog
 {
@@ -16,10 +16,19 @@ namespace InkBlog
         [STAThread]
         private static int Main(string[] args)
         {
-            bool desktop = args.Length == 0;
+            if (args.Length == 1 && args[0] == "--verify-host")
+            {
+                Console.WriteLine("INK_HOST_READY");
+                return 0;
+            }
+            bool host = args.Length == 1 && args[0] == "--desktop-host";
+            bool desktop = args.Length == 0 || host;
             try
             {
-                var server = new LauncherServer();
+                string root = AppDomain.CurrentDomain.BaseDirectory;
+                if (host) root = Path.GetFullPath(Path.Combine(root, ".."));
+                if (desktop && !host && LauncherUpdate.StartHost(root)) return 0;
+                var server = new LauncherServer(root);
                 using (server)
                 {
                     if (desktop)

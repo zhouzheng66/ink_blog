@@ -109,7 +109,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     alert.addButton(withTitle: "知道了")
                     alert.runModal()
                 } else {
-                    alert.messageText = state == "dirty" ? "文章有未保存的修改" : "无法确认文章是否已保存"
+                    alert.messageText = state == "dirty" ? "有未保存的修改" : "无法确认修改是否已保存"
                     alert.informativeText = "退出将丢失未保存的内容。"
                     alert.addButton(withTitle: "继续编辑")
                     alert.addButton(withTitle: "放弃并退出")
@@ -123,6 +123,7 @@ final class Studio: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 }
 
+UpdateHost.select()
 let app = NSApplication.shared
 let studio = Studio()
 app.setActivationPolicy(.regular)

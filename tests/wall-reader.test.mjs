@@ -20,14 +20,14 @@ async function fixture(t) {
     await new Promise(resolve => service.close(resolve));
     await rm(root, { recursive: true, force: true });
   });
-  const read = (path, host = domain, method = 'GET', headers = {}) => new Promise((resolve, reject) => {
+  const read = (path, host = domain, method = 'GET', headers = {}, body) => new Promise((resolve, reject) => {
     const req = request({ agent: false, hostname: '127.0.0.1', port, path, method, headers: { host, ...headers } }, res => {
       let body = '';
       res.setEncoding('utf8').on('data', data => { body += data; });
       res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body }));
     });
     req.setTimeout(3000, () => req.destroy(Error('读取超时')));
-    req.on('error', reject).end();
+    req.on('error', reject).end(body);
   });
   async function publish(id) {
     const site = join(root, 'releases', id, 'site');
@@ -41,6 +41,24 @@ async function fixture(t) {
   }
   return { root, port, read, publish };
 }
+
+test('升级验证期间像素墙允许读取，暂停写入，普通发布锁不阻止落笔', async t => {
+  const { root, read } = await fixture(t);
+  const marker = join(root, 'state/publishing.lock/upgrade');
+  await mkdir(join(root, 'state/publishing.lock'), { recursive: true });
+  await writeFile(marker, '');
+  const state = await read('/pixel-wall/state');
+  const { seed } = JSON.parse(state.body);
+  const place = () => read('/pixel-wall/place', domain, 'POST', {
+    origin: publicOrigins[0], 'content-type': 'application/json',
+    cookie: state.headers['set-cookie'][0].split(';')[0],
+  }, JSON.stringify({ index: 0, previous: seed[0], color: (seed[0] + 1) % 8, nick: '' }));
+  assert.equal((await place()).status, 503);
+  assert.equal(JSON.parse((await read('/pixel-wall/state')).body).version, 0);
+  await rm(marker);
+  assert.equal((await place()).status, 200);
+  assert.equal(JSON.parse((await read('/pixel-wall/state')).body).version, 1);
+});
 
 test('读者站未发布时健康检查独立可用，域名与 IP 共用站点，切换版本后旧资源仍可用', async t => {
   const { root, read, publish, port } = await fixture(t);

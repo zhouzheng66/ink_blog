@@ -35,6 +35,8 @@ jobs:
           Get-Command 7z.exe
           node -p "process.version + ' ' + process.platform + '-' + process.arch"
       - run: npm ci --no-audit --no-fund
+      - name: Test desktop updates and automatic recovery
+        run: node --test tests/client-update.test.mjs tests/integration/client-update.test.mjs
       - name: Compile and exercise launcher
         run: |
           try {

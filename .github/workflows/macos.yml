@@ -30,6 +30,8 @@ jobs:
           architecture: arm64
           package-manager-cache: false
       - run: npm ci --no-audit --no-fund
+      - name: Test desktop updates and automatic recovery
+        run: node --test tests/client-update.test.mjs tests/integration/client-update.test.mjs
       - name: Build standalone Lite and Full apps
         run: /bin/zsh -f tools/mac/pack.zsh "$RUNNER_TEMP/ink-build"
       - name: Launch both editions without system Node
@@ -39,8 +41,9 @@ jobs:
         run: /bin/zsh -f tools/mac/tests/client.zsh "$RUNNER_TEMP/ink-build/out"
       - name: Record tested checksums
         run: |
+          version=$(node -p "require('./package.json').version")
           cd "$RUNNER_TEMP/ink-build/out"
-          shasum -a 256 *.zip > Ink-Blog-v1.0.0-macOS-arm64-Bundled-SHA256SUMS.txt
+          shasum -a 256 *.zip > "Ink-Blog-v$version-macOS-arm64-Bundled-SHA256SUMS.txt"
           cat *.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:

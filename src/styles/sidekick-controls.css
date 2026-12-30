@@ -38,3 +38,6 @@
   z-index: -1;
   pointer-events: auto;
 }
+/* 空间不足时，已展开的工具也要立即让出点击区域。 */
+.sidekick[data-crowded]:not([data-placed]),
+.sidekick[data-crowded]:not([data-placed]) .sidekick-tools { visibility: hidden; transition: none }

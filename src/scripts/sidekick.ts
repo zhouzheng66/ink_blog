@@ -1,5 +1,6 @@
 import { followGaze } from './gaze';
 import { enablePositioning } from './sidekick-position';
+import { avoidControls } from './sidekick-clearance';
 import { setupTools } from './sidekick-controls';
 import { setupReactions } from './portrait-reactions';
 
@@ -9,6 +10,7 @@ const home = document.querySelector<HTMLElement>('.mascot');
 const art = document.querySelector<SVGSVGElement>('.portrait-art')!;
 const button = dock.querySelector<HTMLButtonElement>('.sidekick-button')!;
 const toggle = dock.querySelector<HTMLButtonElement>('.sidekick-toggle')!;
+const tools = dock.querySelector<HTMLElement>('.sidekick-tools')!;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const gaze = followGaze(art, desk);
 const controls = new Set<Element>();
@@ -70,19 +72,9 @@ function transfer(away: boolean, animate: boolean) {
   active.onfinish = gaze;
 }
 
-// 只看进入视口的操作按钮。用原本的停靠位置判断，侧移后不会来回跳。
 function makeRoom() {
   if (placement.constrain()) return;
-  const rect = dock.getBoundingClientRect();
-  const edge = dock.offsetLeft - 14;
-  let inset = 0;
-  for (const control of controls) {
-    const box = control.getBoundingClientRect();
-    if (box.right > edge && box.top < rect.bottom + 12 && box.bottom > rect.top - 18) {
-      inset = Math.max(inset, dock.offsetLeft + dock.offsetWidth + 10 - box.left);
-    }
-  }
-  dock.style.setProperty('--aside', -Math.round(inset) + 'px');
+  avoidControls(dock, tools, controls);
 }
 
 function update(animate = true) {
@@ -111,14 +103,21 @@ const observeControls = new IntersectionObserver(entries => {
   }
   schedule();
 });
-for (const control of document.querySelectorAll('main [data-save-post], .reader-actions, .reader-adjacent a svg')) {
+const protectedControls = [
+  'main [data-save-post]', '.reader-actions', '.reader-end a', '.reader-end button', '.site-footer a', '.mast',
+];
+for (const control of document.querySelectorAll(protectedControls.join(', '))) {
   observeControls.observe(control);
 }
+const resize = new ResizeObserver(schedule);
+resize.observe(dock);
+resize.observe(document.querySelector('main')!);
 dock.addEventListener('transitionend', event => {
   if (event.target === dock) { schedule(); gaze(); }
 });
 new IntersectionObserver(([entry]) => {
   dock.toggleAttribute('data-footer', entry.isIntersecting);
+  schedule();
 }).observe(document.querySelector('.site-footer')!);
 update(false);
 

@@ -11,7 +11,7 @@
   width: var(--size);
   aspect-ratio: 1;
   isolation: isolate;
-  translate: var(--aside, 0) 0;
+  translate: var(--aside, 0 0);
   transition: bottom .2s ease, translate .18s ease-out;
   pointer-events: none;
   user-select: none;

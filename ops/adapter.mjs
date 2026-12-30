@@ -5,7 +5,8 @@ import { createPublisher } from '../tools/release/index.mjs';
 import { readJson } from '../tools/release/files.mjs';
 import { validateId } from '../tools/release/store.mjs';
 import { encode, remoteConfig, withProfile } from './remote-config.mjs';
-import { ssh, copyArgs, serverCommand } from './transport.mjs';
+import { ssh, serverCommand } from './transport.mjs';
+import { readCandidate, uploadCandidate } from './upload.mjs';
 
 // 缺少或误填配置时不接触网络。界面只接收已校验的显示信息。
 export async function remoteSettings(file = '.ink/remote.json') {
@@ -48,7 +49,7 @@ export function createRemote(config, execute = connection(config)) {
     const request = { id, base, confirmCount, confirmHost };
     if (action === 'publish') {
       const candidate = root + '/candidates/' + id;
-      const data = await readJson(candidate + '/manifest.json');
+      const data = await readCandidate(candidate);
       if (data.id !== id || data.base !== base || data.origin !== origin) throw new Error('候选版本或目标域名发生变化，请重新检查');
       const current = await invoke('baseline');
       if ((current?.id ?? null) !== base) throw new Error('当前线上版本发生变化，请重新检查');
@@ -57,10 +58,8 @@ export function createRemote(config, execute = connection(config)) {
       if (count && (confirmCount !== count || (!slugs.size && confirmHost !== hostname))) {
         throw new Error('请确认下线篇数与清空站点的目标域名');
       }
-      await invoke('prepare', { id });
-      // 只上传已冻结的候选目录，不发送作者目录或工程文件。
-      await execute('rsync', [...copyArgs, candidate + '/', host + ':' + dir + '/candidates/' + id + '/'],
-        { timeout: 300_000 });
+      const prepared = await invoke('prepare', { id, base, incremental: 1 });
+      if (await uploadCandidate(execute, { host, dir, folder: candidate, data, prepared })) request.incremental = 1;
     }
     try {
       const { key } = await invoke('start', { action, request });

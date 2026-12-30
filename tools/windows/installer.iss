@@ -26,8 +26,12 @@ SolidCompression=yes
 WizardStyle=modern
 CloseApplications=no
 
+[Dirs]
+Name: "{app}\src\content\posts"; Flags: uninsneveruninstall
+
 [Files]
-Source: "{#Stage}\*"; DestDir: "{app}"; Excludes: "\src\content\*,\src\config\*,\public\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#Stage}\INK-NEW-PROJECT.json"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall; Check: SeedPosts
+Source: "{#Stage}\*"; DestDir: "{app}"; Excludes: "\INK-NEW-PROJECT.json,\src\content\*,\src\config\*,\public\*"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#Stage}\src\content\*"; DestDir: "{app}\src\content"; Flags: onlyifdoesntexist recursesubdirs createallsubdirs uninsneveruninstall; Check: SeedPosts
 Source: "{#Stage}\src\config\*"; DestDir: "{app}\src\config"; Flags: onlyifdoesntexist recursesubdirs uninsneveruninstall
 Source: "{#Stage}\public\*"; DestDir: "{app}\public"; Flags: onlyifdoesntexist recursesubdirs uninsneveruninstall

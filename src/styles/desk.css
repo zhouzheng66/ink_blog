@@ -38,7 +38,10 @@
   box-shadow: 1px 2px 2px #4c40232e, 0 6px 12px #3e35131c;
   font: 600 3.9cqw/1.45 var(--hand);
 }
+.snapshot picture { display: block; background: center / cover no-repeat }
 .snapshot img { aspect-ratio: 1.08; object-fit: cover }
+.snapshot span { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+.snapshot .photo-label { font: 500 max(12px, 2.92cqw)/5.65cqw "Caveat Variable", "Kaiti SC", KaiTi, var(--sans) }
 .snapshot::before, .memo::before {
   content: '';
   position: absolute;

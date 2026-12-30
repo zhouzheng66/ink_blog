@@ -32,7 +32,8 @@ async function fixture(t) {
       const canonical = `<link rel="canonical" href="${origin}${path}">`;
       const post = posts.includes(path) ? `<h1 id="title">笔记</h1><a href="${input.link}">返回</a><img src="/_astro/${input.image}.png">` : '';
       const avatar = `<dialog><img src="/paper/${input.avatar}.webp"></dialog>`;
-      await write(path.slice(1) + 'index.html', `<meta name="ink-version" content="${id}">${canonical}<main>${post}</main>${avatar}`);
+      const works = path === '/' ? `<section id="projects">${input.project || ''}</section>` : '';
+      await write(path.slice(1) + 'index.html', `<meta name="ink-version" content="${id}">${canonical}<main>${post}${works}</main>${avatar}`);
     }
     await write('paper/zhou.webp', 'zhou');
     await write('paper/mei.webp', 'mei');
@@ -70,6 +71,17 @@ test('只更换文章图片会识别为更新，发布后旧图仍可用，回�
   assert.equal((await api.restore(await api.planRestore(initial.id))).current, initial.id);
   assert.match(await readFile(join(api.root, 'current/posts/notes/index.html'), 'utf8'), /one.png/);
   assert.equal(api.input.image, 'two');
+});
+
+test('更新文章时也能识别仅在首页展示的作品变动', async t => {
+  const api = await fixture(t);
+  await api.publish(await api.check());
+  api.input.posts[0].body = '新正文';
+  assert.equal((await api.check()).changes.siteChanged, false);
+  api.input.project = '新作品';
+  const { changes } = await api.check();
+  assert.equal(changes.siteChanged, true);
+  assert.equal(changes.updated.length, 1);
 });
 
 test('切换公共头像只记为站点变更，缺失的头像仍会阻止发布', async (t) => {

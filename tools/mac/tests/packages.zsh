@@ -5,7 +5,8 @@ fail() { print -ru2 -- "$1"; exit 1; }
 [[ $# == 1 && $1 == /* && -d $1 ]] || fail '请指定发布包输出目录的绝对路径。'
 cd "${0:A:h:h:h:h}"
 out=$1
-project="$HOME/Library/Application Support/InkBlog/Project-1.0.0"
+version=$(node -p "require('./package.json').version")
+project="$HOME/Library/Application Support/InkBlog/Desktop"
 [[ ! -e $project && ! -L $project ]] || fail '测试项目目录已存在，拒绝覆盖。'
 work=$(mktemp -d "${RUNNER_TEMP:?}/ink-macos.XXXXXXXX")
 node="$project/runtime/bin/node"
@@ -48,7 +49,7 @@ await_startup() {
   while (( SECONDS < deadline )); do
     alive "$app_pid" || fail "$edition 客户端意外退出。"
     if health=$(request '14322/api/health'); then
-      reported=$(plutil -extract pid raw -o - - <<<"$health")
+      reported=$(plutil -extract launcherPid raw -o - - <<<"$health")
       [[ $reported == <1-> ]] || fail '服务未报告有效进程号。'
       parent=$(ps -p "$reported" -o ppid= | tr -d ' ')
       identity=$(plutil -extract project raw -o - - <<<"$health")
@@ -89,7 +90,7 @@ for edition in Lite Full; do
   folder="$work/成品 测试 $edition"
   app="$folder/博客创作台.app"
   images="$app/Contents/Resources/images"
-  ditto -x -k "$out/Ink-Blog-v1.0.0-macOS-arm64-Bundled-$edition.zip" "$folder"
+  ditto -x -k "$out/Ink-Blog-v${version}-macOS-arm64-Bundled-$edition.zip" "$folder"
   entries=("$folder"/*(DN))
   [[ ${#entries} == 1 && $entries[1] == "$app" && -x "$app/Contents/MacOS/Ink" ]] ||
     fail "$edition ZIP 顶层应仅有博客创作台.app。"
@@ -115,7 +116,7 @@ const { nextCount, skipped, warnings, files } = await createPublisher({
   root: resolve('.ink/verify'), origin: 'https://ink.local.test',
 }).check();
 console.log({ nextCount, skipped, warnings, files });
-if (nextCount !== 87 || skipped !== 0 || warnings.length) throw Error('整站构建检查未通过。');
+if (nextCount !== 0 || skipped !== 0 || warnings.length) throw Error('空站构建检查未通过。');
 NODE
   else
     bounded "${clean[@]}" INK_BUNDLED_IMAGES="$images" "$node" --input-type=module <<'NODE'

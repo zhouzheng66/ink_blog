@@ -7,15 +7,15 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { digest } from '../tools/release/files.mjs';
 import { listSshHosts } from './ssh-hosts.mjs';
-import { usableIPv4 } from './remote-config.mjs';
+import { sshAddress, usableIPv4 } from './remote-config.mjs';
 import { systemTool } from './windows.mjs';
 
 const execute = promisify(execFile);
-const changed = '本机 SSH 配置已变化，请刷新主机列表并核对后重新保存。';
+const changed = '本机 SSH 配置已变化，请重新打开「服务器」，核对后再保存。';
 
 // 只解析本机 OpenSSH 的最终配置。跳板机命令等选项不返回给浏览器。
-async function effective(alias, configPath) {
-  const args = ['-G', ...(configPath ? ['-F', configPath] : []), '--', alias];
+async function effective(host, configPath) {
+  const args = ['-G', ...(configPath ? ['-F', configPath] : []), '--', host];
   try {
     const { stdout } = await execute(systemTool('ssh'), args,
       { timeout: 6000, maxBuffer: 1024 * 1024, windowsHide: true });
@@ -28,7 +28,7 @@ async function effective(alias, configPath) {
     const files = lines.filter(line => line.startsWith('identityfile ')).map(line => line.slice(13));
     const binding = lines.filter(line =>
       /^(?:hostname|user|port|identityfile|identityagent|identitiesonly|proxyjump|proxycommand|hostkeyalias|certificatefile) /.test(line));
-    return { alias, hostname, username, port, files, revision: digest(JSON.stringify(binding)) };
+    return { hostname, username, port, files, revision: digest(JSON.stringify(binding)) };
   } catch (error) {
     if (error.code === 'ENOENT') throw Error('本机未找到 OpenSSH 的 ssh 工具。');
     throw Error('OpenSSH 无法解析这个主机，请检查 ~/.ssh/config 的语法和文件权限。');
@@ -58,21 +58,30 @@ async function identityPaths(files) {
 
 export function createSshProfiles({ configPath, resolve = lookup } = {}) {
   const list = () => listSshHosts(configPath);
-  async function read(alias) {
-    if (typeof alias !== 'string' || !(await list()).includes(alias))
-      throw Error('未找到这个 SSH 主机，请刷新列表后重选。');
-    return effective(alias, configPath);
+  async function read(alias, { host = alias, optional = false } = {}) {
+    // 输入中的普通主机名可以手动配置。已绑定的别名被移除后不能自动退回普通主机名。
+    const aliases = await list();
+    if (!aliases.includes(alias)) {
+      if (typeof alias === 'string' && aliases.some(name => name.toLowerCase() === alias.toLowerCase()))
+        throw Error('请按 ~/.ssh/config 中的大小写输入 SSH 别名。');
+      if (optional) return null;
+      throw Error('本机 SSH 配置中未找到这个别名，请核对 ~/.ssh/config 或输入其他主机。');
+    }
+    if (sshAddress(host) !== alias) throw Error('SSH 别名与连接主机不一致，请核对服务器地址。');
+    return effective(host, configPath);
   }
   return {
     list,
-    async get(alias) {
-      const { files, ...profile } = await read(alias);
+    async get(alias, options) {
+      const result = await read(alias, options);
+      if (!result) return null;
+      const { files, ...profile } = result;
       const [ip, identityFiles] = await Promise.all([hostIP(profile.hostname, resolve), identityPaths(files)]);
-      return { ...profile, ip, identityFiles };
+      return { alias, ...profile, ip, identityFiles };
     },
     async verify(config) {
       if (!config.sshAlias) return;
-      if (config.host !== config.sshAlias || (await read(config.host)).revision !== config.sshRevision) {
+      if ((await read(config.sshAlias, { host: config.host })).revision !== config.sshRevision) {
         throw Error(changed);
       }
     },

@@ -1,0 +1,118 @@
+#dialog[open]:has(#album-manager) {
+  width: min(844px, calc(100vw - 32px));
+  max-height: calc(100svh - 38px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 18px;
+}
+#dialog:has(#album-manager) > header { margin-bottom: 4px; }
+#album-manager { display: flex; flex-direction: column; min-height: 0; }
+#album-manager > :not(ul) { flex: none; }
+.album-toolbar { display: flex; align-items: center; gap: 14px; margin: 18px 0; }
+#album-add {
+  background: var(--yellow);
+  color: var(--pen);
+  border: 1.5px solid var(--pen);
+  box-shadow: 2px 2px 0 var(--pen);
+  font-weight: 600;
+}
+#album-add:hover { background: #ffe48a; }
+#album-empty {
+  display: grid;
+  justify-items: center;
+  padding: 48px 16px 36px;
+  gap: 5px;
+  background: radial-gradient(var(--grid) 1px, transparent 1.3px) center / 14px 14px, var(--bg);
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+}
+#album-empty > div {
+  position: relative;
+  margin-bottom: 15px;
+  padding: 7px 7px 16px;
+  background: #fffefa;
+  box-shadow: 0 4px 10px #39291b18, 1px 2px 2px #39291b18;
+  transform: rotate(-8deg);
+}
+#album-empty > div::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 25%;
+  width: 50%;
+  height: 14px;
+  background: repeating-linear-gradient(90deg,#eff5ff22 0 3px,transparent 3px 7px), #89afebc9;
+  transform: rotate(-5deg);
+}
+#album-empty svg { display: block; width: 62px; height: 56px; padding: 10px; color: #2658d8; background: #e9efff; }
+#album-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(217px, 100%), 1fr));
+  gap: 16px;
+  min-height: 140px;
+  padding: 4px 4px 8px;
+  margin-inline: -4px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#album-photos li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px;
+  background: var(--bg);
+}
+#album-photos li:has([aria-pressed=true]) { border-color: var(--accent); }
+#album-photos img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--elevated);
+  border-radius: 6px;
+}
+#album-photos input {
+  min-width: 0;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: .88rem;
+}
+.album-actions { display: flex; gap: 4px; align-items: center; }
+.album-actions button {
+  width: 32px;
+  height: 34px;
+  color: var(--muted);
+  font-size: .83rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.album-actions button[data-action=cover] { width: auto; padding-inline: 7px; margin-right: auto; gap: 4px; }
+.album-actions button[data-action=prev] svg { transform: rotate(180deg); }
+.album-actions button[aria-pressed=true] { color: var(--accent); background: var(--accent-bg); opacity: 1; cursor: default; }
+.album-actions button:enabled:hover { background: var(--elevated); color: var(--accent); }
+.album-actions button[data-action=delete]:enabled:hover { color: var(--danger); }
+#album-manager footer { padding-top: 16px; border-top: 1px solid var(--line); margin-top: 12px; gap: 18px; }
+#album-manager footer a { margin: 0; }
+#album-status { flex: 1; font-size: .87rem; overflow-wrap: anywhere; }
+#album-status:not(.danger) { color: var(--muted); }
+#album-manager:has(#album-status:empty) footer { display: none; }
+#album-manager[aria-busy=true] { cursor: wait; }
+#album-confirm { width: min(410px, calc(100vw - 46px)); }
+#album-confirm p { margin-top: 12px; }
+#album-confirm button.danger { color: var(--surface); background: var(--danger); border-color: var(--danger); }
+@media (max-width: 550px) {
+  #dialog[open]:has(#album-manager) { width: calc(100vw - 20px); max-height: calc(100svh - 20px); padding: 16px; }
+  .album-toolbar { gap: 12px; margin: 12px 0; }
+  #album-formats { font-size: .78rem; }
+  #album-photos { gap: 12px; }
+  #album-photos input { font-size: 16px; }
+  #album-photos img { aspect-ratio: 16 / 9; }
+  .album-actions button { height: 38px; width: 40px; }
+  #album-manager footer { padding-top: 10px; gap: 6px; }
+  #album-manager footer a { margin-right: auto; }
+  #album-status { flex: 0 0 100%; }
+}
